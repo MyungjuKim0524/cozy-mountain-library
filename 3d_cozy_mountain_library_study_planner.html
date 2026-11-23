@@ -1,0 +1,2768 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 코지 산장 도서관 스터디 & 플래너 (Phase 1 MVP)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js & OrbitControls CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Google Fonts: Inter & Gaegu -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      overflow: hidden;
+      background-color: #1f1412;
+      user-select: none;
+    }
+    .font-handwriting {
+      font-family: 'Gaegu', cursive;
+    }
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(28, 25, 23, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(217, 119, 6, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(217, 119, 6, 0.7);
+    }
+    /* 슬라이더 커스텀 */
+    input[type="range"] {
+      accent-color: #f59e0b;
+    }
+  </style>
+</head>
+<body class="text-stone-100">
+
+  <!-- 3D 렌더링 메인 컨테이너 -->
+  <div id="canvas-container" class="fixed inset-0 w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+  <!-- 3D 캐릭터 위 2D 말풍선 오버레이 레이어 -->
+  <div id="speech-bubbles-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+  <!-- ======================================================================
+       상단 HUD: 도서관 헤더 · 도토리 재화 · 뽀모도로 타이머 · 빠른 메뉴 바
+  ======================================================================= -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-between gap-3 pointer-events-none">
+    <!-- 좌측: 브랜드 · 시점 프리셋 · Phase 1 기능 버튼 -->
+    <div class="pointer-events-auto bg-stone-900/85 backdrop-blur-md border border-amber-500/25 rounded-2xl p-3.5 shadow-2xl max-w-full">
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🌇</span>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold text-amber-100 leading-tight">
+              해 질 녘 산장 도서관 3D
+            </h1>
+            <p class="text-[11px] text-stone-400">
+              드래그 회전 · 휠 줌 · 친구 클릭 시 점프!
+            </p>
+          </div>
+        </div>
+
+        <!-- 보유 도토리 & 출석 스트릭 배지 -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="openModal('librarian')" class="flex items-center gap-1 bg-rose-950/80 hover:bg-rose-900/80 border border-rose-500/40 text-rose-200 px-2.5 py-1 rounded-xl text-xs font-semibold transition" title="NPC 사서 출석 & 친밀도">
+            <span>🦉</span>
+            <span id="hud-streak">1일차</span>
+          </button>
+          <button onclick="openModal('shop')" class="flex items-center gap-1 bg-amber-950/90 hover:bg-amber-900/80 border border-amber-400/50 text-amber-200 px-2.5 py-1 rounded-xl text-xs font-bold transition shadow-sm" title="도토리 상점 & 책상 꾸미기">
+            <span>🌰</span>
+            <span id="hud-acorns">120</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 카메라 시점 전환 & 주요 기능 모달 버튼 -->
+      <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+        <button onclick="setCameraPreset('wide')" id="btn-cam-wide" class="cam-btn text-xs px-2.5 py-1 rounded-xl font-medium bg-amber-500/25 border border-amber-400/50 text-amber-200 transition">
+          전체 전경
+        </button>
+        <button onclick="setCameraPreset('desk')" id="btn-cam-desk" class="cam-btn text-xs px-2.5 py-1 rounded-xl font-medium bg-stone-800 text-stone-300 hover:bg-stone-700 transition">
+          내 책상 뷰
+        </button>
+        <button onclick="setCameraPreset('balcony')" id="btn-cam-balcony" class="cam-btn text-xs px-2.5 py-1 rounded-xl font-medium bg-stone-800 text-stone-300 hover:bg-stone-700 transition">
+          2층 난간 뷰
+        </button>
+        <span class="text-stone-600 mx-0.5">|</span>
+        <button onclick="openModal('shop')" class="text-xs px-2.5 py-1 rounded-xl font-semibold bg-amber-600/25 hover:bg-amber-600/40 border border-amber-500/40 text-amber-200 transition">
+          🪑 책상 꾸미기
+        </button>
+        <button onclick="openModal('stats')" class="text-xs px-2.5 py-1 rounded-xl font-semibold bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-200 transition">
+          📊 학습 통계
+        </button>
+        <button onclick="openModal('postit')" class="text-xs px-2.5 py-1 rounded-xl font-semibold bg-yellow-500/20 hover:bg-yellow-500/35 border border-yellow-400/40 text-yellow-200 transition">
+          📌 응원 포스트잇
+        </button>
+        <button onclick="toggleAsmrPanel()" id="btn-asmr-toggle" class="text-xs px-2.5 py-1 rounded-xl font-semibold bg-stone-800 hover:bg-stone-700 border border-stone-600/60 text-stone-200 transition">
+          🎧 ASMR 믹서
+        </button>
+      </div>
+
+      <!-- 멀티 트랙 ASMR 사운드 믹서 드롭다운 -->
+      <div id="asmr-panel" class="hidden mt-2.5 pt-2.5 border-t border-stone-700/80 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div class="bg-stone-800/80 rounded-xl p-2 border border-stone-700/60">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-medium text-amber-200">🔥 벽난로 장작</span>
+            <span id="vol-fire-label" class="text-[10px] text-stone-400">0%</span>
+          </div>
+          <input type="range" min="0" max="100" value="0" oninput="setAsmrVolume('fire', this.value)" class="w-full h-1.5 bg-stone-700 rounded-lg cursor-pointer" />
+        </div>
+        <div class="bg-stone-800/80 rounded-xl p-2 border border-stone-700/60">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-medium text-sky-200">🌧️ 창밖 빗소리</span>
+            <span id="vol-rain-label" class="text-[10px] text-stone-400">0%</span>
+          </div>
+          <input type="range" min="0" max="100" value="0" oninput="setAsmrVolume('rain', this.value)" class="w-full h-1.5 bg-stone-700 rounded-lg cursor-pointer" />
+        </div>
+        <div class="bg-stone-800/80 rounded-xl p-2 border border-stone-700/60">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-medium text-emerald-200">✏️ 연필 사각사각</span>
+            <span id="vol-pencil-label" class="text-[10px] text-stone-400">0%</span>
+          </div>
+          <input type="range" min="0" max="100" value="0" oninput="setAsmrVolume('pencil', this.value)" class="w-full h-1.5 bg-stone-700 rounded-lg cursor-pointer" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 우측 상단: 50/10 뽀모도로 타이머 & 빠른 세션 테스트 & 퇴실 대출증 -->
+    <div class="pointer-events-auto bg-stone-900/85 backdrop-blur-md border border-amber-500/25 rounded-2xl p-3.5 shadow-2xl flex flex-col items-center min-w-[235px]">
+      <div class="flex items-center justify-between w-full gap-1.5 mb-2">
+        <div class="flex items-center gap-1 bg-stone-800/90 p-1 rounded-xl">
+          <button onclick="switchStudyMode('study')" id="btn-mode-study" class="text-xs px-2.5 py-1 rounded-lg font-semibold bg-emerald-600 text-white transition">
+            50분 집중
+          </button>
+          <button onclick="switchStudyMode('break')" id="btn-mode-break" class="text-xs px-2.5 py-1 rounded-lg font-semibold text-stone-400 hover:text-stone-200 transition">
+            10분 휴식
+          </button>
+        </div>
+        <button onclick="openModal('checkout')" class="text-xs px-2.5 py-1.5 rounded-xl font-bold bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 transition" title="오늘 공부 마치고 도서관 대출증 발급">
+          🎫 퇴실하기
+        </button>
+      </div>
+
+      <div id="timer-display" class="text-3xl font-mono font-bold tracking-wider text-amber-100 my-0.5">
+        50:00
+      </div>
+
+      <div class="flex items-center gap-1.5 mt-1.5 w-full justify-center">
+        <button onclick="toggleTimer()" id="btn-timer-toggle" class="text-xs px-3 py-1.5 rounded-xl bg-amber-500/25 border border-amber-400/50 text-amber-200 hover:bg-amber-500/35 font-semibold transition">
+          일시정지
+        </button>
+        <button onclick="resetTimer()" class="text-xs px-2.5 py-1.5 rounded-xl bg-stone-800 text-stone-300 hover:bg-stone-700 transition">
+          초기화
+        </button>
+        <button onclick="completeSessionDemo()" class="text-xs px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/35 font-semibold transition" title="테스트용: 50분 1세션 즉시 완료 처리">
+          +1세션 완주 테스트
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       우측 중단: 오늘의 학습 플래너 (과목 태그 연동 투두리스트)
+  ======================================================================= -->
+  <aside id="planner-widget" class="fixed top-44 right-3 w-72 sm:w-80 bg-stone-900/85 backdrop-blur-md border border-amber-500/20 rounded-2xl p-4 shadow-2xl z-20 transition-all">
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center gap-1.5">
+        <span class="text-sm">📝</span>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">
+          오늘의 공부 플래너 (<span id="todo-progress">1/3</span>)
+        </h2>
+      </div>
+      <button onclick="togglePlannerBody()" id="btn-planner-fold" class="text-[11px] text-stone-400 hover:text-stone-200 px-2 py-0.5 rounded-lg bg-stone-800">
+        접기
+      </button>
+    </div>
+
+    <div id="planner-body">
+      <!-- 현재 집중 중인 과목 선택 (study_sessions.subject_id 연동) -->
+      <div class="mb-2.5 bg-stone-800/80 p-2 rounded-xl border border-stone-700/60">
+        <label class="block text-[10px] font-semibold text-stone-400 mb-1">현재 타이머 집중 과목</label>
+        <select id="active-subject-select" onchange="changeActiveSubject(this.value)" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-2 py-1 text-xs text-amber-100 focus:outline-none focus:border-amber-400"></select>
+      </div>
+
+      <!-- 투두 목록 -->
+      <ul id="todo-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-xs"></ul>
+
+      <!-- 새 투두 추가 폼 -->
+      <form onsubmit="handleAddTodo(event)" class="mt-2.5 flex flex-col gap-1.5">
+        <div class="flex gap-1.5">
+          <select id="new-todo-subject" class="bg-stone-800 border border-stone-700 rounded-xl px-2 py-1.5 text-[11px] text-stone-200 focus:outline-none focus:border-amber-400 max-w-[95px]"></select>
+          <input id="new-todo-input" type="text" maxlength="60" placeholder="공부 목표 입력..." class="flex-1 bg-stone-800/90 border border-stone-700 rounded-xl px-2.5 py-1.5 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-400" />
+          <button type="submit" class="px-3 py-1.5 rounded-xl bg-amber-500 text-stone-950 text-xs font-bold hover:bg-amber-400 transition">
+            추가
+          </button>
+        </div>
+      </form>
+    </div>
+  </aside>
+
+  <!-- ======================================================================
+       휴식 시간(10분) 전용: 1분 스트레칭 & 눈 휴식 미니 가이드 카드
+  ======================================================================= -->
+  <div id="stretch-guide-card" class="hidden fixed bottom-28 left-3 w-72 bg-emerald-950/90 backdrop-blur-md border border-emerald-400/50 rounded-2xl p-3.5 shadow-2xl z-20">
+    <div class="flex items-center justify-between mb-1.5">
+      <span class="text-xs font-bold text-emerald-200 flex items-center gap-1.5">
+        <span>🌿</span> 1분 스트레칭 & 눈 휴식
+      </span>
+      <span id="stretch-timer-text" class="text-xs font-mono font-bold bg-emerald-900 px-2 py-0.5 rounded-lg text-emerald-100">60s</span>
+    </div>
+    <p id="stretch-step-text" class="text-xs text-emerald-100/90 leading-relaxed mb-2.5">
+      1단계: 양손을 깍지 끼고 머리 위로 쭉 기지개를 켜보세요! (20초)
+    </p>
+    <div class="flex items-center justify-between gap-2">
+      <button onclick="startStretchGuide()" id="btn-stretch-start" class="flex-1 text-xs py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold transition">
+        1분 가이드 시작 (+5 🌰)
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       하단 HUD: 꼬마 동물 친구들 6종 아바타 선택 바
+  ======================================================================= -->
+  <footer class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[95%] max-w-3xl bg-stone-900/85 backdrop-blur-md border border-amber-500/25 rounded-2xl p-2.5 shadow-2xl z-20">
+    <div class="flex items-center justify-between px-2 mb-1.5">
+      <span class="text-[11px] font-semibold text-amber-200/90">
+        🐾 내 주인공 캐릭터 선택 (나머지 5명의 친구는 도서관 좌석에서 함께 공부해요!) · 현재: <strong id="current-char-label" class="text-amber-300">베이지 댕댕이</strong>
+      </span>
+      <span id="desk-equipped-summary" class="hidden sm:inline text-[10px] text-stone-400">
+        책상 배치: 클래식 녹색 스탠드
+      </span>
+    </div>
+    <div id="character-selector-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5"></div>
+  </footer>
+
+  <!-- ======================================================================
+       모달 1: 도토리 상점 & 내 책상 3D 소품 커스터마이징 (shop_items + user_items + desk_layout)
+  ======================================================================= -->
+  <div id="modal-shop" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="bg-stone-900 border border-amber-500/30 rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-stone-800 flex items-center justify-between bg-stone-900/95">
+        <div>
+          <h2 class="text-lg font-bold text-amber-100 flex items-center gap-2">
+            <span>🪑 도토리 상점 & 내 책상 꾸미기</span>
+            <span class="text-xs bg-amber-500/20 border border-amber-400/40 text-amber-200 px-2.5 py-0.5 rounded-full">
+              보유: 🌰 <span id="shop-acorn-balance">120</span>개
+            </span>
+          </h2>
+          <p class="text-xs text-stone-400 mt-0.5">소품을 구매하고 장착하면 3D 내 책상 위에 즉시 배치됩니다!</p>
+        </div>
+        <button onclick="closeModal('shop')" class="w-8 h-8 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- 현재 슬롯 배치 현황 -->
+      <div class="px-5 py-3 bg-stone-950/60 border-b border-stone-800 grid grid-cols-3 gap-2 text-xs">
+        <div class="bg-stone-900 border border-stone-800 rounded-xl p-2.5">
+          <span class="text-[10px] text-stone-400 block">스탠드 슬롯 (lamp)</span>
+          <strong id="slot-label-lamp" class="text-amber-200 truncate block mt-0.5">클래식 녹색 스탠드</strong>
+        </div>
+        <div class="bg-stone-900 border border-stone-800 rounded-xl p-2.5">
+          <span class="text-[10px] text-stone-400 block">좌측 소품 (slot_left)</span>
+          <strong id="slot-label-left" class="text-amber-200 truncate block mt-0.5">비어 있음</strong>
+        </div>
+        <div class="bg-stone-900 border border-stone-800 rounded-xl p-2.5">
+          <span class="text-[10px] text-stone-400 block">우측 소품 (slot_right)</span>
+          <strong id="slot-label-right" class="text-amber-200 truncate block mt-0.5">비어 있음</strong>
+        </div>
+      </div>
+
+      <div id="shop-items-grid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       모달 2: 과목별 원형(도넛) 통계 차트 & 14일 잔디 히트맵 (subjects + study_sessions)
+  ======================================================================= -->
+  <div id="modal-stats" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="bg-stone-900 border border-emerald-500/30 rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-stone-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-emerald-100">📊 학습 통계 & 습관 리포트</h2>
+          <p class="text-xs text-stone-400 mt-0.5">과목별 집중 비율과 최근 14일 공부 잔디 기록을 확인하세요.</p>
+        </div>
+        <button onclick="closeModal('stats')" class="w-8 h-8 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-6">
+        <!-- 상단 요약 카드 3종 -->
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-stone-800/70 border border-stone-700/70 rounded-2xl p-3">
+            <span class="text-[11px] text-stone-400 block">오늘 순수 집중</span>
+            <strong id="stat-today-mins" class="text-xl font-bold text-amber-300 mt-1 block">50분</strong>
+          </div>
+          <div class="bg-stone-800/70 border border-stone-700/70 rounded-2xl p-3">
+            <span class="text-[11px] text-stone-400 block">누적 집중 시간</span>
+            <strong id="stat-total-mins" class="text-xl font-bold text-emerald-300 mt-1 block">250분</strong>
+          </div>
+          <div class="bg-stone-800/70 border border-stone-700/70 rounded-2xl p-3">
+            <span class="text-[11px] text-stone-400 block">연속 출석 스트릭</span>
+            <strong id="stat-streak-days" class="text-xl font-bold text-rose-300 mt-1 block">1일 연속</strong>
+          </div>
+        </div>
+
+        <!-- 과목별 원형(도넛) 그래프 + 범례 -->
+        <div class="bg-stone-950/60 border border-stone-800 rounded-2xl p-4">
+          <h3 class="text-xs font-bold text-stone-300 uppercase tracking-wider mb-3">과목별 집중 시간 비율 (원형 차트)</h3>
+          <div class="flex flex-col sm:flex-row items-center justify-around gap-5">
+            <div class="relative w-44 h-44 flex items-center justify-center">
+              <svg id="subject-donut-svg" viewBox="0 0 120 120" class="w-full h-full -rotate-90"></svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span class="text-[10px] text-stone-400">총 집중</span>
+                <strong id="donut-center-total" class="text-base font-bold text-stone-100">250분</strong>
+              </div>
+            </div>
+            <div id="subject-legend-list" class="flex-1 w-full space-y-2 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- 최근 14일 공부 잔디(히트맵) -->
+        <div class="bg-stone-950/60 border border-stone-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold text-stone-300 uppercase tracking-wider">최근 14일 공부 습관 히트맵</h3>
+            <span class="text-[10px] text-stone-400">진할수록 집중 시간 높음</span>
+          </div>
+          <div id="habit-heatmap-grid" class="grid grid-cols-7 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       모달 3: NPC 사서 출석 도장 & 연속 출석 친밀도 보상 (profiles.librarian_affinity)
+  ======================================================================= -->
+  <div id="modal-librarian" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="bg-stone-900 border border-rose-500/30 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-stone-800 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-rose-100 flex items-center gap-2">
+          <span>🦉 산장 도서관 사서 부엉이</span>
+        </h2>
+        <button onclick="closeModal('librarian')" class="w-8 h-8 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="bg-amber-950/30 border border-amber-500/25 rounded-2xl p-4">
+          <p id="librarian-greeting-msg" class="text-sm text-amber-100 leading-relaxed">
+            "어서 오게! 오늘도 해 질 녘 도서관에 제일 먼저 자리를 잡았구먼. 차근차근 목표를 채워보세!"
+          </p>
+        </div>
+
+        <!-- 친밀도 게이지 -->
+        <div class="bg-stone-800/70 rounded-2xl p-4 border border-stone-700/60">
+          <div class="flex justify-between text-xs font-semibold mb-1.5">
+            <span class="text-rose-200">사서 친밀도 포인트</span>
+            <span class="text-amber-300"><span id="librarian-affinity-val">20</span> / 70 pt</span>
+          </div>
+          <div class="w-full h-2.5 bg-stone-950 rounded-full overflow-hidden">
+            <div id="librarian-affinity-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-500" style="width: 28%"></div>
+          </div>
+          <div class="mt-3 space-y-1.5 text-[11px] text-stone-300">
+            <div class="flex justify-between">
+              <span>🎁 30 pt 달성 보상: 사서 특제 곰돌이 라떼</span>
+              <span id="gift-status-30" class="text-stone-400">진행 중</span>
+            </div>
+            <div class="flex justify-between">
+              <span>🎁 70 pt 달성 보상: 산장 미니 스노우볼</span>
+              <span id="gift-status-70" class="text-stone-400">진행 중</span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="claimDailyAttendance()" id="btn-attendance-claim" class="w-full py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-400 text-stone-950 font-bold text-sm transition shadow-lg">
+          💮 오늘 출석 도장 찍기 (+10 친밀도 · +15 도토리)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       모달 4: 익명 공부 응원 포스트잇 게시판 (post_its: 50자 제한 · 하루 1장 · 신고 3회 숨김)
+  ======================================================================= -->
+  <div id="modal-postit" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="bg-stone-900 border border-yellow-500/30 rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-stone-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-yellow-100">📌 도서관 벽면 익명 응원 포스트잇</h2>
+          <p class="text-xs text-stone-400 mt-0.5">뽀모도로 1세션 완주 시 하루 1장(50자 이내) 단방향 응원 쪽지를 남길 수 있어요.</p>
+        </div>
+        <button onclick="closeModal('postit')" class="w-8 h-8 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- 포스트잇 작성 폼 -->
+      <form onsubmit="handleAddPostIt(event)" class="p-4 bg-stone-950/60 border-b border-stone-800 space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-stone-400">쪽지 색상:</span>
+            <button type="button" onclick="selectPostItColor('yellow')" class="postit-color-btn w-5 h-5 rounded-full bg-amber-200 ring-2 ring-amber-400" data-color="yellow"></button>
+            <button type="button" onclick="selectPostItColor('pink')" class="postit-color-btn w-5 h-5 rounded-full bg-rose-200" data-color="pink"></button>
+            <button type="button" onclick="selectPostItColor('mint')" class="postit-color-btn w-5 h-5 rounded-full bg-emerald-200" data-color="mint"></button>
+            <button type="button" onclick="selectPostItColor('cream')" class="postit-color-btn w-5 h-5 rounded-full bg-orange-100" data-color="cream"></button>
+          </div>
+          <span id="postit-char-count" class="text-stone-400">0 / 50자</span>
+        </div>
+        <div class="flex gap-2">
+          <input id="postit-input" type="text" maxlength="50" oninput="updatePostItCount(this.value)" placeholder="함께 공부하는 친구들에게 따뜻한 한 줄 응원 남기기..." class="flex-1 bg-stone-800 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-yellow-400" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-stone-950 font-bold text-xs transition whitespace-nowrap">
+            쪽지 붙이기
+          </button>
+        </div>
+      </form>
+
+      <!-- 코르크 보드 포스트잇 그리드 -->
+      <div id="postit-board-grid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 bg-[#3b2618]/40"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       모달 5: 퇴실 의식 & 빈티지 도서관 대출증(스터디 영수증) 발급 (Canvas PNG 저장)
+  ======================================================================= -->
+  <div id="modal-checkout" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="bg-stone-900 border border-amber-500/35 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-stone-800 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-amber-100">🎫 오늘의 도서관 대출증 발급</h2>
+        <button onclick="closeModal('checkout')" class="w-8 h-8 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-5 flex flex-col items-center space-y-4">
+        <p id="checkout-comfort-msg" class="text-xs text-center text-amber-200/90 bg-amber-950/40 border border-amber-500/20 rounded-2xl p-3 leading-relaxed">
+          오늘도 산장 도서관에서 묵묵히 자리를 지켜주어 고마워요. 충분히 잘 해냈으니 이제 따뜻하게 푹 쉬어요!
+        </p>
+
+        <!-- HTML5 Canvas로 렌더링되는 빈티지 도서관 대출증 -->
+        <canvas id="library-card-canvas" width="380" height="470" class="rounded-2xl shadow-xl border border-amber-900/40 max-w-full h-auto"></canvas>
+
+        <div class="flex gap-2 w-full">
+          <button onclick="downloadLibraryCard()" class="flex-1 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs transition shadow-md">
+            📥 대출증 이미지 저장 (PNG)
+          </button>
+          <button onclick="copyLibrarySummary()" class="px-4 py-2.5 rounded-2xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold text-xs transition">
+            📋 텍스트 복사
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 배너 -->
+  <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 bg-stone-900/95 border border-amber-400/60 text-amber-100 text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-2xl opacity-0 pointer-events-none transition-all duration-300 -translate-y-2 z-50">
+    알림 메시지
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SUPABASE ERD 기반 데이터 모델 & 초기 시드 상태 (LocalStorage 동기화)
+    // =========================================================================
+    const CHARACTERS = [
+      {
+        id: 'beige-dog',
+        name: '베이지 댕댕이',
+        furColor: '#dfc7a7',
+        innerEarColor: '#c9ae8b',
+        muzzleColor: '#dfc7a7',
+        blush: true,
+        earType: 'floppy',
+        tailType: 'round',
+        hasBeanie: false,
+        hasSweat: false,
+        sweaterColor: '#faf6f0',
+        pantsColor: '#8c7a6b',
+      },
+      {
+        id: 'dark-cat',
+        name: '다크 그레이 흑묘',
+        furColor: '#77797d',
+        innerEarColor: '#d8dadd',
+        muzzleColor: '#77797d',
+        blush: false,
+        earType: 'cat',
+        tailType: 'long-cat',
+        hasBeanie: false,
+        hasSweat: false,
+        sweaterColor: '#eceae6',
+        pantsColor: '#4a4e54',
+      },
+      {
+        id: 'beanie-wolf',
+        name: '비니 늑대',
+        furColor: '#bcbec2',
+        innerEarColor: '#fcfaf7',
+        muzzleColor: '#fcfaf7',
+        blush: false,
+        earType: 'wolf',
+        tailType: 'spiky',
+        hasBeanie: true,
+        hasSweat: false,
+        sweaterColor: '#f7f5f2',
+        pantsColor: '#5c6672',
+      },
+      {
+        id: 'cream-dog',
+        name: '크림 댕댕이',
+        furColor: '#f5e9d7',
+        innerEarColor: '#e5d4bc',
+        muzzleColor: '#f5e9d7',
+        blush: false,
+        earType: 'folded',
+        tailType: 'up-round',
+        hasBeanie: false,
+        hasSweat: true,
+        sweaterColor: '#fdfaf5',
+        pantsColor: '#9e8b76',
+      },
+      {
+        id: 'white-fox',
+        name: '순백 백여우',
+        furColor: '#fcfaf7',
+        innerEarColor: '#f9cfd6',
+        muzzleColor: '#fcfaf7',
+        blush: true,
+        earType: 'fox',
+        tailType: 'fluffy',
+        hasBeanie: false,
+        hasSweat: false,
+        sweaterColor: '#f9f4ef',
+        pantsColor: '#8d7b74',
+      },
+      {
+        id: 'cheese-cat',
+        name: '치즈 고양이',
+        furColor: '#f4b86a',
+        innerEarColor: '#fbe2e6',
+        muzzleColor: '#fcfaf7',
+        blush: true,
+        earType: 'thick-cat',
+        tailType: 'long-cat',
+        hasBeanie: false,
+        hasSweat: false,
+        sweaterColor: '#fcf9f4',
+        pantsColor: '#8f7560',
+      },
+    ];
+
+    // ERD: shop_items 마스터 테이블
+    const SHOP_ITEMS = [
+      {
+        id: 'lamp_green',
+        name: '클래식 녹색 스탠드',
+        description: '산장 도서관의 기본 빈티지 은행가 램프입니다.',
+        slot_type: 'lamp',
+        price_acorns: 0,
+        is_librarian_gift: false,
+        required_affinity: 0,
+        icon: '🟢',
+      },
+      {
+        id: 'lamp_amber',
+        name: '따뜻한 호박빛 스탠드',
+        description: '해 질 녘 노을처럼 포근한 호박빛을 내는 램프입니다.',
+        slot_type: 'lamp',
+        price_acorns: 80,
+        is_librarian_gift: false,
+        required_affinity: 0,
+        icon: '🟠',
+      },
+      {
+        id: 'mug_cocoa',
+        name: '마시멜로 핫코코아',
+        description: '달콤한 마시멜로가 동동 띄워진 코코아 머그컵입니다.',
+        slot_type: 'slot_left',
+        price_acorns: 50,
+        is_librarian_gift: false,
+        required_affinity: 0,
+        icon: '☕',
+      },
+      {
+        id: 'plant_succulent',
+        name: '토분 미니 다육이',
+        description: '눈의 피로를 덜어주는 초록빛 작은 화분입니다.',
+        slot_type: 'slot_right',
+        price_acorns: 60,
+        is_librarian_gift: false,
+        required_affinity: 0,
+        icon: '🪴',
+      },
+      {
+        id: 'book_stack_mini',
+        name: '가죽 양장본 책더미',
+        description: '지적인 분위기를 더해주는 미니 백과사전 세트입니다.',
+        slot_type: 'slot_right',
+        price_acorns: 90,
+        is_librarian_gift: false,
+        required_affinity: 0,
+        icon: '📚',
+      },
+      {
+        id: 'gift_latte_bear',
+        name: '사서 특제 곰돌이 라떼',
+        description: '사서 친밀도 30pt 달성 시 증정되는 한정판 특별 음료입니다.',
+        slot_type: 'slot_left',
+        price_acorns: 0,
+        is_librarian_gift: true,
+        required_affinity: 30,
+        icon: '🧸',
+      },
+      {
+        id: 'gift_snowglobe',
+        name: '산장 미니 스노우볼',
+        description: '사서 친밀도 70pt 달성 시 증정되는 오르골 스노우볼입니다.',
+        slot_type: 'slot_right',
+        price_acorns: 0,
+        is_librarian_gift: true,
+        required_affinity: 70,
+        icon: '🔮',
+      },
+    ];
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const pastDateStr = (daysAgo) => {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return d.toISOString().slice(0, 10);
+    };
+
+    const STORAGE_KEY = 'cozy_mountain_library_mvp_v1';
+
+    function loadInitialState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+
+      return {
+        // ERD: profiles
+        profile: {
+          nickname: '열공하는 댕댕이',
+          character_id: 'beige-dog',
+          today_goal: '오늘도 차근차근 집중하기!',
+          acorns: 120,
+          streak_days: 1,
+          last_attendance_date: null,
+          librarian_affinity: 20,
+          desk_layout: {
+            lamp: 'lamp_green',
+            slot_left: null,
+            slot_right: null,
+          },
+        },
+        // ERD: subjects
+        subjects: [
+          { id: 'sub-1', name: '전공 / 직무 공부', color_hex: '#F59E0B' },
+          { id: 'sub-2', name: '코딩 & 실습', color_hex: '#10B981' },
+          { id: 'sub-3', name: '자격증 & 어학', color_hex: '#6366F1' },
+        ],
+        activeSubjectId: 'sub-1',
+        // ERD: todos
+        todos: [
+          { id: 'td-1', subject_id: 'sub-1', title: '해 질 녘 50분 집중 독서 1회차', is_completed: true, target_date: todayStr() },
+          { id: 'td-2', subject_id: 'sub-2', title: '알고리즘 & 자료구조 핵심 노트 정리', is_completed: false, target_date: todayStr() },
+          { id: 'td-3', subject_id: 'sub-3', title: '영단어 30개 암기 및 복습 테스트', is_completed: false, target_date: todayStr() },
+        ],
+        // ERD: study_sessions
+        study_sessions: [
+          { id: 'ss-1', subject_id: 'sub-1', duration_minutes: 50, earned_acorns: 25, study_date: todayStr() },
+          { id: 'ss-2', subject_id: 'sub-2', duration_minutes: 100, earned_acorns: 50, study_date: pastDateStr(1) },
+          { id: 'ss-3', subject_id: 'sub-3', duration_minutes: 50, earned_acorns: 25, study_date: pastDateStr(2) },
+          { id: 'ss-4', subject_id: 'sub-1', duration_minutes: 50, earned_acorns: 25, study_date: pastDateStr(4) },
+        ],
+        // ERD: user_items
+        user_items: ['lamp_green'],
+        // ERD: post_its
+        post_its: [
+          { id: 'pi-1', content: '해 질 녘 노을 보면서 공부하니까 마음이 편안해져요 🌇', color_theme: 'yellow', report_count: 0, is_hidden: false, written_date: pastDateStr(1) },
+          { id: 'pi-2', content: '오늘 자격증 필기 모의고사 합격선 넘었습니다!! 다들 파이팅!', color_theme: 'pink', report_count: 0, is_hidden: false, written_date: pastDateStr(1) },
+          { id: 'pi-3', content: '비니 늑대 옆자리에서 같이 3세션째 달리는 중 🔥', color_theme: 'mint', report_count: 0, is_hidden: false, written_date: pastDateStr(1) },
+          { id: 'pi-4', content: '조급해하지 말고 오늘 할 일 한 줄씩만 지워나가자 ✨', color_theme: 'cream', report_count: 0, is_hidden: false, written_date: pastDateStr(2) },
+        ],
+        lastPostItWrittenDate: null,
+      };
+    }
+
+    let appState = loadInitialState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    // 런타임 UI 상태
+    let studyMode = 'study'; // 'study' | 'break'
+    let secondsLeft = 50 * 60;
+    let isTimerRunning = true;
+    let selectedPostItColor = 'yellow';
+    let stretchInterval = null;
+    let stretchSeconds = 60;
+
+    // =========================================================================
+    // 2. 멀티 트랙 Web Audio API ASMR 합성 엔진 (장작 · 빗소리 · 연필 사각)
+    // =========================================================================
+    class MultiTrackAsmrEngine {
+      constructor() {
+        this.ctx = null;
+        this.gains = { fire: null, rain: null, pencil: null };
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        // 1) 벽난로 장작 소리 (브라운 노이즈 + 불꽃 크래클)
+        const sr = this.ctx.sampleRate;
+        const fireBuf = this.ctx.createBuffer(1, sr * 3, sr);
+        const fData = fireBuf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < fData.length; i++) {
+          const w = Math.random() * 2 - 1;
+          fData[i] = (last + 0.02 * w) / 1.02;
+          last = fData[i];
+          if (Math.random() > 0.9991) fData[i] += (Math.random() * 2 - 1) * 0.5;
+          fData[i] *= 2.1;
+        }
+        const fireSrc = this.ctx.createBufferSource();
+        fireSrc.buffer = fireBuf;
+        fireSrc.loop = true;
+        const fireFilter = this.ctx.createBiquadFilter();
+        fireFilter.type = 'lowpass';
+        fireFilter.frequency.value = 430;
+        const fireGain = this.ctx.createGain();
+        fireGain.gain.value = 0;
+        fireSrc.connect(fireFilter);
+        fireFilter.connect(fireGain);
+        fireGain.connect(this.ctx.destination);
+        fireSrc.start(0);
+        this.gains.fire = fireGain;
+
+        // 2) 창밖 빗소리 (핑크 노이즈 밴드패스)
+        const rainBuf = this.ctx.createBuffer(1, sr * 3, sr);
+        const rData = rainBuf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < rData.length; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          rData[i] = (b0 + b1 + b2 + white * 0.18) * 0.45;
+        }
+        const rainSrc = this.ctx.createBufferSource();
+        rainSrc.buffer = rainBuf;
+        rainSrc.loop = true;
+        const rainFilter = this.ctx.createBiquadFilter();
+        rainFilter.type = 'bandpass';
+        rainFilter.frequency.value = 1100;
+        rainFilter.Q.value = 0.7;
+        const rainGain = this.ctx.createGain();
+        rainGain.gain.value = 0;
+        rainSrc.connect(rainFilter);
+        rainFilter.connect(rainGain);
+        rainGain.connect(this.ctx.destination);
+        rainSrc.start(0);
+        this.gains.rain = rainGain;
+
+        // 3) 연필 사각사각 필기음 (주기적 고주파 스크래치)
+        const penBuf = this.ctx.createBuffer(1, sr * 2, sr);
+        const pData = penBuf.getChannelData(0);
+        for (let i = 0; i < pData.length; i++) {
+          const t = i / sr;
+          const strokeEnv = Math.max(0, Math.sin(t * Math.PI * 5));
+          pData[i] = (Math.random() * 2 - 1) * Math.pow(strokeEnv, 3) * 0.35;
+        }
+        const penSrc = this.ctx.createBufferSource();
+        penSrc.buffer = penBuf;
+        penSrc.loop = true;
+        const penFilter = this.ctx.createBiquadFilter();
+        penFilter.type = 'highpass';
+        penFilter.frequency.value = 2400;
+        const penGain = this.ctx.createGain();
+        penGain.gain.value = 0;
+        penSrc.connect(penFilter);
+        penFilter.connect(penGain);
+        penGain.connect(this.ctx.destination);
+        penSrc.start(0);
+        this.gains.pencil = penGain;
+      }
+
+      setVolume(track, percent) {
+        this.init();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        const val = (Number(percent) / 100) * 0.32;
+        if (this.gains[track]) {
+          this.gains[track].gain.setTargetAtTime(val, this.ctx.currentTime, 0.1);
+        }
+      }
+    }
+    const asmrEngine = new MultiTrackAsmrEngine();
+
+    function toggleAsmrPanel() {
+      const panel = document.getElementById('asmr-panel');
+      panel.classList.toggle('hidden');
+    }
+
+    function setAsmrVolume(track, val) {
+      document.getElementById(`vol-${track}-label`).textContent = `${val}%`;
+      asmrEngine.setVolume(track, val);
+    }
+
+    // =========================================================================
+    // 3. THREE.JS 3D 산장 도서관 씬 & 6종 동물 캐릭터 & 동적 책상 소품 빌더
+    // =========================================================================
+    let scene, camera, renderer, controls;
+    let fireLight, flame1, flame2, particles;
+    let seatSlots = [];
+    let activeCharacterMeshes = [];
+    let userDeskGroup = null;
+    let userDeskDecorGroup = null;
+
+    function createSunsetSkyTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 512);
+      grad.addColorStop(0.0, '#2a1d3b');
+      grad.addColorStop(0.32, '#6e354b');
+      grad.addColorStop(0.62, '#c85a48');
+      grad.addColorStop(0.84, '#f29559');
+      grad.addColorStop(1.0, '#ffd485');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillStyle = 'rgba(255, 224, 178, 0.18)';
+      ctx.beginPath();
+      ctx.ellipse(160, 340, 140, 16, 0, 0, Math.PI * 2);
+      ctx.ellipse(360, 310, 160, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const tex = new THREE.CanvasTexture(canvas);
+      return tex;
+    }
+
+    function addInkOutline(mesh, scale = 1.045, color = '#3f322b') {
+      const outlineMat = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide });
+      const outline = new THREE.Mesh(mesh.geometry, outlineMat);
+      outline.scale.setScalar(scale);
+      mesh.add(outline);
+      return mesh;
+    }
+
+    // Three.js r128 호환 캡슐 지오메트리 생성 헬퍼 (r142 미만 버전 대응)
+    function createCapsuleGeometry(radius, length, radialSegments = 16) {
+      if (THREE.CapsuleGeometry) {
+        return new THREE.CapsuleGeometry(radius, length, 8, radialSegments);
+      }
+      return new THREE.CylinderGeometry(radius, radius, length + radius * 1.4, radialSegments);
+    }
+
+    // 3D 책상 소품(lamp, slot_left, slot_right) 빌더
+    function buildDeskDecorItem(itemKey) {
+      const group = new THREE.Group();
+      if (!itemKey) return group;
+
+      if (itemKey === 'lamp_green' || itemKey === 'lamp_amber') {
+        const isAmber = itemKey === 'lamp_amber';
+        const brassMat = new THREE.MeshStandardMaterial({ color: '#c69c47', metalness: 0.75, roughness: 0.25 });
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.04, 20), brassMat);
+        base.position.y = 0.02;
+        base.castShadow = true;
+
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.44, 12), brassMat);
+        pole.position.y = 0.24;
+        pole.castShadow = true;
+
+        const shadeGroup = new THREE.Group();
+        shadeGroup.position.set(0, 0.44, 0.02);
+        shadeGroup.rotation.x = 0.18;
+
+        const shade = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.12, 0.34, 20, 1, false, 0, Math.PI),
+          new THREE.MeshStandardMaterial({
+            color: isAmber ? '#d97706' : '#157a46',
+            emissive: isAmber ? '#f59e0b' : '#1ea35c',
+            emissiveIntensity: 0.55,
+            roughness: 0.2,
+          })
+        );
+        shade.rotation.z = Math.PI / 2;
+        shade.castShadow = true;
+
+        const lampLight = new THREE.PointLight(isAmber ? '#ffb347' : '#ffdfa8', 1.35, 3.2);
+        lampLight.position.set(0, -0.05, 0.05);
+
+        shadeGroup.add(shade, lampLight);
+        group.add(base, pole, shadeGroup);
+      } else if (itemKey === 'mug_cocoa' || itemKey === 'gift_latte_bear') {
+        const isBear = itemKey === 'gift_latte_bear';
+        const cupMat = new THREE.MeshStandardMaterial({
+          color: isBear ? '#f5d0a9' : '#8c3b2b',
+          roughness: 0.35,
+        });
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.062, 0.15, 18), cupMat);
+        cup.position.y = 0.075;
+        cup.castShadow = true;
+
+        const handle = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.011, 8, 16, Math.PI), cupMat);
+        handle.position.set(0.07, 0.075, 0);
+        handle.rotation.z = -Math.PI / 2;
+
+        const drink = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.068, 0.068, 0.015, 16),
+          new THREE.MeshStandardMaterial({ color: isBear ? '#c69c6d' : '#4a2511', roughness: 0.4 })
+        );
+        drink.position.y = 0.142;
+
+        group.add(cup, handle, drink);
+
+        if (isBear) {
+          // 곰돌이 라떼아트 폼
+          const foamHead = new THREE.Mesh(
+            new THREE.SphereGeometry(0.036, 12, 12),
+            new THREE.MeshStandardMaterial({ color: '#fff8ee', roughness: 0.9 })
+          );
+          foamHead.position.set(0, 0.15, 0);
+          foamHead.scale.set(1, 0.45, 1);
+          group.add(foamHead);
+          [-0.026, 0.026].forEach((ex) => {
+            const ear = new THREE.Mesh(
+              new THREE.SphereGeometry(0.014, 10, 10),
+              new THREE.MeshStandardMaterial({ color: '#fff8ee', roughness: 0.9 })
+            );
+            ear.position.set(ex, 0.155, -0.022);
+            group.add(ear);
+          });
+        } else {
+          // 마시멜로 2개
+          [-0.02, 0.022].forEach((mx, idx) => {
+            const marsh = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.016, 0.016, 0.022, 10),
+              new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8 })
+            );
+            marsh.position.set(mx, 0.152, idx === 0 ? 0.01 : -0.015);
+            group.add(marsh);
+          });
+        }
+      } else if (itemKey === 'plant_succulent') {
+        const pot = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.085, 0.062, 0.13, 16),
+          new THREE.MeshStandardMaterial({ color: '#b56542', roughness: 0.85 })
+        );
+        pot.position.y = 0.065;
+        pot.castShadow = true;
+
+        const soil = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.078, 0.078, 0.015, 14),
+          new THREE.MeshStandardMaterial({ color: '#3b281c', roughness: 1 })
+        );
+        soil.position.y = 0.125;
+
+        const leafMat = new THREE.MeshStandardMaterial({ color: '#3a8f5b', roughness: 0.6 });
+        for (let i = 0; i < 6; i++) {
+          const angle = (i / 6) * Math.PI * 2;
+          const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), leafMat);
+          leaf.position.set(Math.cos(angle) * 0.032, 0.15, Math.sin(angle) * 0.032);
+          leaf.scale.set(0.8, 1.3, 0.8);
+          group.add(leaf);
+        }
+        const topBud = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 10), leafMat);
+        topBud.position.y = 0.175;
+        group.add(pot, soil, topBud);
+      } else if (itemKey === 'book_stack_mini') {
+        const colors = ['#7c2d12', '#1e3a8a', '#14532d'];
+        colors.forEach((col, i) => {
+          const book = new THREE.Mesh(
+            new THREE.BoxGeometry(0.28 - i * 0.02, 0.042, 0.21 - i * 0.015),
+            new THREE.MeshStandardMaterial({ color: col, roughness: 0.75 })
+          );
+          book.position.set(0, 0.021 + i * 0.042, 0);
+          book.rotation.y = (i - 1) * 0.15;
+          book.castShadow = true;
+          group.add(book);
+        });
+      } else if (itemKey === 'gift_snowglobe') {
+        const base = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.095, 0.06, 18),
+          new THREE.MeshStandardMaterial({ color: '#5c361e', roughness: 0.5 })
+        );
+        base.position.y = 0.03;
+        const globe = new THREE.Mesh(
+          new THREE.SphereGeometry(0.095, 20, 20),
+          new THREE.MeshStandardMaterial({
+            color: '#bae6fd',
+            transparent: true,
+            opacity: 0.45,
+            roughness: 0.1,
+            metalness: 0.1,
+          })
+        );
+        globe.position.y = 0.135;
+        const miniTree = new THREE.Mesh(
+          new THREE.ConeGeometry(0.045, 0.09, 10),
+          new THREE.MeshStandardMaterial({ color: '#15803d' })
+        );
+        miniTree.position.y = 0.125;
+        group.add(base, globe, miniTree);
+      }
+
+      return group;
+    }
+
+    // 3D 동물 캐릭터 빌더
+    function buildAnimalCharacter(character, isStudyMode, pose = 'sitting') {
+      const root = new THREE.Group();
+      root.userData = {
+        isCharacter: true,
+        characterName: character.name,
+        bounceTime: 0,
+        baseY: pose === 'standing' ? 0 : 0.04,
+        pose,
+      };
+
+      const furMat = new THREE.MeshStandardMaterial({ color: character.furColor, roughness: 0.85, metalness: 0.02 });
+      const innerEarMat = new THREE.MeshStandardMaterial({ color: character.innerEarColor, roughness: 0.9 });
+      const muzzleMat = new THREE.MeshStandardMaterial({ color: character.muzzleColor, roughness: 0.85 });
+      const sweaterMat = new THREE.MeshStandardMaterial({ color: character.sweaterColor || '#fcfaf7', roughness: 0.9 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: character.pantsColor || '#6b5e54', roughness: 0.88 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: '#42332a', roughness: 0.75 });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: '#2b211c', roughness: 0.2 });
+      const blushMat = new THREE.MeshBasicMaterial({ color: '#f398a8', transparent: true, opacity: 0.58 });
+
+      // 상체
+      const torsoGroup = new THREE.Group();
+      torsoGroup.position.set(0, pose === 'standing' ? 0.64 : 0.55, 0);
+      root.add(torsoGroup);
+
+      const bodyMesh = addInkOutline(
+        new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.43, 28), sweaterMat),
+        1.04
+      );
+      bodyMesh.castShadow = true;
+      torsoGroup.add(bodyMesh);
+
+      const collarMesh = addInkOutline(
+        new THREE.Mesh(
+          new THREE.TorusGeometry(0.155, 0.028, 12, 24),
+          new THREE.MeshStandardMaterial({ color: '#e6ddd0', roughness: 0.9 })
+        ),
+        1.06
+      );
+      collarMesh.position.set(0, 0.21, 0.01);
+      collarMesh.rotation.x = Math.PI / 2 + 0.12;
+      torsoGroup.add(collarMesh);
+
+      // 왼팔
+      const leftArm = new THREE.Group();
+      leftArm.position.set(-0.24, 0.11, 0.04);
+      leftArm.rotation.set(pose === 'standing' ? -0.15 : -0.55, 0, 0.28);
+      const leftSleeve = addInkOutline(new THREE.Mesh(createCapsuleGeometry(0.065, 0.19, 16), sweaterMat), 1.06);
+      leftSleeve.position.y = -0.13;
+      const leftHand = addInkOutline(new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 16), furMat), 1.07);
+      leftHand.position.y = -0.27;
+      leftArm.add(leftSleeve, leftHand);
+      torsoGroup.add(leftArm);
+
+      // 오른팔 & 연필
+      const rightArm = new THREE.Group();
+      rightArm.position.set(0.24, 0.11, 0.04);
+      rightArm.rotation.set(pose === 'standing' ? -0.15 : -0.85, 0, -0.25);
+      const rightSleeve = addInkOutline(new THREE.Mesh(createCapsuleGeometry(0.065, 0.19, 16), sweaterMat), 1.06);
+      rightSleeve.position.y = -0.13;
+      const rightHand = addInkOutline(new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 16), furMat), 1.07);
+      rightHand.position.y = -0.27;
+      rightArm.add(rightSleeve, rightHand);
+
+      const pencilGroup = new THREE.Group();
+      pencilGroup.position.set(-0.02, -0.28, 0.08);
+      pencilGroup.rotation.set(0.8, 0, 0.3);
+      pencilGroup.visible = pose === 'sitting' && isStudyMode;
+      const pencilShaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.012, 0.012, 0.22, 8),
+        new THREE.MeshStandardMaterial({ color: '#e5a93c' })
+      );
+      const pencilTip = new THREE.Mesh(
+        new THREE.ConeGeometry(0.012, 0.035, 8),
+        new THREE.MeshStandardMaterial({ color: '#3a2e28' })
+      );
+      pencilTip.position.y = -0.125;
+      pencilTip.rotation.x = Math.PI;
+      pencilGroup.add(pencilShaft, pencilTip);
+      rightArm.add(pencilGroup);
+      torsoGroup.add(rightArm);
+
+      // 다리
+      const legsGroup = new THREE.Group();
+      if (pose === 'standing') {
+        legsGroup.position.set(0, -0.28, 0);
+        [-0.11, 0.11].forEach((lx) => {
+          const leg = addInkOutline(new THREE.Mesh(createCapsuleGeometry(0.08, 0.18, 16), pantsMat), 1.06);
+          leg.position.set(lx, -0.05, 0);
+          const shoe = addInkOutline(new THREE.Mesh(new THREE.SphereGeometry(0.088, 14, 14), shoeMat), 1.06);
+          shoe.position.set(lx, -0.19, 0.03);
+          shoe.scale.set(0.95, 0.72, 1.35);
+          legsGroup.add(leg, shoe);
+        });
+      } else {
+        legsGroup.position.set(0, -0.21, 0.13);
+        [-0.115, 0.115].forEach((lx) => {
+          const leg = addInkOutline(new THREE.Mesh(createCapsuleGeometry(0.082, 0.19, 16), pantsMat), 1.06);
+          leg.position.set(lx, 0, 0.07);
+          leg.rotation.x = Math.PI / 2.2;
+          const shoe = addInkOutline(new THREE.Mesh(new THREE.SphereGeometry(0.078, 12, 12), shoeMat), 1.06);
+          shoe.position.set(lx, -0.02, 0.21);
+          shoe.scale.set(0.95, 1.15, 0.85);
+          legsGroup.add(leg, shoe);
+        });
+      }
+      torsoGroup.add(legsGroup);
+
+      // 꼬리
+      const tailGroup = new THREE.Group();
+      tailGroup.position.set(0, -0.16, -0.24);
+      if (character.tailType === 'long-cat') {
+        const tail1 = addInkOutline(new THREE.Mesh(createCapsuleGeometry(0.042, 0.28, 16), furMat), 1.08);
+        tail1.position.set(0.04, 0.11, -0.11);
+        tail1.rotation.set(-0.55, 0.15, -0.25);
+        tailGroup.add(tail1);
+      } else if (character.tailType === 'spiky') {
+        const tMain = addInkOutline(new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.28, 7), furMat), 1.07);
+        tMain.position.set(0, 0.05, -0.14);
+        tMain.rotation.x = -1.1;
+        tailGroup.add(tMain);
+      } else {
+        const tailMesh = addInkOutline(new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 16), furMat), 1.07);
+        tailMesh.position.set(0, 0.04, -0.11);
+        tailGroup.add(tailMesh);
+      }
+      torsoGroup.add(tailGroup);
+
+      // 머리
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, pose === 'standing' ? 1.15 : 1.06, 0.02);
+      root.add(headGroup);
+
+      const headMesh = addInkOutline(new THREE.Mesh(new THREE.SphereGeometry(0.38, 36, 36), furMat), 1.038);
+      headMesh.scale.set(1.14, 0.98, 1.02);
+      headMesh.castShadow = true;
+      headGroup.add(headMesh);
+
+      if (character.id === 'beanie-wolf' || character.id === 'cheese-cat') {
+        const cheekFur = new THREE.Mesh(new THREE.SphereGeometry(0.365, 32, 32), muzzleMat);
+        cheekFur.position.set(0, -0.075, 0.065);
+        cheekFur.scale.set(1.12, 0.76, 0.98);
+        headGroup.add(cheekFur);
+      }
+
+      if (character.id === 'cheese-cat') {
+        const stripeMat = new THREE.MeshStandardMaterial({ color: '#d48735', roughness: 0.85 });
+        [-0.07, 0, 0.07].forEach((sx, idx) => {
+          const stripe = new THREE.Mesh(createCapsuleGeometry(0.015, idx === 1 ? 0.075 : 0.055, 10), stripeMat);
+          stripe.position.set(sx, 0.25, 0.305);
+          stripe.rotation.x = -0.52;
+          headGroup.add(stripe);
+        });
+      }
+
+      // 귀 파츠
+      if (character.earType === 'floppy') {
+        [-1, 1].forEach((dir) => {
+          const earPivot = new THREE.Group();
+          earPivot.position.set(dir * 0.41, -0.02, 0);
+          earPivot.rotation.z = -dir * 0.26;
+          const ear = addInkOutline(new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 20), furMat), 1.06);
+          ear.scale.set(0.66, 1.38, 0.58);
+          earPivot.add(ear);
+          headGroup.add(earPivot);
+        });
+      } else if (character.earType === 'thick-cat') {
+        [-1, 1].forEach((dir) => {
+          const earPivot = new THREE.Group();
+          earPivot.position.set(dir * 0.25, 0.31, 0);
+          earPivot.rotation.z = -dir * 0.36;
+          const outer = addInkOutline(new THREE.Mesh(new THREE.ConeGeometry(0.175, 0.29, 20), furMat), 1.065);
+          outer.scale.set(1.08, 1.02, 0.85);
+          const inner = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.22, 20), innerEarMat);
+          inner.position.set(0, -0.015, 0.045);
+          inner.scale.set(0.75, 0.78, 0.55);
+          earPivot.add(outer, inner);
+          headGroup.add(earPivot);
+        });
+      } else if (character.earType === 'wolf') {
+        const earPivot = new THREE.Group();
+        earPivot.position.set(0.22, 0.34, 0);
+        earPivot.rotation.z = -0.25;
+        const outer = addInkOutline(new THREE.Mesh(new THREE.ConeGeometry(0.135, 0.29, 16), furMat), 1.07);
+        const inner = new THREE.Mesh(new THREE.ConeGeometry(0.115, 0.24, 16), innerEarMat);
+        inner.position.set(0, -0.02, 0.038);
+        inner.scale.set(0.65, 0.75, 0.45);
+        earPivot.add(outer, inner);
+        headGroup.add(earPivot);
+      } else if (character.earType === 'folded') {
+        [-1, 1].forEach((dir) => {
+          const ear = addInkOutline(new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 18), furMat), 1.06);
+          ear.position.set(dir * 0.32, 0.28, 0.03);
+          ear.rotation.set(0.25, 0, -dir * 0.55);
+          ear.scale.set(0.85, 1.12, 0.55);
+          headGroup.add(ear);
+        });
+      } else {
+        [-1, 1].forEach((dir) => {
+          const earPivot = new THREE.Group();
+          earPivot.position.set(dir * 0.24, 0.33, 0);
+          earPivot.rotation.z = -dir * 0.28;
+          const outer = addInkOutline(new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.27, 14), furMat), 1.07);
+          const inner = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 14), innerEarMat);
+          inner.position.set(0, -0.015, 0.035);
+          inner.scale.set(0.62, 0.78, 0.42);
+          earPivot.add(outer, inner);
+          headGroup.add(earPivot);
+        });
+      }
+
+      if (character.hasBeanie) {
+        const beanieGroup = new THREE.Group();
+        beanieGroup.position.set(-0.14, 0.28, 0);
+        beanieGroup.rotation.z = 0.28;
+        const dome = addInkOutline(
+          new THREE.Mesh(
+            new THREE.SphereGeometry(0.21, 24, 24, 0, Math.PI * 2, 0, Math.PI / 2),
+            new THREE.MeshStandardMaterial({ color: '#707378', roughness: 0.95 })
+          ),
+          1.05
+        );
+        dome.position.y = 0.06;
+        const rim = addInkOutline(
+          new THREE.Mesh(
+            new THREE.TorusGeometry(0.2, 0.044, 14, 28),
+            new THREE.MeshStandardMaterial({ color: '#5b5e63', roughness: 0.95 })
+          ),
+          1.06
+        );
+        rim.position.y = 0.03;
+        rim.rotation.x = Math.PI / 2;
+        beanieGroup.add(dome, rim);
+        headGroup.add(beanieGroup);
+      }
+
+      // 얼굴 표정
+      const faceGroup = new THREE.Group();
+      faceGroup.position.set(0, -0.02, 0.365);
+      headGroup.add(faceGroup);
+
+      const isBigEye = character.id === 'beanie-wolf' || character.id === 'cheese-cat';
+      const eyeRadius = isBigEye ? 0.049 : 0.038;
+      const eyeGroups = [];
+      [-0.135, 0.135].forEach((ex) => {
+        const eg = new THREE.Group();
+        eg.position.set(ex, isBigEye ? 0.024 : 0.02, 0.005);
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(eyeRadius, 20, 20), eyeMat);
+        eye.scale.set(0.96, 1.15, 0.52);
+        const glint = new THREE.Mesh(
+          new THREE.SphereGeometry(isBigEye ? 0.016 : 0.012, 10, 10),
+          new THREE.MeshBasicMaterial({ color: '#ffffff' })
+        );
+        glint.position.set(isBigEye ? -0.014 : -0.011, isBigEye ? 0.018 : 0.014, isBigEye ? 0.022 : 0.017);
+        eg.add(eye, glint);
+        faceGroup.add(eg);
+        eyeGroups.push(eg);
+      });
+
+      [-1, 1].forEach((dir) => {
+        const browColor = character.id === 'beanie-wolf' ? '#ffffff' : character.id === 'white-fox' ? '#a69386' : '#3a2e28';
+        const brow = new THREE.Mesh(createCapsuleGeometry(0.011, 0.055, 8), new THREE.MeshStandardMaterial({ color: browColor }));
+        brow.position.set(dir * 0.135, isBigEye ? 0.112 : 0.1, -0.01);
+        brow.rotation.z = Math.PI / 2 + (character.id === 'beanie-wolf' ? dir * 0.1 : 0);
+        faceGroup.add(brow);
+      });
+
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.023, 14, 14), eyeMat);
+      nose.position.set(0, -0.042, 0.024);
+      nose.scale.set(1.38, 0.85, 0.72);
+      faceGroup.add(nose);
+
+      if (character.blush) {
+        [-1, 1].forEach((dir) => {
+          const blush = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 14), blushMat);
+          blush.position.set(dir * 0.22, -0.055, -0.02);
+          blush.rotation.y = dir * 0.45;
+          blush.scale.set(1.45, 0.82, 0.2);
+          faceGroup.add(blush);
+        });
+      }
+
+      root.userData.parts = { headGroup, tailGroup, rightArm, leftArm, pencilGroup, eyeGroups };
+      return root;
+    }
+
+    // 장착된 책상 소품 3D 재렌더링 함수
+    function refreshUserDeskDecor() {
+      if (!userDeskDecorGroup) return;
+      while (userDeskDecorGroup.children.length > 0) {
+        userDeskDecorGroup.remove(userDeskDecorGroup.children[0]);
+      }
+      const layout = appState.profile.desk_layout;
+      if (layout.lamp) {
+        const lampObj = buildDeskDecorItem(layout.lamp);
+        lampObj.position.set(-1.75, 0.83, 0.02);
+        lampObj.rotation.y = 0.2;
+        userDeskDecorGroup.add(lampObj);
+      }
+      if (layout.slot_left) {
+        const leftObj = buildDeskDecorItem(layout.slot_left);
+        leftObj.position.set(-2.12, 0.83, 0.42);
+        userDeskDecorGroup.add(leftObj);
+      }
+      if (layout.slot_right) {
+        const rightObj = buildDeskDecorItem(layout.slot_right);
+        rightObj.position.set(-1.32, 0.83, 0.36);
+        userDeskDecorGroup.add(rightObj);
+      }
+    }
+
+    // 6종 캐릭터 도서관 좌석 배치 함수
+    function rebuildLibraryCharacters() {
+      if (!seatSlots.length) return;
+      activeCharacterMeshes.forEach((mesh, idx) => {
+        if (mesh && seatSlots[idx]) {
+          seatSlots[idx].slot.remove(mesh);
+        }
+      });
+
+      const mainChar = CHARACTERS.find((c) => c.id === appState.profile.character_id) || CHARACTERS[0];
+      const others = CHARACTERS.filter((c) => c.id !== mainChar.id);
+      const lineup = [mainChar, ...others];
+
+      activeCharacterMeshes = lineup.map((charData, idx) => {
+        const seatInfo = seatSlots[idx];
+        const charMesh = buildAnimalCharacter(charData, studyMode === 'study', seatInfo.pose);
+        charMesh.position.set(0, seatInfo.pose === 'standing' ? 0 : 0.04, -0.02);
+        charMesh.rotation.y = seatInfo.rotY;
+        seatInfo.slot.add(charMesh);
+        return charMesh;
+      });
+    }
+
+    let setCameraPresetFn = null;
+    function setCameraPreset(preset) {
+      document.querySelectorAll('.cam-btn').forEach((btn) => {
+        btn.classList.remove('bg-amber-500/25', 'border', 'border-amber-400/50', 'text-amber-200');
+        btn.classList.add('bg-stone-800', 'text-stone-300');
+      });
+      const activeBtn = document.getElementById(`btn-cam-${preset}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-stone-800', 'text-stone-300');
+        activeBtn.classList.add('bg-amber-500/25', 'border', 'border-amber-400/50', 'text-amber-200');
+      }
+      if (setCameraPresetFn) setCameraPresetFn(preset);
+    }
+
+    // 3D 씬 초기화
+    function initThreeScene() {
+      const container = document.getElementById('canvas-container');
+      const width = container.clientWidth || window.innerWidth;
+      const height = container.clientHeight || window.innerHeight;
+
+      scene = new THREE.Scene();
+
+      // 눈이 편안한 깊은 겨울 밤하늘 + 별빛 캔버스 텍스처
+      const nightCanvas = document.createElement('canvas');
+      nightCanvas.width = 512;
+      nightCanvas.height = 512;
+      const nCtx = nightCanvas.getContext('2d');
+      const nGrad = nCtx.createLinearGradient(0, 0, 0, 512);
+      nGrad.addColorStop(0.0, '#090d1a');
+      nGrad.addColorStop(0.55, '#131c33');
+      nGrad.addColorStop(1.0, '#1e2c4a');
+      nCtx.fillStyle = nGrad;
+      nCtx.fillRect(0, 0, 512, 512);
+      for (let s = 0; s < 140; s++) {
+        nCtx.fillStyle = `rgba(255, 250, 235, ${0.25 + Math.random() * 0.7})`;
+        nCtx.beginPath();
+        nCtx.arc(Math.random() * 512, Math.random() * 440, 0.8 + Math.random() * 1.4, 0, Math.PI * 2);
+        nCtx.fill();
+      }
+      const nightSkyTexture = new THREE.CanvasTexture(nightCanvas);
+
+      scene.background = nightSkyTexture;
+      scene.fog = new THREE.FogExp2('#140d0a', 0.022);
+
+      camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      // 장시간 화면을 띄워두어도 눈이 편안하도록 전체 노출값을 차분하게 하향 조정
+      renderer.toneMappingExposure = 0.76;
+      container.appendChild(renderer.domElement);
+
+      // 저조도 아늑한 실내 조명 밸런스 (강한 전체광 대신 국소 스탠드·벽난로·전구 강조)
+      const hemiLight = new THREE.HemisphereLight('#ffd2a6', '#1a0f0a', 0.34);
+      scene.add(hemiLight);
+
+      const moonDirLight = new THREE.DirectionalLight('#7ea1d4', 0.42);
+      moonDirLight.position.set(2, 7, -12);
+      moonDirLight.castShadow = true;
+      moonDirLight.shadow.mapSize.set(2048, 2048);
+      moonDirLight.shadow.camera.near = 1;
+      moonDirLight.shadow.camera.far = 35;
+      const d = 14;
+      moonDirLight.shadow.camera.left = -d;
+      moonDirLight.shadow.camera.right = d;
+      moonDirLight.shadow.camera.top = d;
+      moonDirLight.shadow.camera.bottom = -d;
+      scene.add(moonDirLight);
+
+      const warmAmbient = new THREE.PointLight('#ffbe73', 0.85, 22);
+      warmAmbient.position.set(0, 5.2, 1.0);
+      scene.add(warmAmbient);
+
+      // 목재 및 하프 팀버(Half-Timber) 회반죽 벽체 재질
+      const woodDarkMat = new THREE.MeshStandardMaterial({ color: '#29160c', roughness: 0.88 });
+      const woodMidMat = new THREE.MeshStandardMaterial({ color: '#472714', roughness: 0.8 });
+      const woodBeamMat = new THREE.MeshStandardMaterial({ color: '#361d0f', roughness: 0.85 });
+      const plasterWallMat = new THREE.MeshStandardMaterial({ color: '#6e5c4b', roughness: 0.92 });
+
+      const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(24, 0.3, 18),
+        new THREE.MeshStandardMaterial({ color: '#3b2112', roughness: 0.78 })
+      );
+      floor.position.y = -0.15;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const backWallZ = -8.6;
+      const frontWallZ = 8.6;
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(30, 8.6, 0.35), plasterWallMat);
+      backWall.position.set(0, 4.3, backWallZ);
+      scene.add(backWall);
+
+      const frontWall = new THREE.Mesh(new THREE.BoxGeometry(30, 8.6, 0.35), plasterWallMat);
+      frontWall.position.set(0, 4.3, frontWallZ);
+      scene.add(frontWall);
+
+      [-11.6, 11.6].forEach((wx) => {
+        const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, 8.6, 18), woodDarkMat);
+        sideWall.position.set(wx, 4.3, 0);
+        scene.add(sideWall);
+      });
+
+      // 하프 팀버 수직/수평 목재 기둥 & 박공지붕 트러스 구조
+      [-8.5, -5.8, -3.2, 3.2, 5.8, 8.5].forEach((tx) => {
+        const vTimber = new THREE.Mesh(new THREE.BoxGeometry(0.28, 8.6, 0.14), woodBeamMat);
+        vTimber.position.set(tx, 4.3, backWallZ + 0.18);
+        scene.add(vTimber);
+      });
+      [3.55, 6.4].forEach((ty) => {
+        const hTimber = new THREE.Mesh(new THREE.BoxGeometry(24, 0.28, 0.16), woodBeamMat);
+        hTimber.position.set(0, ty, backWallZ + 0.18);
+        scene.add(hTimber);
+      });
+
+      [-1, 1].forEach((side) => {
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(16.5, 0.32, 26), woodBeamMat);
+        roof.position.set(side * 7.2, 8.2, 0);
+        roof.rotation.z = -side * 0.3;
+        scene.add(roof);
+      });
+
+      // 천장 서까래 트러스 & 천장 가랜드 전구
+      [-5.2, -1.6, 2.0, 5.6].forEach((bz) => {
+        const tieBeam = new THREE.Mesh(new THREE.BoxGeometry(22, 0.26, 0.26), woodBeamMat);
+        tieBeam.position.set(0, 6.45, bz);
+        const kingPost = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.1, 0.24), woodBeamMat);
+        kingPost.position.set(0, 7.5, bz);
+        scene.add(tieBeam, kingPost);
+
+        // 처진 가랜드 & 따뜻한 꼬마전구
+        const curvePts = [];
+        for (let i = 0; i <= 16; i++) {
+          const gx = -7.5 + (i / 16) * 15;
+          const sag = Math.abs(Math.sin((gx / 3.75) * Math.PI)) * 0.42;
+          curvePts.push(new THREE.Vector3(gx, 6.32 - sag, bz + 0.14));
+        }
+        const gCurve = new THREE.CatmullRomCurve3(curvePts);
+        const gMesh = new THREE.Mesh(
+          new THREE.TubeGeometry(gCurve, 32, 0.065, 8, false),
+          new THREE.MeshStandardMaterial({ color: '#173d20', roughness: 0.9 })
+        );
+        scene.add(gMesh);
+
+        for (let b = 1; b < 16; b += 2) {
+          const pt = curvePts[b];
+          const bulb = new THREE.Mesh(
+            new THREE.SphereGeometry(0.045, 8, 8),
+            new THREE.MeshBasicMaterial({ color: '#ffd97d' })
+          );
+          bulb.position.copy(pt);
+          bulb.position.y -= 0.06;
+          scene.add(bulb);
+        }
+      });
+
+      // 겨울 밤 격자 창문 (창틀 격자 + 크리스마스 리스)
+      const buildLatticeWindow = (wx, wy, wz, rotY = 0) => {
+        const winGroup = new THREE.Group();
+        winGroup.position.set(wx, wy, wz);
+        winGroup.rotation.y = rotY;
+        const glass = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.1, 3.4),
+          new THREE.MeshBasicMaterial({ map: nightSkyTexture })
+        );
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(2.26, 3.56, 0.1), woodBeamMat);
+        frame.position.z = -0.04;
+        winGroup.add(glass, frame);
+
+        [-0.52, 0, 0.52].forEach((vx) => {
+          const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 3.4, 0.06), woodBeamMat);
+          vBar.position.set(vx, 0, 0.02);
+          winGroup.add(vBar);
+        });
+        [-0.85, 0, 0.85].forEach((hy) => {
+          const hBar = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.055, 0.06), woodBeamMat);
+          hBar.position.set(0, hy, 0.02);
+          winGroup.add(hBar);
+        });
+
+        const wreath = new THREE.Mesh(
+          new THREE.TorusGeometry(0.3, 0.075, 10, 20),
+          new THREE.MeshStandardMaterial({ color: '#1b4724', roughness: 0.85 })
+        );
+        wreath.position.set(0, 0.35, 0.08);
+        const bow = new THREE.Mesh(
+          new THREE.BoxGeometry(0.18, 0.12, 0.06),
+          new THREE.MeshStandardMaterial({ color: '#b91c1c' })
+        );
+        bow.position.set(0, 0.06, 0.11);
+        winGroup.add(wreath, bow);
+        scene.add(winGroup);
+      };
+      [-4.5, 4.5].forEach((wx) => {
+        buildLatticeWindow(wx, 2.0, backWallZ + 0.21, 0);
+        buildLatticeWindow(wx, 5.1, backWallZ + 0.21, 0);
+      });
+      [-4.8, 4.8].forEach((wx) => buildLatticeWindow(wx, 2.4, frontWallZ - 0.21, Math.PI));
+
+      // 2층 복층 발코니 데크 & 촘촘한 난간살 & 가랜드
+      const galleryY = 3.55;
+      const leftDeck = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.25, 18), woodMidMat);
+      leftDeck.position.set(-9.6, galleryY, 0);
+      const rightDeck = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.25, 18), woodMidMat);
+      rightDeck.position.set(9.6, galleryY, 0);
+      const rearDeck = new THREE.Mesh(new THREE.BoxGeometry(23, 0.25, 2.8), woodMidMat);
+      rearDeck.position.set(0, galleryY, -7.2);
+      const frontDeck = new THREE.Mesh(new THREE.BoxGeometry(23, 0.25, 2.8), woodMidMat);
+      frontDeck.position.set(0, galleryY, 7.2);
+      scene.add(leftDeck, rightDeck, rearDeck, frontDeck);
+
+      const buildBalconyRail = (len, rx, rz, rotY = 0) => {
+        const rg = new THREE.Group();
+        rg.position.set(rx, galleryY + 0.12, rz);
+        rg.rotation.y = rotY;
+        const topRail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.1, 0.14), woodBeamMat);
+        topRail.position.y = 0.85;
+        rg.add(topRail);
+
+        const spindles = Math.floor(len / 0.38);
+        for (let i = 0; i <= spindles; i++) {
+          const sx = -len / 2 + (i / spindles) * len;
+          const sp = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.85, 0.055), woodDarkMat);
+          sp.position.set(sx, 0.425, 0);
+          rg.add(sp);
+        }
+
+        const garland = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.08, len, 12),
+          new THREE.MeshStandardMaterial({ color: '#173d20', roughness: 0.9 })
+        );
+        garland.position.set(0, 0.72, 0.09);
+        garland.rotation.z = Math.PI / 2;
+        rg.add(garland);
+
+        for (let bx = -len / 2 + 0.6; bx < len / 2 - 0.4; bx += 0.85) {
+          const bulb = new THREE.Mesh(
+            new THREE.SphereGeometry(0.036, 8, 8),
+            new THREE.MeshBasicMaterial({ color: '#ffe082' })
+          );
+          bulb.position.set(bx, 0.68, 0.16);
+          rg.add(bulb);
+        }
+        for (let r = -len / 2 + 1.4; r < len / 2 - 1.0; r += 3.0) {
+          const ribbon = new THREE.Mesh(
+            new THREE.BoxGeometry(0.26, 0.16, 0.07),
+            new THREE.MeshStandardMaterial({ color: '#b91c1c' })
+          );
+          ribbon.position.set(r, 0.68, 0.17);
+          rg.add(ribbon);
+        }
+        scene.add(rg);
+      };
+      buildBalconyRail(15.4, 0, -5.85, 0);
+      buildBalconyRail(15.4, 0, 5.85, Math.PI);
+      buildBalconyRail(11.6, -7.75, 0, Math.PI / 2);
+      buildBalconyRail(11.6, 7.75, 0, -Math.PI / 2);
+
+      // 벽면 책장 + 이동식 원목 사다리
+      const bookColors = ['#7c2d12', '#1e4634', '#263c52', '#92642a', '#523218', '#4a2b3d'];
+      const createBookshelf = (x, y, z, rotY, cols = 16, withLadder = false) => {
+        const g = new THREE.Group();
+        g.position.set(x, y, z);
+        g.rotation.y = rotY;
+        const w = cols * 0.22 + 0.3;
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(w, 3.0, 0.4), woodDarkMat);
+        frame.position.set(0, 1.5, -0.18);
+        g.add(frame);
+        for (let r = 0; r < 4; r++) {
+          const plank = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, 0.42), woodBeamMat);
+          plank.position.set(0, 0.35 + r * 0.68, 0);
+          g.add(plank);
+          for (let b = 0; b < cols; b++) {
+            const bh = 0.36 + ((b * 3 + r) % 3) * 0.04;
+            const book = new THREE.Mesh(
+              new THREE.BoxGeometry(0.17, bh, 0.26),
+              new THREE.MeshStandardMaterial({ color: bookColors[(b + r) % bookColors.length], roughness: 0.85 })
+            );
+            book.position.set(-w / 2 + 0.25 + b * 0.215, 0.56 + r * 0.68, 0.04);
+            g.add(book);
+          }
+        }
+        if (withLadder) {
+          const ladder = new THREE.Group();
+          ladder.position.set(0.4, 0, 0.42);
+          ladder.rotation.x = -0.18;
+          [-0.2, 0.2].forEach((lx) => {
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.045, 2.9, 0.06), woodMidMat);
+            rail.position.set(lx, 1.45, 0);
+            ladder.add(rail);
+          });
+          for (let step = 0; step < 8; step++) {
+            const rung = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.035, 0.045), woodMidMat);
+            rung.position.set(0, 0.32 + step * 0.34, 0);
+            ladder.add(rung);
+          }
+          g.add(ladder);
+        }
+        scene.add(g);
+      };
+      createBookshelf(-11.2, 0, -2.5, Math.PI / 2, 18, true);
+      createBookshelf(-11.2, 0, 2.5, Math.PI / 2, 18, false);
+      createBookshelf(11.2, 0, -2.5, -Math.PI / 2, 18, true);
+      createBookshelf(11.2, 0, 2.5, -Math.PI / 2, 18, false);
+      createBookshelf(-11.2, galleryY + 0.12, 0, Math.PI / 2, 32, false);
+      createBookshelf(11.2, galleryY + 0.12, 0, -Math.PI / 2, 32, false);
+
+      // 석조 벽난로 (입체 벽돌 텍스처 + 벽난로 리스 + 촛불 + 양말 + 장작 더미)
+      const fireplace = new THREE.Group();
+      fireplace.position.set(-6.8, 0, -2.2);
+      fireplace.rotation.y = Math.PI / 2.6;
+      const stoneMat = new THREE.MeshStandardMaterial({ color: '#594b42', roughness: 0.96 });
+      const chimney = new THREE.Mesh(new THREE.BoxGeometry(2.5, 7.6, 1.05), stoneMat);
+      chimney.position.set(0, 3.8, -0.45);
+      const mantel = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.18, 1.18), woodBeamMat);
+      mantel.position.set(0, 1.38, -0.38);
+      const hearth = new THREE.Mesh(
+        new THREE.BoxGeometry(1.38, 1.05, 0.62),
+        new THREE.MeshStandardMaterial({ color: '#140e0c' })
+      );
+      hearth.position.set(0, 0.55, -0.14);
+
+      // 벽난로 위 대형 리스 & 양말 4개
+      const fpWreath = new THREE.Mesh(
+        new THREE.TorusGeometry(0.48, 0.11, 12, 24),
+        new THREE.MeshStandardMaterial({ color: '#1b4724', roughness: 0.85 })
+      );
+      fpWreath.position.set(0, 2.35, 0.12);
+      [-0.72, -0.24, 0.24, 0.72].forEach((sx) => {
+        const sock = new THREE.Mesh(
+          createCapsuleGeometry(0.075, 0.18, 10),
+          new THREE.MeshStandardMaterial({ color: '#b91c1c', roughness: 0.85 })
+        );
+        sock.position.set(sx, 1.12, 0.18);
+        fireplace.add(sock);
+      });
+
+      // 옆에 쌓인 통나무 장작 더미
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3 - row; col++) {
+          const log = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.085, 0.085, 0.55, 10),
+            new THREE.MeshStandardMaterial({ color: '#5c3a21', roughness: 0.9 })
+          );
+          log.rotation.x = Math.PI / 2;
+          log.position.set(-1.55 + col * 0.18 + row * 0.09, 0.09 + row * 0.15, -0.25);
+          fireplace.add(log);
+        }
+      }
+
+      flame1 = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.58, 12), new THREE.MeshBasicMaterial({ color: '#ff5e14' }));
+      flame1.position.set(-0.08, 0.5, 0.08);
+      flame2 = new THREE.Mesh(new THREE.ConeGeometry(0.21, 0.46, 12), new THREE.MeshBasicMaterial({ color: '#ffb833' }));
+      flame2.position.set(0.09, 0.46, 0.1);
+      fireLight = new THREE.PointLight('#ff6e1f', 3.4, 13, 1.4);
+      fireLight.position.set(0, 0.8, 0.7);
+      fireplace.add(chimney, mantel, hearth, fpWreath, flame1, flame2, fireLight);
+      scene.add(fireplace);
+
+      // 대형 크리스마스트리 + 오너먼트 + 트리 아래 선물 상자들
+      const tree = new THREE.Group();
+      tree.position.set(0, 0, -6.2);
+      [
+        { y: 1.2, r: 1.38, h: 1.38 },
+        { y: 1.98, r: 1.12, h: 1.28 },
+        { y: 2.68, r: 0.84, h: 1.12 },
+        { y: 3.34, r: 0.54, h: 0.92 },
+      ].forEach((t) => {
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(t.r, t.h, 20),
+          new THREE.MeshStandardMaterial({ color: '#173b21', roughness: 0.88 })
+        );
+        cone.position.y = t.y;
+        tree.add(cone);
+      });
+      const star = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.24, 0),
+        new THREE.MeshStandardMaterial({ color: '#fde047', emissive: '#facc15', emissiveIntensity: 1.6 })
+      );
+      star.position.y = 3.94;
+      const treeLight = new THREE.PointLight('#ffd269', 1.8, 7.5);
+      treeLight.position.set(0, 2.5, 0.7);
+      tree.add(star, treeLight);
+
+      const orbColors = ['#dc2626', '#eab308', '#fef08a', '#e11d48'];
+      for (let i = 0; i < 34; i++) {
+        const y = 0.78 + (i / 34) * 2.75;
+        const radius = 1.24 * (1 - (y - 0.6) / 3.25);
+        const angle = i * 1.9;
+        const col = orbColors[i % orbColors.length];
+        const orb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.058, 10, 10),
+          new THREE.MeshStandardMaterial({
+            color: col,
+            emissive: i % 2 === 0 ? col : '#000000',
+            emissiveIntensity: i % 2 === 0 ? 0.95 : 0,
+          })
+        );
+        orb.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+        tree.add(orb);
+      }
+
+      // 트리 아래 선물 상자 5개
+      [
+        { x: -0.85, z: 0.75, w: 0.42, h: 0.34, c: '#b91c1c' },
+        { x: -0.45, z: 0.95, w: 0.34, h: 0.28, c: '#15803d' },
+        { x: 0.75, z: 0.8, w: 0.44, h: 0.36, c: '#b45309' },
+        { x: 0.35, z: 1.0, w: 0.3, h: 0.25, c: '#1d4ed8' },
+      ].forEach((gift) => {
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(gift.w, gift.h, gift.w),
+          new THREE.MeshStandardMaterial({ color: gift.c, roughness: 0.7 })
+        );
+        box.position.set(gift.x, gift.h / 2, gift.z);
+        tree.add(box);
+      });
+      scene.add(tree);
+
+      // 구석 패브릭 암체어 라운지 세트 (좌측 & 우측 안쪽)
+      const buildArmchair = (ax, az, rotY) => {
+        const chair = new THREE.Group();
+        chair.position.set(ax, 0, az);
+        chair.rotation.y = rotY;
+        const fabricMat = new THREE.MeshStandardMaterial({ color: '#7a6855', roughness: 0.92 });
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.38, 0.82), fabricMat);
+        seat.position.y = 0.24;
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.78, 0.22), fabricMat);
+        back.position.set(0, 0.62, -0.32);
+        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.52, 0.82), fabricMat);
+        armL.position.set(-0.42, 0.34, 0);
+        const armR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.52, 0.82), fabricMat);
+        armR.position.set(0.42, 0.34, 0);
+        chair.add(seat, back, armL, armR);
+        scene.add(chair);
+      };
+      buildArmchair(-4.2, -5.4, 0.45);
+      buildArmchair(4.2, -5.4, -0.45);
+
+      // 열람실 테이블 & 좌석 (펼쳐진 책 + 연필꽂이 디테일 추가)
+      const tableMat = new THREE.MeshStandardMaterial({ color: '#59331b', roughness: 0.66 });
+      const legMat = new THREE.MeshStandardMaterial({ color: '#3d2110', roughness: 0.78 });
+      const chairMat = new THREE.MeshStandardMaterial({ color: '#4a2a16', roughness: 0.72 });
+
+      const createChairSeat = (parent, x, z, rotY = 0) => {
+        const seat = new THREE.Group();
+        seat.position.set(x, 0, z);
+        seat.rotation.y = rotY;
+        const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.07, 0.54), chairMat);
+        cushion.position.y = 0.44;
+        const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.55, 0.07), chairMat);
+        backrest.position.set(0, 0.74, 0.24);
+        seat.add(cushion, backrest);
+        parent.add(seat);
+        return seat;
+      };
+
+      const buildLongReadingTable = (x, z, isUserMainTable = false) => {
+        const tbl = new THREE.Group();
+        tbl.position.set(x, 0, z);
+        const top = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.1, 1.7), tableMat);
+        top.position.y = 0.78;
+        top.receiveShadow = true;
+        tbl.add(top);
+
+        [
+          [-2.55, 0.39, -0.7],
+          [2.55, 0.39, -0.7],
+          [-2.55, 0.39, 0.7],
+          [2.55, 0.39, 0.7],
+        ].forEach((pos) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.78, 0.13), legMat);
+          leg.position.set(...pos);
+          tbl.add(leg);
+        });
+
+        [-1.7, 0, 1.7].forEach((sx, i) => {
+          // 펼쳐진 공책 & 연필꽂이 소품
+          const openBook = new THREE.Mesh(
+            new THREE.BoxGeometry(0.42, 0.025, 0.3),
+            new THREE.MeshStandardMaterial({ color: '#f2eadc', roughness: 0.9 })
+          );
+          openBook.position.set(sx, 0.84, 0.44);
+          const penHolder = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.04, 0.036, 0.1, 10),
+            new THREE.MeshStandardMaterial({ color: '#5c3a21' })
+          );
+          penHolder.position.set(sx + 0.32, 0.88, 0.36);
+          tbl.add(openBook, penHolder);
+
+          if (!(isUserMainTable && i === 0)) {
+            const lamp = buildDeskDecorItem('lamp_green');
+            lamp.position.set(sx, 0.83, 0);
+            tbl.add(lamp);
+          }
+        });
+
+        if (isUserMainTable) {
+          userDeskGroup = tbl;
+          userDeskDecorGroup = new THREE.Group();
+          tbl.add(userDeskDecorGroup);
+          refreshUserDeskDecor();
+        }
+
+        const frontSeats = [-1.7, 0, 1.7].map((sx) => createChairSeat(tbl, sx, 0.94, 0));
+        const backSeats = [-1.7, 0, 1.7].map((sx) => createChairSeat(tbl, sx, -0.94, Math.PI));
+        scene.add(tbl);
+        return { frontSeats, backSeats };
+      };
+
+      const frontTable = buildLongReadingTable(-1.0, 1.35, true);
+      const backTable = buildLongReadingTable(-1.0, -1.95, false);
+
+      // 우측 독서실 부스
+      const boothGroup = new THREE.Group();
+      boothGroup.position.set(4.6, 0, 1.35);
+      const boothTop = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.09, 1.6), tableMat);
+      boothTop.position.y = 0.78;
+      const dividerMid = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.54, 0.06), legMat);
+      dividerMid.position.set(0, 1.05, 0);
+      const boothLamp = buildDeskDecorItem('lamp_green');
+      boothLamp.position.set(-0.5, 0.83, -0.2);
+      boothGroup.add(boothTop, dividerMid, boothLamp);
+      const seatBoothFront = createChairSeat(boothGroup, -0.5, 0.94, 0);
+      scene.add(boothGroup);
+
+      // 2층 발코니 전망 자리
+      const balconySpot = new THREE.Group();
+      balconySpot.position.set(-2.6, galleryY + 0.12, -5.5);
+      scene.add(balconySpot);
+
+      // 떠다니는 은은한 황금빛 파티클
+      const pCount = 95;
+      const pGeo = new THREE.BufferGeometry();
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount * 3; i += 3) {
+        pPos[i] = (Math.random() - 0.5) * 16;
+        pPos[i + 1] = 0.5 + Math.random() * 6.2;
+        pPos[i + 2] = (Math.random() - 0.5) * 14;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      particles = new THREE.Points(
+        pGeo,
+        new THREE.PointsMaterial({ color: '#ffd28a', size: 0.055, transparent: true, opacity: 0.75 })
+      );
+      scene.add(particles);
+
+      seatSlots = [
+        { slot: frontTable.frontSeats[0], pose: 'sitting', rotY: Math.PI },
+        { slot: frontTable.frontSeats[1], pose: 'sitting', rotY: Math.PI - 0.1 },
+        { slot: frontTable.backSeats[2], pose: 'sitting', rotY: Math.PI + 0.12 },
+        { slot: backTable.frontSeats[1], pose: 'sitting', rotY: Math.PI - 0.08 },
+        { slot: seatBoothFront, pose: 'sitting', rotY: Math.PI },
+        { slot: balconySpot, pose: 'standing', rotY: 0.2 },
+      ];
+      rebuildLibraryCharacters();
+
+      // 오빗 카메라 조작
+      const orbit = {
+        theta: -0.34,
+        phi: 1.08,
+        radius: 7.6,
+        target: new THREE.Vector3(-0.2, 1.3, 0.2),
+        isDragging: false,
+        prevX: 0,
+        prevY: 0,
+        movedDist: 0,
+      };
+      const updateCameraPos = () => {
+        camera.position.x = orbit.target.x + orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta);
+        camera.position.y = orbit.target.y + orbit.radius * Math.cos(orbit.phi);
+        camera.position.z = orbit.target.z + orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta);
+        camera.lookAt(orbit.target);
+      };
+      updateCameraPos();
+
+      setCameraPresetFn = (preset) => {
+        if (preset === 'desk') {
+          orbit.theta = -0.32;
+          orbit.phi = 1.12;
+          orbit.radius = 3.6;
+          orbit.target.set(-2.7, 0.95, 1.65);
+        } else if (preset === 'balcony') {
+          orbit.theta = 0.25;
+          orbit.phi = 1.2;
+          orbit.radius = 6.2;
+          orbit.target.set(-1.8, 3.3, -4.5);
+        } else {
+          orbit.theta = -0.34;
+          orbit.phi = 1.08;
+          orbit.radius = 7.6;
+          orbit.target.set(-0.2, 1.3, 0.2);
+        }
+        updateCameraPos();
+      };
+
+      const domElem = renderer.domElement;
+      domElem.addEventListener('mousedown', (e) => {
+        orbit.isDragging = true;
+        orbit.movedDist = 0;
+        orbit.prevX = e.clientX;
+        orbit.prevY = e.clientY;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!orbit.isDragging) return;
+        const dx = e.clientX - orbit.prevX;
+        const dy = e.clientY - orbit.prevY;
+        orbit.movedDist += Math.hypot(dx, dy);
+        orbit.theta -= dx * 0.0065;
+        orbit.phi = Math.max(0.45, Math.min(Math.PI / 2.05, orbit.phi - dy * 0.0065));
+        orbit.prevX = e.clientX;
+        orbit.prevY = e.clientY;
+        updateCameraPos();
+      });
+      window.addEventListener('mouseup', (e) => {
+        orbit.isDragging = false;
+        if (orbit.movedDist < 6) {
+          const rect = domElem.getBoundingClientRect();
+          const mouse = new THREE.Vector2(
+            ((e.clientX - rect.left) / rect.width) * 2 - 1,
+            -((e.clientY - rect.top) / rect.height) * 2 + 1
+          );
+          const raycaster = new THREE.Raycaster();
+          raycaster.setFromCamera(mouse, camera);
+          const hits = raycaster.intersectObjects(activeCharacterMeshes, true);
+          if (hits.length > 0) {
+            let obj = hits[0].object;
+            while (obj && !obj.userData.isCharacter) obj = obj.parent;
+            if (obj) obj.userData.bounceTime = 1;
+          }
+        }
+      });
+      domElem.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          orbit.radius = Math.max(2.4, Math.min(8.2, orbit.radius + e.deltaY * 0.004));
+          updateCameraPos();
+        },
+        { passive: false }
+      );
+      window.addEventListener('resize', () => {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+
+      // 애니메이션 루프 & 2D 말풍선 좌표 투영
+      const clock = new THREE.Clock();
+      const tempPos = new THREE.Vector3();
+      const bubbleLayer = document.getElementById('speech-bubbles-layer');
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const delta = clock.getDelta();
+        const t = clock.getElapsedTime();
+
+        fireLight.intensity = 3.5 + Math.sin(t * 14) * 0.45;
+        flame1.scale.y = 1 + Math.sin(t * 11) * 0.18;
+        flame2.scale.y = 1 + Math.cos(t * 13) * 0.2;
+        particles.rotation.y = t * 0.025;
+
+        activeCharacterMeshes.forEach((charObj, idx) => {
+          if (!charObj) return;
+          const { headGroup, tailGroup, rightArm, pencilGroup, eyeGroups } = charObj.userData.parts;
+          const phase = idx * 1.15;
+          const isStanding = charObj.userData.pose === 'standing';
+
+          const breath = Math.sin(t * 2.5 + phase) * 0.015;
+          let bounceOffset = 0;
+          if (charObj.userData.bounceTime > 0) {
+            const progress = 1 - charObj.userData.bounceTime;
+            bounceOffset = Math.sin(progress * Math.PI) * 0.26;
+            charObj.userData.bounceTime = Math.max(0, charObj.userData.bounceTime - delta * 2.2);
+          }
+          charObj.position.y = charObj.userData.baseY + breath + bounceOffset;
+
+          if (isStanding) {
+            pencilGroup.visible = false;
+            headGroup.rotation.x = 0.22 + Math.sin(t * 1.4 + phase) * 0.06;
+            headGroup.rotation.y = Math.sin(t * 0.9 + phase) * 0.28;
+          } else if (studyMode === 'study') {
+            pencilGroup.visible = true;
+            headGroup.rotation.x = 0.22 + Math.sin(t * 3.1 + phase) * 0.045;
+            rightArm.rotation.x = -0.85 + Math.sin(t * 9 + phase) * 0.08;
+          } else {
+            pencilGroup.visible = false;
+            headGroup.rotation.x = Math.sin(t * 1.5 + phase) * 0.08;
+            headGroup.rotation.y = Math.sin(t * 1.1 + phase) * 0.26;
+            rightArm.rotation.x = -0.2;
+          }
+
+          tailGroup.rotation.y = Math.sin(t * 4.4 + phase) * 0.28;
+          const blinkCycle = (t + phase) % 4.2;
+          eyeGroups.forEach((eg) => {
+            eg.scale.y = blinkCycle > 4.05 ? 0.12 : 1;
+          });
+        });
+
+        // 주요 NPC 2명(옆자리, 2층 난간) 말풍선 업데이트
+        if (activeCharacterMeshes.length >= 6 && bubbleLayer) {
+          const completed = appState.todos.filter((td) => td.is_completed).length;
+          const messages =
+            studyMode === 'break'
+              ? [`휴식 시간이야! 벌써 ${completed}개 완료했네 ✨`, `노을 지는 도서관 창밖 정말 예쁘다 🌇`]
+              : [`사각사각... 같이 목표 달성하자! 🔥`, `해 질 녘 도서관 분위기 너무 포근해 📖`];
+
+          let html = '';
+          [1, 5].forEach((cIdx, mIdx) => {
+            const target = activeCharacterMeshes[cIdx];
+            target.getWorldPosition(tempPos);
+            tempPos.y += 1.68;
+            tempPos.project(camera);
+            if (tempPos.z < 1) {
+              const x = (tempPos.x * 0.5 + 0.5) * container.clientWidth;
+              const y = (-(tempPos.y * 0.5) + 0.5) * container.clientHeight;
+              html += `
+                <div style="transform: translate3d(${x}px, ${y}px, 0) translate(-50%, -100%);" class="absolute top-0 left-0">
+                  <div class="bg-[#fffaf0]/95 border border-amber-700/40 text-stone-900 px-3 py-1 rounded-2xl shadow-lg whitespace-nowrap text-xs font-semibold flex items-center gap-1.5">
+                    <span class="text-amber-800 font-extrabold">${target.userData.characterName}:</span>
+                    <span>${messages[mIdx]}</span>
+                  </div>
+                </div>`;
+            }
+          });
+          bubbleLayer.innerHTML = html;
+        }
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    // =========================================================================
+    // 4. Phase 1 UI 인터랙션 컨트롤러 (타이머 · 상점 · 통계 · 사서 · 포스트잇 · 대출증)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      banner.textContent = msg;
+      banner.classList.remove('opacity-0', '-translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-2');
+      }, 2800);
+    }
+
+    function openModal(name) {
+      document.getElementById(`modal-${name}`).classList.remove('hidden');
+      if (name === 'shop') renderShopModal();
+      if (name === 'stats') renderStatsModal();
+      if (name === 'librarian') renderLibrarianModal();
+      if (name === 'postit') renderPostItBoard();
+      if (name === 'checkout') renderLibraryCheckoutCard();
+    }
+
+    function closeModal(name) {
+      document.getElementById(`modal-${name}`).classList.add('hidden');
+    }
+
+    function updateHudSummary() {
+      document.getElementById('hud-acorns').textContent = appState.profile.acorns;
+      document.getElementById('hud-streak').textContent = `${appState.profile.streak_days}일차`;
+
+      const curChar = CHARACTERS.find((c) => c.id === appState.profile.character_id) || CHARACTERS[0];
+      document.getElementById('current-char-label').textContent = curChar.name;
+
+      const layout = appState.profile.desk_layout;
+      const equippedNames = [layout.lamp, layout.slot_left, layout.slot_right]
+        .filter(Boolean)
+        .map((id) => SHOP_ITEMS.find((it) => it.id === id)?.name)
+        .filter(Boolean);
+      document.getElementById('desk-equipped-summary').textContent =
+        `책상 배치: ${equippedNames.length ? equippedNames.join(' · ') : '없음'}`;
+    }
+
+    // 캐릭터 선택 바 렌더링
+    function renderCharacterSelector() {
+      const grid = document.getElementById('character-selector-grid');
+      grid.innerHTML = CHARACTERS.map((char) => {
+        const active = char.id === appState.profile.character_id;
+        return `
+          <button onclick="selectMainCharacter('${char.id}')" class="flex flex-col items-center p-2 rounded-xl border transition text-center ${
+            active
+              ? 'bg-amber-500/20 border-amber-400 text-amber-100 shadow-inner'
+              : 'bg-stone-800/60 border-stone-700/60 text-stone-400 hover:bg-stone-800 hover:text-stone-200'
+          }">
+            <span class="w-4 h-4 rounded-full border border-stone-600 mb-1" style="background-color: ${char.furColor}"></span>
+            <span class="text-[11px] font-bold truncate w-full">${char.name}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function selectMainCharacter(charId) {
+      appState.profile.character_id = charId;
+      saveState();
+      renderCharacterSelector();
+      updateHudSummary();
+      rebuildLibraryCharacters();
+    }
+
+    // 뽀모도로 타이머 제어
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60).toString().padStart(2, '0');
+      const s = (secs % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function switchStudyMode(mode) {
+      studyMode = mode;
+      secondsLeft = mode === 'study' ? 50 * 60 : 10 * 60;
+      document.getElementById('timer-display').textContent = formatTime(secondsLeft);
+
+      const btnStudy = document.getElementById('btn-mode-study');
+      const btnBreak = document.getElementById('btn-mode-break');
+      const stretchCard = document.getElementById('stretch-guide-card');
+
+      if (mode === 'study') {
+        btnStudy.className = 'text-xs px-2.5 py-1 rounded-lg font-semibold bg-emerald-600 text-white transition';
+        btnBreak.className = 'text-xs px-2.5 py-1 rounded-lg font-semibold text-stone-400 hover:text-stone-200 transition';
+        stretchCard.classList.add('hidden');
+      } else {
+        btnBreak.className = 'text-xs px-2.5 py-1 rounded-lg font-semibold bg-amber-500 text-stone-950 transition';
+        btnStudy.className = 'text-xs px-2.5 py-1 rounded-lg font-semibold text-stone-400 hover:text-stone-200 transition';
+        stretchCard.classList.remove('hidden');
+      }
+    }
+
+    function toggleTimer() {
+      isTimerRunning = !isTimerRunning;
+      document.getElementById('btn-timer-toggle').textContent = isTimerRunning ? '일시정지' : '시작하기';
+    }
+
+    function resetTimer() {
+      secondsLeft = studyMode === 'study' ? 50 * 60 : 10 * 60;
+      document.getElementById('timer-display').textContent = formatTime(secondsLeft);
+    }
+
+    function completeSessionDemo() {
+      const reward = 25;
+      appState.profile.acorns += reward;
+      appState.study_sessions.push({
+        id: 'ss-' + Date.now(),
+        subject_id: appState.activeSubjectId,
+        duration_minutes: 50,
+        earned_acorns: reward,
+        study_date: todayStr(),
+      });
+      saveState();
+      updateHudSummary();
+      switchStudyMode('break');
+      showToast(`🎉 50분 집중 세션 완주! 도토리 +${reward}개를 획득하고 10분 휴식으로 전환됩니다.`);
+    }
+
+    // 1분 스트레칭 가이드
+    function startStretchGuide() {
+      if (stretchInterval) return;
+      stretchSeconds = 60;
+      const btn = document.getElementById('btn-stretch-start');
+      const stepEl = document.getElementById('stretch-step-text');
+      const timerEl = document.getElementById('stretch-timer-text');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+
+      stretchInterval = setInterval(() => {
+        stretchSeconds -= 1;
+        timerEl.textContent = `${stretchSeconds}s`;
+        if (stretchSeconds === 40) {
+          stepEl.textContent = '2단계: 고개를 좌우로 천천히 기울여 목 근육을 풀어주세요! (20초)';
+        } else if (stretchSeconds === 20) {
+          stepEl.textContent = '3단계: 창밖 먼 노을 하늘을 바라보며 눈의 피로를 풀어주세요! (20초)';
+        }
+        if (stretchSeconds <= 0) {
+          clearInterval(stretchInterval);
+          stretchInterval = null;
+          appState.profile.acorns += 5;
+          saveState();
+          updateHudSummary();
+          timerEl.textContent = '완료!';
+          stepEl.textContent = '수고했어요! 보너스 도토리 +5개가 지급되었습니다 🌰';
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+          showToast('🌿 1분 스트레칭 완료! 보너스 도토리 +5개를 받았어요.');
+        }
+      }, 1000);
+    }
+
+    // 투두 플래너 & 과목 관리
+    function renderSubjectsAndTodos() {
+      const activeSel = document.getElementById('active-subject-select');
+      const newTodoSel = document.getElementById('new-todo-subject');
+      const optionsHtml = appState.subjects
+        .map((s) => `<option value="${s.id}" ${s.id === appState.activeSubjectId ? 'selected' : ''}>${s.name}</option>`)
+        .join('');
+      activeSel.innerHTML = optionsHtml;
+      newTodoSel.innerHTML = optionsHtml;
+
+      const listEl = document.getElementById('todo-list');
+      const completed = appState.todos.filter((t) => t.is_completed).length;
+      document.getElementById('todo-progress').textContent = `${completed}/${appState.todos.length}`;
+
+      listEl.innerHTML = appState.todos
+        .map((td) => {
+          const subj = appState.subjects.find((s) => s.id === td.subject_id);
+          return `
+            <li onclick="toggleTodoItem('${td.id}')" class="flex items-center gap-2 p-2 rounded-xl cursor-pointer transition border ${
+              td.is_completed
+                ? 'bg-emerald-950/40 border-emerald-700/30 text-stone-400 line-through'
+                : 'bg-stone-800/70 border-stone-700/50 text-stone-100 hover:border-amber-500/40'
+            }">
+              <span class="w-4 h-4 rounded-md flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                td.is_completed ? 'bg-emerald-500 text-stone-950' : 'border border-stone-500'
+              }">${td.is_completed ? '✓' : ''}</span>
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${subj?.color_hex || '#f59e0b'}"></span>
+              <span class="flex-1 truncate">${td.title}</span>
+            </li>`;
+        })
+        .join('');
+    }
+
+    function changeActiveSubject(subId) {
+      appState.activeSubjectId = subId;
+      saveState();
+    }
+
+    function handleAddTodo(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-todo-input');
+      const subId = document.getElementById('new-todo-subject').value;
+      if (!input.value.trim()) return;
+      appState.todos.push({
+        id: 'td-' + Date.now(),
+        subject_id: subId,
+        title: input.value.trim(),
+        is_completed: false,
+        target_date: todayStr(),
+      });
+      input.value = '';
+      saveState();
+      renderSubjectsAndTodos();
+    }
+
+    function toggleTodoItem(id) {
+      const target = appState.todos.find((t) => t.id === id);
+      if (!target) return;
+      target.is_completed = !target.is_completed;
+      if (target.is_completed) {
+        appState.profile.acorns += 5;
+        showToast('✅ 목표 달성! 보너스 도토리 +5개 지급');
+      }
+      saveState();
+      updateHudSummary();
+      renderSubjectsAndTodos();
+    }
+
+    function togglePlannerBody() {
+      const body = document.getElementById('planner-body');
+      const btn = document.getElementById('btn-planner-fold');
+      const isHidden = body.classList.toggle('hidden');
+      btn.textContent = isHidden ? '펼치기' : '접기';
+    }
+
+    // 도토리 상점 & 책상 커스터마이징
+    function renderShopModal() {
+      document.getElementById('shop-acorn-balance').textContent = appState.profile.acorns;
+      const layout = appState.profile.desk_layout;
+      document.getElementById('slot-label-lamp').textContent =
+        SHOP_ITEMS.find((i) => i.id === layout.lamp)?.name || '비어 있음';
+      document.getElementById('slot-label-left').textContent =
+        SHOP_ITEMS.find((i) => i.id === layout.slot_left)?.name || '비어 있음';
+      document.getElementById('slot-label-right').textContent =
+        SHOP_ITEMS.find((i) => i.id === layout.slot_right)?.name || '비어 있음';
+
+      const grid = document.getElementById('shop-items-grid');
+      grid.innerHTML = SHOP_ITEMS.map((item) => {
+        const owned = appState.user_items.includes(item.id);
+        const equipped = layout[item.slot_type] === item.id;
+        let actionBtn = '';
+
+        if (equipped) {
+          actionBtn = `<span class="text-xs px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-bold">배치 중 ✓</span>`;
+        } else if (owned) {
+          actionBtn = `<button onclick="equipDeskItem('${item.id}')" class="text-xs px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold transition">책상에 배치</button>`;
+        } else if (item.is_librarian_gift) {
+          actionBtn = `<span class="text-[11px] px-2.5 py-1.5 rounded-xl bg-rose-950/80 border border-rose-500/30 text-rose-200">🦉 친밀도 ${item.required_affinity}pt 해금</span>`;
+        } else {
+          actionBtn = `<button onclick="buyShopItem('${item.id}')" class="text-xs px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-amber-500 hover:text-stone-950 border border-amber-500/40 text-amber-200 font-bold transition">🌰 ${item.price_acorns} 구매</button>`;
+        }
+
+        return `
+          <div class="bg-stone-800/70 border ${equipped ? 'border-emerald-400/50' : 'border-stone-700/70'} rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="text-2xl bg-stone-900 p-2 rounded-xl border border-stone-700/60">${item.icon}</span>
+              <div class="min-w-0">
+                <h3 class="text-xs font-bold text-stone-100 truncate">${item.name}</h3>
+                <p class="text-[11px] text-stone-400 line-clamp-2 mt-0.5">${item.description}</p>
+              </div>
+            </div>
+            <div class="shrink-0">${actionBtn}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function buyShopItem(itemId) {
+      const item = SHOP_ITEMS.find((i) => i.id === itemId);
+      if (!item || appState.user_items.includes(itemId)) return;
+      if (appState.profile.acorns < item.price_acorns) {
+        showToast('🌰 도토리가 부족해요! 뽀모도로 세션을 완료해 도토리를 모아보세요.');
+        return;
+      }
+      appState.profile.acorns -= item.price_acorns;
+      appState.user_items.push(itemId);
+      appState.profile.desk_layout[item.slot_type] = itemId;
+      saveState();
+      updateHudSummary();
+      refreshUserDeskDecor();
+      renderShopModal();
+      setCameraPreset('desk');
+      showToast(`🪑 '${item.name}' 구매 및 책상 배치 완료!`);
+    }
+
+    function equipDeskItem(itemId) {
+      const item = SHOP_ITEMS.find((i) => i.id === itemId);
+      if (!item) return;
+      appState.profile.desk_layout[item.slot_type] = itemId;
+      saveState();
+      updateHudSummary();
+      refreshUserDeskDecor();
+      renderShopModal();
+      setCameraPreset('desk');
+      showToast(`✨ '${item.name}'을(를) 책상 위에 올려두었어요!`);
+    }
+
+    // 과목별 원형(도넛) 통계 & 14일 잔디 히트맵
+    function renderStatsModal() {
+      const today = todayStr();
+      const todayMins = appState.study_sessions
+        .filter((s) => s.study_date === today)
+        .reduce((acc, cur) => acc + cur.duration_minutes, 0);
+      const totalMins = appState.study_sessions.reduce((acc, cur) => acc + cur.duration_minutes, 0);
+
+      document.getElementById('stat-today-mins').textContent = `${todayMins}분`;
+      document.getElementById('stat-total-mins').textContent = `${totalMins}분`;
+      document.getElementById('stat-streak-days').textContent = `${appState.profile.streak_days}일 연속`;
+      document.getElementById('donut-center-total').textContent = `${totalMins}분`;
+
+      // 과목별 집계
+      const subjectStats = appState.subjects.map((sub) => {
+        const mins = appState.study_sessions
+          .filter((s) => s.subject_id === sub.id)
+          .reduce((acc, cur) => acc + cur.duration_minutes, 0);
+        return { ...sub, mins, pct: totalMins > 0 ? Math.round((mins / totalMins) * 100) : 0 };
+      });
+
+      const svgEl = document.getElementById('subject-donut-svg');
+      const radius = 42;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+      svgEl.innerHTML = subjectStats
+        .map((st) => {
+          const dash = totalMins > 0 ? (st.mins / totalMins) * circumference : 0;
+          const circle = `<circle cx="60" cy="60" r="${radius}" fill="transparent" stroke="${st.color_hex}" stroke-width="18" stroke-dasharray="${dash} ${circumference}" stroke-dashoffset="-${offset}" />`;
+          offset += dash;
+          return circle;
+        })
+        .join('');
+
+      document.getElementById('subject-legend-list').innerHTML = subjectStats
+        .map(
+          (st) => `
+          <div class="flex items-center justify-between bg-stone-900/90 border border-stone-800 rounded-xl px-3 py-2">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full" style="background-color: ${st.color_hex}"></span>
+              <span class="font-semibold text-stone-200">${st.name}</span>
+            </div>
+            <div class="text-stone-300 font-mono">
+              <strong>${st.mins}분</strong> <span class="text-stone-500">(${st.pct}%)</span>
+            </div>
+          </div>`
+        )
+        .join('');
+
+      // 최근 14일 잔디 히트맵
+      const heatmapEl = document.getElementById('habit-heatmap-grid');
+      const cells = [];
+      for (let i = 13; i >= 0; i--) {
+        const dStr = pastDateStr(i);
+        const mins = appState.study_sessions
+          .filter((s) => s.study_date === dStr)
+          .reduce((acc, cur) => acc + cur.duration_minutes, 0);
+        let bgClass = 'bg-stone-800/80 border-stone-700/50 text-stone-500';
+        if (mins >= 100) bgClass = 'bg-emerald-500 border-emerald-300 text-stone-950 font-bold';
+        else if (mins >= 50) bgClass = 'bg-emerald-600/80 border-emerald-400/60 text-emerald-100 font-semibold';
+        else if (mins > 0) bgClass = 'bg-emerald-900/80 border-emerald-700/60 text-emerald-200';
+
+        cells.push(`
+          <div class="rounded-xl border p-2 text-center ${bgClass}" title="${dStr}: ${mins}분 집중">
+            <span class="text-[10px] block">${dStr.slice(5)}</span>
+            <span class="text-xs block mt-0.5">${mins}m</span>
+          </div>`);
+      }
+      heatmapEl.innerHTML = cells.join('');
+    }
+
+    // NPC 사서 출석 & 친밀도 보상
+    function renderLibrarianModal() {
+      const aff = appState.profile.librarian_affinity;
+      document.getElementById('librarian-affinity-val').textContent = aff;
+      document.getElementById('librarian-affinity-bar').style.width = `${Math.min(100, (aff / 70) * 100)}%`;
+
+      document.getElementById('gift-status-30').textContent = appState.user_items.includes('gift_latte_bear')
+        ? '수령 완료 ✓'
+        : '미달성';
+      document.getElementById('gift-status-70').textContent = appState.user_items.includes('gift_snowglobe')
+        ? '수령 완료 ✓'
+        : '미달성';
+
+      const claimedToday = appState.profile.last_attendance_date === todayStr();
+      const btn = document.getElementById('btn-attendance-claim');
+      if (claimedToday) {
+        btn.textContent = '💮 오늘 출석 도장 완료! 내일 또 만나요';
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        btn.textContent = '💮 오늘 출석 도장 찍기 (+10 친밀도 · +15 도토리)';
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function claimDailyAttendance() {
+      if (appState.profile.last_attendance_date === todayStr()) return;
+      appState.profile.last_attendance_date = todayStr();
+      appState.profile.streak_days += 1;
+      appState.profile.librarian_affinity += 10;
+      appState.profile.acorns += 15;
+
+      let bonusMsg = '🦉 출석 도장 완료! 친밀도 +10pt & 도토리 +15개 지급!';
+      if (appState.profile.librarian_affinity >= 30 && !appState.user_items.includes('gift_latte_bear')) {
+        appState.user_items.push('gift_latte_bear');
+        bonusMsg = '🎁 친밀도 30pt 달성! 사서 특제 [곰돌이 라떼] 소품을 선물 받았어요!';
+      }
+      if (appState.profile.librarian_affinity >= 70 && !appState.user_items.includes('gift_snowglobe')) {
+        appState.user_items.push('gift_snowglobe');
+        bonusMsg = '🎁 친밀도 70pt 달성! [산장 미니 스노우볼] 한정 소품을 선물 받았어요!';
+      }
+
+      saveState();
+      updateHudSummary();
+      renderLibrarianModal();
+      showToast(bonusMsg);
+    }
+
+    // 익명 응원 포스트잇 게시판 (50자 제한 · 하루 1장 · 신고 3회 자동 숨김)
+    function selectPostItColor(color) {
+      selectedPostItColor = color;
+      document.querySelectorAll('.postit-color-btn').forEach((btn) => {
+        btn.classList.toggle('ring-2', btn.dataset.color === color);
+        btn.classList.toggle('ring-amber-400', btn.dataset.color === color);
+      });
+    }
+
+    function updatePostItCount(val) {
+      document.getElementById('postit-char-count').textContent = `${val.length} / 50자`;
+    }
+
+    function renderPostItBoard() {
+      const colorStyles = {
+        yellow: 'bg-amber-200 text-stone-900 border-amber-300',
+        pink: 'bg-rose-200 text-stone-900 border-rose-300',
+        mint: 'bg-emerald-200 text-stone-900 border-emerald-300',
+        cream: 'bg-orange-100 text-stone-900 border-orange-200',
+      };
+      const visibleNotes = appState.post_its.filter((p) => !p.is_hidden);
+      document.getElementById('postit-board-grid').innerHTML = visibleNotes
+        .map(
+          (note, idx) => `
+          <div class="${colorStyles[note.color_theme] || colorStyles.yellow} border rounded-2xl p-3.5 shadow-md flex flex-col justify-between min-h-[115px] transform ${
+            idx % 2 === 0 ? '-rotate-1' : 'rotate-1'
+          }">
+            <p class="font-handwriting text-lg font-bold leading-snug break-words">"${note.content}"</p>
+            <div class="flex items-center justify-between text-[10px] text-stone-600 mt-2 pt-1.5 border-t border-black/10">
+              <span>${note.written_date}</span>
+              <button onclick="reportPostIt('${note.id}')" class="hover:text-rose-700 font-medium" title="부적절한 쪽지 신고 (3회 누적 시 자동 숨김)">
+                떼어내기(${note.report_count}/3)
+              </button>
+            </div>
+          </div>`
+        )
+        .join('');
+    }
+
+    function handleAddPostIt(e) {
+      e.preventDefault();
+      const input = document.getElementById('postit-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const todaySessions = appState.study_sessions.filter((s) => s.study_date === todayStr()).length;
+      if (todaySessions < 1) {
+        showToast('📌 오늘 뽀모도로 1세션을 완주해야 응원 포스트잇을 붙일 수 있어요!');
+        return;
+      }
+      if (appState.lastPostItWrittenDate === todayStr()) {
+        showToast('📌 응원 포스트잇은 하루에 1장만 작성할 수 있어요!');
+        return;
+      }
+
+      appState.post_its.unshift({
+        id: 'pi-' + Date.now(),
+        content: text,
+        color_theme: selectedPostItColor,
+        report_count: 0,
+        is_hidden: false,
+        written_date: todayStr(),
+      });
+      appState.lastPostItWrittenDate = todayStr();
+      input.value = '';
+      updatePostItCount('');
+      saveState();
+      renderPostItBoard();
+      showToast('📌 도서관 게시판에 따뜻한 응원 포스트잇을 붙였어요!');
+    }
+
+    function reportPostIt(id) {
+      const note = appState.post_its.find((p) => p.id === id);
+      if (!note) return;
+      note.report_count += 1;
+      if (note.report_count >= 3) {
+        note.is_hidden = true;
+        showToast('신고가 3회 누적되어 해당 포스트잇이 게시판에서 숨김 처리되었습니다.');
+      } else {
+        showToast(`신고가 접수되었습니다 (${note.report_count}/3).`);
+      }
+      saveState();
+      renderPostItBoard();
+    }
+
+    // 퇴실 의식: 빈티지 도서관 대출증 Canvas 렌더링 & PNG 다운로드
+    function renderLibraryCheckoutCard() {
+      const canvas = document.getElementById('library-card-canvas');
+      const ctx = canvas.getContext('2d');
+      const curChar = CHARACTERS.find((c) => c.id === appState.profile.character_id) || CHARACTERS[0];
+      const todayMins = appState.study_sessions
+        .filter((s) => s.study_date === todayStr())
+        .reduce((acc, cur) => acc + cur.duration_minutes, 0);
+      const completedTodos = appState.todos.filter((t) => t.is_completed);
+
+      // 빈티지 종이 배경
+      ctx.fillStyle = '#fbf5e8';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 외곽 이중 테두리
+      ctx.strokeStyle = '#78553a';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+      // 상단 타이틀
+      ctx.fillStyle = '#4a2e1b';
+      ctx.font = 'bold 20px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SUNSET MOUNTAIN LIBRARY', canvas.width / 2, 54);
+
+      ctx.font = 'bold 14px Inter, sans-serif';
+      ctx.fillStyle = '#8b5e34';
+      ctx.fillText('산장 도서관 일일 학습 대출증', canvas.width / 2, 76);
+
+      // 구분선
+      ctx.beginPath();
+      ctx.moveTo(32, 92);
+      ctx.lineTo(canvas.width - 32, 92);
+      ctx.strokeStyle = '#c4a882';
+      ctx.stroke();
+
+      // 캐릭터 원형 초상화 배지
+      ctx.fillStyle = curChar.furColor;
+      ctx.beginPath();
+      ctx.arc(74, 138, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#4a2e1b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 콩눈 & 코 일러스트
+      ctx.fillStyle = '#2b211c';
+      ctx.beginPath();
+      ctx.arc(64, 136, 3.5, 0, Math.PI * 2);
+      ctx.arc(84, 136, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(74, 144, 4, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 이용자 정보
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#3b2416';
+      ctx.font = 'bold 15px Inter, sans-serif';
+      ctx.fillText(`이용자: ${appState.profile.nickname}`, 120, 126);
+      ctx.font = '13px Inter, sans-serif';
+      ctx.fillStyle = '#6b4c35';
+      ctx.fillText(`파트너: ${curChar.name}`, 120, 146);
+      ctx.fillText(`발급일: ${todayStr()} (${appState.profile.streak_days}일 연속)`, 120, 166);
+
+      // 집중 시간 요약 박스
+      ctx.fillStyle = '#f2e6d0';
+      ctx.fillRect(32, 186, canvas.width - 64, 58);
+      ctx.strokeStyle = '#cbb08a';
+      ctx.strokeRect(32, 186, canvas.width - 64, 58);
+
+      ctx.fillStyle = '#4a2e1b';
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.fillText('TODAY TOTAL FOCUS', 48, 208);
+      ctx.font = 'bold 22px Inter, sans-serif';
+      ctx.fillStyle = '#b45309';
+      ctx.fillText(`${todayMins}분 집중 완료`, 48, 234);
+
+      ctx.textAlign = 'right';
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.fillStyle = '#15803d';
+      ctx.fillText(`달성 목표 ${completedTodos.length}건`, canvas.width - 48, 232);
+
+      // 완료한 투두 내역
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#4a2e1b';
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.fillText('완료한 학습 체크리스트:', 34, 272);
+
+      ctx.font = '12px Inter, sans-serif';
+      ctx.fillStyle = '#574232';
+      if (completedTodos.length === 0) {
+        ctx.fillText('• 오늘도 도서관에 출석해 자리를 지켰습니다!', 38, 296);
+      } else {
+        completedTodos.slice(0, 4).forEach((td, i) => {
+          const title = td.title.length > 24 ? td.title.slice(0, 24) + '...' : td.title;
+          ctx.fillText(`✓ ${title}`, 38, 296 + i * 22);
+        });
+      }
+
+      // 하단 사서 인증 도장
+      ctx.strokeStyle = '#b91c1c';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(canvas.width - 78, 398, 32, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#b91c1c';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillText('산장사서', canvas.width - 78, 395);
+      ctx.fillText('열공인증', canvas.width - 78, 410);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#78553a';
+      ctx.font = 'italic 12px Inter, sans-serif';
+      ctx.fillText('“오늘의 작은 집중이 내일의 큰 숲을 만듭니다.”', 34, 434);
+    }
+
+    function downloadLibraryCard() {
+      const canvas = document.getElementById('library-card-canvas');
+      const link = document.createElement('a');
+      link.download = `mountain-library-card-${todayStr()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('📥 도서관 대출증 이미지가 저장되었습니다!');
+    }
+
+    function copyLibrarySummary() {
+      const todayMins = appState.study_sessions
+        .filter((s) => s.study_date === todayStr())
+        .reduce((acc, cur) => acc + cur.duration_minutes, 0);
+      const summary = `[해 질 녘 산장 도서관 대출증] ${todayStr()} · 총 ${todayMins}분 집중 완료! (${appState.profile.streak_days}일 연속 출석)`;
+      const ta = document.createElement('textarea');
+      ta.value = summary;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 오늘의 공부 요약 텍스트가 복사되었습니다!');
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 5. 앱 시작 및 메인 타이머 루프
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initThreeScene();
+      renderCharacterSelector();
+      renderSubjectsAndTodos();
+      updateHudSummary();
+
+      setInterval(() => {
+        if (!isTimerRunning) return;
+        secondsLeft -= 1;
+        if (secondsLeft <= 0) {
+          if (studyMode === 'study') {
+            completeSessionDemo();
+          } else {
+            switchStudyMode('study');
+            showToast('🔔 10분 휴식이 끝났어요! 다시 50분 집중을 시작해볼까요?');
+          }
+        }
+        document.getElementById('timer-display').textContent = formatTime(secondsLeft);
+      }, 1000);
+    });
+  </script>
+</body>
+</html>

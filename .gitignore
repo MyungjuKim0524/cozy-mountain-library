@@ -1,0 +1,17 @@
+# 비밀 환경변수는 어떤 형태든 저장소에 포함하지 않습니다.
+.env
+.env.*
+!.env.example
+
+# Next.js 및 패키지 생성물
+.next/
+out/
+node_modules/
+*.tsbuildinfo
+
+# 로컬 캐시와 로그
+.npm-cache/
+*.log
+.DS_Store
+Thumbs.db
+
