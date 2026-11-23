@@ -1,0 +1,11 @@
+# 제품 문서
+
+- `PRODUCT_SPEC.md`: 유일한 현재 제품 기획서.
+- `archive/`: 대체된 이전 기획 초안. 현재 기준으로 수정하지 않는다.
+  - `initial-plan.md`, `initial-plan-image.png`: 초기 기획서 원본(`references/original-plan.zip`에서 추출).
+  - `detailed-draft.md`: 고도화 과정의 상세 기획안.
+  - `ui-renewal.md`: 이전 UI 리뉴얼 문서.
+- `references/`: 원본 자료와 시제품. `PRODUCT_SPEC.md`에 반영되지 않은 내용은 구현 요구사항이 아니다.
+  - `original-plan.zip`: 초기 기획서 원본 압축 파일.
+  - `prototype.html`: 초기 HTML 시제품(참고용, 실행 코드 아님).
+  - `ui-refactor/`: UI 시안 PNG 묶음.
