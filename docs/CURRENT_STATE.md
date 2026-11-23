@@ -11,7 +11,7 @@
 - UI와 3D 코드는 `src/app`, `src/components`에 있다.
 - 서버 Route Handler는 `src/app/api`에 있다.
 - Supabase 브라우저·관리자 클라이언트와 현재 저장 훅은 `src/lib`, `src/hooks`에 있다.
-- 현재 코드에는 1차 범위 밖 기능(인증, DB, 보상, 상점, 포스트잇, 퇴실 카드, 사서 NPC)이 남아 있다. 감사 결과는 `docs/tasks/phases/v2-p0-foundation/V2-P0-T02-audit.md`에 있고, 이 기능들은 V2-P1-T04·T05에서 삭제한다(D-010~D-014).
+- 현재 코드에는 1차 범위 밖 기능(인증, DB, 보상, 상점, 포스트잇, 퇴실 카드, 사서 NPC)이 남아 있다. 감사 결과는 `docs/archive/phases/v2-p0-foundation/V2-P0-T02-audit.md`에 있고, 이 기능들은 V2-P1-T04·T05에서 삭제한다(D-010~D-014).
 
 ## 저장소
 - 로컬 Git 브랜치: `main`.
@@ -20,8 +20,8 @@
 - 외부 복구 아카이브: `<외부 백업 폴더>/cozy-mountain-library-pre-v2-2026-11-23.zip`.
 
 ## 진행 중인 작업
-- 활성 Task: 없음. `V2-P0-T01`, `V2-P0-T02`는 2026-11-23 완료.
-- 다음 후보: `V2-P0-T03`, 사용자 승인 대기. 전체 순서는 `docs/tasks/backlog.md`.
+- 활성 Task: 없음. Phase 0의 Task 3개(`V2-P0-T01`~`T03`)가 2026-11-23 완료되었다.
+- 다음 후보: `V2-P1-T01`, 사용자 승인 대기. 전체 순서는 `docs/tasks/backlog.md`.
 - 레거시 `.agent` 계획과 기록은 과거 증거로 보존하며 V2 백로그 기준이 아니다.
 
 ## DB 안전
