@@ -1,10 +1,25 @@
 # Task 백로그
 
-V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔다.
+V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔다. 목록과 순서는 2026-11-23 사용자가 승인했다(V2-P0-T02).
 
 | 순서 | Task | 상태 | 의존성 |
 | --- | --- | --- | --- |
 | 1 | [V2-P0-T01](phases/v2-p0-foundation/V2-P0-T01.md) — 저장소 기준선·문서 체계 이전 | 완료 | 없음 |
-| 2 | [V2-P0-T02](phases/v2-p0-foundation/V2-P0-T02.md) — 현재 구현 vs 제품 기획서 감사 | 활성화 대기 | V2-P0-T01 |
+| 2 | [V2-P0-T02](phases/v2-p0-foundation/V2-P0-T02.md) — 현재 구현 vs 제품 기획서 감사 | 완료 | V2-P0-T01 |
+| 3 | [V2-P0-T03](phases/v2-p0-foundation/V2-P0-T03.md) — 확정 세부 사항 PRODUCT_SPEC 부록 편입 | 활성화 대기 | V2-P0-T02 |
+| 4 | [V2-P1-T01](phases/v2-p1-cleanup/V2-P1-T01.md) — 테스트 기반 구성(Vitest) | 계획됨 | Phase 0 |
+| 5 | [V2-P1-T02](phases/v2-p1-cleanup/V2-P1-T02.md) — 죽은 코드 제거 | 계획됨 | Phase 0 |
+| 6 | [V2-P1-T03](phases/v2-p1-cleanup/V2-P1-T03.md) — localStorage 저장 계층 신설 | 계획됨 | V2-P1-T01 |
+| 7 | [V2-P1-T04](phases/v2-p1-cleanup/V2-P1-T04.md) — 범위 밖 UI·사서·과목 제거 | 계획됨 | V2-P1-T03 |
+| 8 | [V2-P1-T05](phases/v2-p1-cleanup/V2-P1-T05.md) — 서버·Supabase 코드 삭제와 DB 자산 보관 | 계획됨 | V2-P1-T04 |
+| 9 | [V2-P2-T01](phases/v2-p2-study-tools/V2-P2-T01.md) — 도서관 사이클 엔진 | 계획됨 | V2-P1-T05, V2-P0-T03 |
+| 10 | [V2-P2-T02](phases/v2-p2-study-tools/V2-P2-T02.md) — 나의 순공 시간 | 계획됨 | V2-P1-T05, V2-P0-T03 |
+| 11 | [V2-P2-T03](phases/v2-p2-study-tools/V2-P2-T03.md) — 집중·휴식 종료 종소리 | 계획됨 | V2-P2-T01 |
+| 12 | [V2-P2-T04](phases/v2-p2-study-tools/V2-P2-T04.md) — 오늘의 플래너 | 계획됨 | V2-P1-T05 |
+| 13 | [V2-P2-T05](phases/v2-p2-study-tools/V2-P2-T05.md) — ASMR 믹서 정리 | 계획됨 | V2-P1-T05 |
+| 14 | [V2-P2-T06](phases/v2-p2-study-tools/V2-P2-T06.md) — 반응형 학습 화면 배치 | 계획됨 | V2-P2-T01, V2-P2-T02, V2-P2-T04 |
+| 15 | [V2-P3-T01](phases/v2-p3-npc/V2-P3-T01.md) — NPC 이동·행동 스케줄러 | 계획됨 | V2-P2-T01, V2-P0-T03 |
+| 16 | [V2-P3-T02](phases/v2-p3-npc/V2-P3-T02.md) — 말풍선 UI와 1분 휴식 가이드 | 계획됨 | V2-P3-T01, V2-P2-T06 |
+| 17 | [V2-P3-T03](phases/v2-p3-npc/V2-P3-T03.md) — 랜덤 응원 방문 | 계획됨 | V2-P3-T02 |
 
-이후 구현 Task는 레거시 로드맵을 복사하지 않고, 검증된 V2-P0-T02 결과로부터 새로 작성한다.
+각 Task는 사용자의 명시적 승인으로 하나씩 활성화한다.
