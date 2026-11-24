@@ -12,6 +12,7 @@
 | 경로 | 역할 |
 | --- | --- |
 | `docs/product/PRODUCT_SPEC.md` | 유일한 현재 제품 기획서 |
+| `docs/product/SCREEN_DESIGN.md` | 화면 설계(기획서의 하위 문서, 충돌 시 기획서 우선) |
 | `docs/CURRENT_STATE.md` | 최신 검증 상태(압축 유지) |
 | `docs/ARCHITECTURE.md` | 시스템 구조와 경계 |
 | `docs/SECURITY.md` | 보안·데이터 안전 정책 |
