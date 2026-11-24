@@ -9,6 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "test:integration": "node scripts/test-supabase-connection.mjs",
     "test:auth-e2e": "node scripts/test-supabase-auth-e2e.mjs",
     "test:schema-source": "node scripts/test-schema-source.mjs",
@@ -34,6 +36,7 @@
     "node-win-x64": "^22.23.5",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vitest": "^5.1.1"
   }
 }

@@ -1,5 +1,12 @@
 # 테스트·CI 가이드
 
+## 실행 방법
+- 단위 테스트 도구는 Vitest다(오픈소스 MIT, 네트워크·계정 불필요). 설정은 루트 `vitest.config.mts`.
+- `npm test`: 전체 테스트를 한 번 실행한다(`vitest run`).
+- `npm run test:watch`: 파일을 고칠 때마다 다시 실행한다.
+- 테스트 파일은 `src/**/*.test.ts(x)`로 두고, `@/` 경로 별칭을 쓸 수 있다. 기본 환경은 `node`다.
+- 시간 로직은 가짜 시계로 검증한다: `vi.useFakeTimers()`, `vi.setSystemTime(...)`, `vi.advanceTimersByTime(...)`. 예시는 `src/__tests__/fake-clock.example.test.ts`.
+
 ## 규칙
 - 결정적인 테스트 데이터, 가짜 시계, 권한 거부 케이스를 사용한다.
 - 로컬 Supabase를 운영 환경과 격리한다.

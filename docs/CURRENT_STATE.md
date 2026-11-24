@@ -5,11 +5,13 @@
 ## 제품 기준
 - 유일한 현재 제품 기획서는 `docs/product/PRODUCT_SPEC.md`다.
 - 화면 설계는 `docs/product/SCREEN_DESIGN.md`(5개 화면, D-020~D-027)다. 기획서와 다르면 기획서가 우선한다.
+- 개발 인계용 PRD는 `docs/product/PRD.md`, v0 시안 프롬프트는 `docs/product/SCREEN_DESIGN_PROMPT.md`다(D-028). 실제 개발 스택은 Three.js 직접 사용 + Tailwind 3 + 직접 만든 UI다.
 - 이전 기획 초안과 원본 시제품은 참고 자료이며 구현 기준이 아니다.
 
 ## 애플리케이션
 - Next.js 16 App Router, React 19, strict TypeScript, Tailwind CSS 3, Three.js 기반 풀스택 단일 앱.
 - UI와 3D 코드는 `src/app`, `src/components`에 있다.
+- 단위 테스트: Vitest(`npm test`, 설정 `vitest.config.mts`). 사용법은 `docs/guides/test.md`.
 - 서버 Route Handler는 `src/app/api`에 있다.
 - Supabase 브라우저·관리자 클라이언트와 현재 저장 훅은 `src/lib`, `src/hooks`에 있다.
 - 현재 코드에는 1차 범위 밖 기능(인증, DB, 보상, 상점, 포스트잇, 퇴실 카드, 사서 NPC)이 남아 있다. 감사 결과는 `docs/archive/phases/v2-p0-foundation/V2-P0-T02-audit.md`에 있고, 이 기능들은 V2-P1-T04·T05에서 삭제한다(D-010~D-014).
@@ -21,8 +23,8 @@
 - 외부 복구 아카이브: `<외부 백업 폴더>/cozy-mountain-library-pre-v2-2026-11-23.zip`.
 
 ## 진행 중인 작업
-- 활성 Task: 없음. Phase 0의 Task 3개(`V2-P0-T01`~`T03`)가 2026-11-23 완료되었다.
-- 다음 후보: `V2-P1-T01`, 사용자 승인 대기. 전체 순서는 `docs/tasks/backlog.md`.
+- 활성 Task: 없음. `V2-P1-T01`(Vitest 테스트 기반)이 2026-11-24 완료되었다.
+- 다음 후보: `V2-P1-T02`(죽은 코드 제거) 또는 `V2-P1-T03`(localStorage 저장 계층), 사용자 승인 대기. 전체 순서는 `docs/tasks/backlog.md`.
 - 레거시 `.agent` 계획과 기록은 과거 증거로 보존하며 V2 백로그 기준이 아니다.
 
 ## DB 안전
