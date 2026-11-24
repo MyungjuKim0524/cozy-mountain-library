@@ -5,7 +5,7 @@
 
 ## 기술 스택
 - Next.js 16 풀스택 단일 앱(App Router + Route Handler), React 19, strict TypeScript, Tailwind CSS 3, Three.js.
-- 현재 코드에는 Supabase Auth·PostgreSQL·RLS·RPC가 있으나, 1차 개발 제품 범위는 브라우저 `localStorage`를 사용한다(`docs/DECISIONS.md` D-007).
+- 현재 코드에는 Supabase Auth·PostgreSQL·RLS·RPC가 있으나, 1차 개발 제품 범위는 브라우저 `localStorage`를 사용한다(`docs/DECISIONS.md` D-007). 접속 단위 휴식 이력만 `sessionStorage`에 둔다(D-022).
 - 사용 가능한 스크립트는 `package.json`에서 확인하고, 없는 명령을 지어내지 않는다.
 
 ## 문서 지도

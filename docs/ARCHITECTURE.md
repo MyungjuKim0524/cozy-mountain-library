@@ -17,7 +17,7 @@ Cozy Mountain Library는 Next.js 풀스택 단일 앱으로 유지한다. 별도
 백엔드 동작은 `src/app/api` 아래 Next.js Route Handler와 Supabase로 구현한다. 검토된 아키텍처 결정 없이 별도 백엔드 디렉터리나 서비스를 도입하지 않는다.
 
 ## 문서 권한
-- 현재 제품 동작: `docs/product/PRODUCT_SPEC.md`.
+- 현재 제품 동작: `docs/product/PRODUCT_SPEC.md`(화면 설계는 하위 문서 `docs/product/SCREEN_DESIGN.md`).
 - 검증된 저장소 상태: `docs/CURRENT_STATE.md`.
 - 현재 구현 범위: `docs/tasks/active.md`가 가리키는 Task.
 - 이후 작업 순서: `docs/tasks/backlog.md`.
