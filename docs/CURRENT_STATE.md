@@ -23,8 +23,8 @@
 - 외부 복구 아카이브: `<외부 백업 폴더>/cozy-mountain-library-pre-v2-2026-11-23.zip`.
 
 ## 진행 중인 작업
-- 활성 Task: 없음. `V2-P1-T01`(Vitest 테스트 기반)이 2026-11-24 완료되었다.
-- 다음 후보: `V2-P1-T02`(죽은 코드 제거) 또는 `V2-P1-T03`(localStorage 저장 계층), 사용자 승인 대기. 전체 순서는 `docs/tasks/backlog.md`.
+- 활성 Task: 없음. `V2-P1-T01`(Vitest 테스트 기반), `V2-P1-T02`(죽은 코드 제거: `LegacyHome`과 미사용 UI 컴포넌트 8개)가 2026-11-24 완료되었다.
+- 다음 후보: `V2-P1-T03`(localStorage 저장 계층), 사용자 승인 대기. 전체 순서는 `docs/tasks/backlog.md`.
 - 레거시 `.agent` 계획과 기록은 과거 증거로 보존하며 V2 백로그 기준이 아니다.
 
 ## DB 안전
