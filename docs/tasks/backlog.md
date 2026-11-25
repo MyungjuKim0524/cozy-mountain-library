@@ -12,7 +12,7 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 | 6 | [V2-P1-T03](../archive/phases/v2-p1-cleanup/V2-P1-T03.md) — localStorage 저장 계층 신설 | 완료 | V2-P1-T01 |
 | 7 | [V2-P1-T04](../archive/phases/v2-p1-cleanup/V2-P1-T04.md) — 범위 밖 UI·사서·과목 제거 | 완료 | V2-P1-T03 |
 | 8 | [V2-P1-T05](../archive/phases/v2-p1-cleanup/V2-P1-T05.md) — 서버·Supabase 코드 삭제와 DB 자산 보관 | 완료 | V2-P1-T04 |
-| 9 | [V2-P2-T09](phases/v2-p2-study-tools/V2-P2-T09.md) — v0 화면 설계 시안 반영(표시 컴포넌트) | 계획됨 | V2-P1-T05, 사용자의 v0 시안 확정 |
+| 9 | [V2-P2-T09](phases/v2-p2-study-tools/V2-P2-T09.md) — v0 화면 설계 시안 반영(표시 컴포넌트) | 계획됨 | V2-P1-T05, 사용자의 v0 시안 확정(D-035 충족) |
 | 10 | [V2-P2-T01](phases/v2-p2-study-tools/V2-P2-T01.md) — 도서관 사이클 엔진 | 계획됨 | V2-P1-T05, V2-P0-T03 |
 | 11 | [V2-P2-T02](phases/v2-p2-study-tools/V2-P2-T02.md) — 나의 순공 시간 | 계획됨 | V2-P1-T05, V2-P0-T03 |
 | 12 | [V2-P2-T03](phases/v2-p2-study-tools/V2-P2-T03.md) — 집중·휴식 종료 종소리 | 계획됨 | V2-P2-T01 |
