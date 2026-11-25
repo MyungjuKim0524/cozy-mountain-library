@@ -1,0 +1,51 @@
+"use client";
+
+import { ActionButton } from "./ActionButton";
+import { CONFIRM_COPY } from "./copy";
+import { ModalShell } from "./ModalShell";
+
+export type ConfirmDialogProps = {
+  message: string;
+  /** 할 일 추가·삭제 시 해당 내용 */
+  detail?: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+};
+
+export function ConfirmDialog({ message, detail, confirmLabel, onConfirm, onCancel }: ConfirmDialogProps) {
+  return (
+    <ModalShell
+      role="alertdialog"
+      titleId="confirm-title"
+      descriptionId={detail ? "confirm-detail" : undefined}
+      onClose={onCancel}
+    >
+      <p id="confirm-title" className="text-center text-sm font-bold leading-relaxed">
+        {message}
+      </p>
+      {detail && (
+        <p
+          id="confirm-detail"
+          className="mt-3 break-all rounded-lg border border-mocha-brown/20 bg-milky-beige/50 px-3 py-2 text-sm"
+        >
+          {detail}
+        </p>
+      )}
+      <div className="mt-4 flex gap-2">
+        <ActionButton tone="mocha" size="md" className="flex-1" onClick={onConfirm}>
+          {confirmLabel}
+        </ActionButton>
+        <ActionButton
+          tone="ghost-paper"
+          size="md"
+          className="flex-1"
+          onClick={onCancel}
+          data-autofocus
+        >
+          {CONFIRM_COPY.cancelLabel}
+        </ActionButton>
+      </div>
+    </ModalShell>
+  );
+}

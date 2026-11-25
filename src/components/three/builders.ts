@@ -395,10 +395,17 @@ export function buildCabin(): THREE.Group {
   for (let x = 1.4; x <= 8.2; x += .45) cabin.add(box([.05, .7, .05], 0x3a2416, [x, 3.72, -2.05]));
   cabin.add(box([7.2, .06, .08], 0x3a2416, [4.8, 4.08, -2.05]));
   for (let i = 0; i < 8; i += 1) cabin.add(box([1.6, .16, .55], 0x654027, [7.3, .22 + i * .38, 2.5 - i * .48]));
-  // 창문과 눈
-  const windowMat = new THREE.MeshStandardMaterial({ color: 0x7ea4b8, emissive: 0x517080, emissiveIntensity: .4, transparent: true, opacity: .72 });
-  [-3, 1, 5].forEach((x) => { const window = mesh(new THREE.PlaneGeometry(2.5, 2.3), windowMat, [x, 4.6, -7.2]); cabin.add(window); });
-  const snowGeo = new THREE.BufferGeometry(), points = new Float32Array(210 * 3); for (let i = 0; i < points.length; i += 3) { points[i] = Math.random() * 16 - 8; points[i + 1] = Math.random() * 7; points[i + 2] = -7 + Math.random() * .25; } snowGeo.setAttribute("position", new THREE.BufferAttribute(points, 3)); const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: .055 })); snow.name = "snow"; cabin.add(snow);
+  // 창문과 해 질 녘 노을 배경(D-016, V2-P2-T07)
+  const sunsetMat = new THREE.MeshBasicMaterial({ color: 0xf4a878 });
+  const sunMat = new THREE.MeshBasicMaterial({ color: 0xffdf9a });
+  const ridgeMat = new THREE.MeshBasicMaterial({ color: 0x3b2b2e });
+  const windowMat = new THREE.MeshStandardMaterial({ color: 0xf0b284, emissive: 0xd97d48, emissiveIntensity: .35, transparent: true, opacity: .42 });
+  [-3, 1, 5].forEach((x) => {
+    cabin.add(mesh(new THREE.PlaneGeometry(2.6, 2.4), sunsetMat, [x, 4.6, -7.32]));
+    cabin.add(mesh(new THREE.CircleGeometry(.48, 20), sunMat, [x + .2, 4.45, -7.28]));
+    cabin.add(mesh(new THREE.PlaneGeometry(2.6, .75), ridgeMat, [x, 3.82, -7.26]));
+    cabin.add(mesh(new THREE.PlaneGeometry(2.5, 2.3), windowMat, [x, 4.6, -7.18]));
+  });
   // 전구 가랜드
   for (let i = 0; i < 12; i += 1) { const bulb = mesh(new THREE.SphereGeometry(.07, 8, 6), mat(i % 2 ? 0xffc86b : 0xff9d72, .4, 0xffb43b), [-7.2 + i * 1.3, 5.85 + Math.sin(i * .8) * .22, -6.8]); cabin.add(bulb); }
   // 독서실 좌석 (플레이어 + NPC 5석)

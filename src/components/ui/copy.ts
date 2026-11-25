@@ -1,0 +1,73 @@
+import { characters } from "@/components/characters";
+import { CYCLE_LIMITS, TODO_MAX_LENGTH } from "@/lib/storage/schema";
+import type { AmbientSoundId, GuideStep } from "./types";
+
+export const SERVICE_NAME = "Cozy Mountain Library";
+
+export const CHARACTERS = characters;
+
+export { CYCLE_LIMITS, TODO_MAX_LENGTH };
+
+export const AMBIENT_LABELS: Record<AmbientSoundId, string> = {
+  fire: "장작",
+  rain: "빗소리",
+  pencil: "연필",
+  lofi: "로파이",
+};
+
+export const BELL_LABEL = "종소리";
+
+export const LOADING_TEXT = "도서관 불을 켜는 중…";
+
+export const NO_3D_NOTICE =
+  "이 기기에서는 3D 도서관을 볼 수 없어서 친구들의 움직임은 보이지 않아요. 타이머와 플래너는 그대로 쓸 수 있어요.";
+
+export const PLANNER_EMPTY_TEXT = "오늘의 할 일을 추가해보세요!";
+
+export const CONFIRM_COPY = {
+  addTodo: { message: "이 할 일을 추가할까요?", confirmLabel: "추가" },
+  deleteTodo: { message: "이 할 일을 삭제할까요?", confirmLabel: "삭제" },
+  resetStudy: {
+    message: "나의 순공 시간을 00:00:00으로 되돌릴까요?",
+    confirmLabel: "초기화",
+  },
+  changeCharacter: {
+    message: "캐릭터를 변경할까요? 현재 타이머와 할 일은 그대로 유지돼요.",
+    confirmLabel: "변경하기",
+  },
+  cancelLabel: "취소",
+} as const;
+
+export const OFFER_LINE = "아 - 뻐근하다. 내가 스트레칭 하는 법 알려줄까?";
+export const OFFER_ACCEPT = "응, 알려줘";
+export const OFFER_DECLINE = "괜찮아";
+export const OFFER_DECLINED_LINE = "오케이. 그럼 푹 쉬어!";
+
+export const LETTER_ICON_LABEL = "NPC와 1분 스트레칭 하기";
+export const letterConfirmMessage = (npcName: string) =>
+  `${npcName}가 스트레칭 하는 법을 쪽지로 남겨줬어요, 확인해보시겠어요?`;
+export const LETTER_CONFIRM_YES = "네";
+export const LETTER_CONFIRM_NO = "괜찮아요";
+
+export const GUIDE_TOTAL_SECONDS = 60;
+export const GUIDE_STEPS: ReadonlyArray<{
+  id: GuideStep;
+  action: string;
+  line: string;
+}> = [
+  { id: "stretch", action: "기지개", line: "두 팔 위로 쭉! 숨은 천천히. 좋아!" },
+  {
+    id: "neck",
+    action: "고개 좌우로 기울이기",
+    line: "이번엔 목. 왼쪽, 오른쪽. 천천히 - 어깨 힘 빼고!",
+  },
+  {
+    id: "eyes",
+    action: "창밖 보며 천천히 눈 깜빡이기",
+    line: "화면 말고 창밖. 먼 데 보면서 눈 깜빡 - 깜빡!",
+  },
+];
+export const GUIDE_DONE_LINE = "끝! 잘했어. 남은 휴식도 푹 쉬어!";
+export const GUIDE_STOPPED_LINE = "오케이, 여기까지! 쉬다 와.";
+export const GUIDE_STOP_LABEL = "그만하기";
+export const LETTER_GREETING = "휴식 시간이네! 이대로 따라 해 봐.";
