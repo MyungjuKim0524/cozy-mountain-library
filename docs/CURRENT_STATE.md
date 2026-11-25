@@ -4,8 +4,8 @@
 
 ## 제품 기준
 - 유일한 현재 제품 기획서는 `docs/product/PRODUCT_SPEC.md`다.
-- 화면 설계는 `docs/product/SCREEN_DESIGN.md`(5개 화면, D-020~D-027)다. 기획서와 다르면 기획서가 우선한다.
-- 개발 인계용 PRD는 `docs/product/PRD.md`, v0 시안 프롬프트는 `docs/product/SCREEN_DESIGN_PROMPT.md`다(D-028). 실제 개발 스택은 Three.js 직접 사용 + Tailwind 3 + 직접 만든 UI다.
+- 화면 설계는 `docs/product/SCREEN_DESIGN.md`(5개 화면, D-020~D-027, 세부 규칙 D-030)다. 기획서와 다르면 기획서가 우선한다.
+- 개발 인계용 PRD는 `docs/product/PRD.md`, v0 화면 설계 프롬프트는 `docs/product/SCREEN_DESIGN_PROMPT.md`다(D-028, D-029: v0는 화면 설계 도구로만 쓰고 반영은 V2-P2-T09). 실제 개발 스택은 Three.js 직접 사용 + Tailwind 3 + 직접 만든 UI다.
 - 이전 기획 초안과 원본 시제품은 참고 자료이며 구현 기준이 아니다.
 
 ## 애플리케이션

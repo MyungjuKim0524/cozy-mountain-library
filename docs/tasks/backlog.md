@@ -12,18 +12,21 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 | 6 | [V2-P1-T03](phases/v2-p1-cleanup/V2-P1-T03.md) — localStorage 저장 계층 신설 | 계획됨 | V2-P1-T01 |
 | 7 | [V2-P1-T04](phases/v2-p1-cleanup/V2-P1-T04.md) — 범위 밖 UI·사서·과목 제거 | 계획됨 | V2-P1-T03 |
 | 8 | [V2-P1-T05](phases/v2-p1-cleanup/V2-P1-T05.md) — 서버·Supabase 코드 삭제와 DB 자산 보관 | 계획됨 | V2-P1-T04 |
-| 9 | [V2-P2-T01](phases/v2-p2-study-tools/V2-P2-T01.md) — 도서관 사이클 엔진 | 계획됨 | V2-P1-T05, V2-P0-T03 |
-| 10 | [V2-P2-T02](phases/v2-p2-study-tools/V2-P2-T02.md) — 나의 순공 시간 | 계획됨 | V2-P1-T05, V2-P0-T03 |
-| 11 | [V2-P2-T03](phases/v2-p2-study-tools/V2-P2-T03.md) — 집중·휴식 종료 종소리 | 계획됨 | V2-P2-T01 |
-| 12 | [V2-P2-T04](phases/v2-p2-study-tools/V2-P2-T04.md) — 오늘의 플래너 | 계획됨 | V2-P1-T05 |
-| 13 | [V2-P2-T05](phases/v2-p2-study-tools/V2-P2-T05.md) — ASMR 믹서 정리 | 계획됨 | V2-P1-T05 |
-| 14 | [V2-P2-T08](phases/v2-p2-study-tools/V2-P2-T08.md) — 입장 화면과 시점 2종 정리 | 계획됨 | V2-P1-T05, V2-P2-T01 |
-| 15 | [V2-P2-T06](phases/v2-p2-study-tools/V2-P2-T06.md) — 반응형 학습 화면 배치 | 계획됨 | V2-P2-T01, V2-P2-T02, V2-P2-T04, V2-P2-T08 |
-| 16 | [V2-P2-T07](phases/v2-p2-study-tools/V2-P2-T07.md) — 해 질 녘 산장 분위기 전환 | 계획됨 | V2-P1-T04 |
-| 17 | [V2-P3-T01](phases/v2-p3-npc/V2-P3-T01.md) — NPC 이동·행동 스케줄러 | 계획됨 | V2-P2-T01, V2-P0-T03 |
-| 18 | [V2-P3-T02](phases/v2-p3-npc/V2-P3-T02.md) — 말풍선 UI와 1분 스트레칭 가이드(말풍선·편지지) | 계획됨 | V2-P3-T01, V2-P2-T06 |
-| 19 | [V2-P3-T03](phases/v2-p3-npc/V2-P3-T03.md) — 랜덤 응원 방문 | 계획됨 | V2-P3-T02 |
+| 9 | [V2-P2-T09](phases/v2-p2-study-tools/V2-P2-T09.md) — v0 화면 설계 시안 반영(표시 컴포넌트) | 계획됨 | V2-P1-T05, 사용자의 v0 시안 확정 |
+| 10 | [V2-P2-T01](phases/v2-p2-study-tools/V2-P2-T01.md) — 도서관 사이클 엔진 | 계획됨 | V2-P1-T05, V2-P0-T03 |
+| 11 | [V2-P2-T02](phases/v2-p2-study-tools/V2-P2-T02.md) — 나의 순공 시간 | 계획됨 | V2-P1-T05, V2-P0-T03 |
+| 12 | [V2-P2-T03](phases/v2-p2-study-tools/V2-P2-T03.md) — 집중·휴식 종료 종소리 | 계획됨 | V2-P2-T01 |
+| 13 | [V2-P2-T04](phases/v2-p2-study-tools/V2-P2-T04.md) — 오늘의 플래너 | 계획됨 | V2-P1-T05, V2-P2-T09 |
+| 14 | [V2-P2-T05](phases/v2-p2-study-tools/V2-P2-T05.md) — ASMR 믹서 정리 | 계획됨 | V2-P1-T05 |
+| 15 | [V2-P2-T08](phases/v2-p2-study-tools/V2-P2-T08.md) — 입장 화면과 시점 2종 정리 | 계획됨 | V2-P1-T05, V2-P2-T01, V2-P2-T09 |
+| 16 | [V2-P2-T06](phases/v2-p2-study-tools/V2-P2-T06.md) — 반응형 학습 화면 배치 | 계획됨 | V2-P2-T01, V2-P2-T02, V2-P2-T04, V2-P2-T08, V2-P2-T09 |
+| 17 | [V2-P2-T07](phases/v2-p2-study-tools/V2-P2-T07.md) — 해 질 녘 산장 분위기 전환 | 계획됨 | V2-P1-T04 |
+| 18 | [V2-P3-T01](phases/v2-p3-npc/V2-P3-T01.md) — NPC 이동·행동 스케줄러 | 계획됨 | V2-P2-T01, V2-P0-T03 |
+| 19 | [V2-P3-T02](phases/v2-p3-npc/V2-P3-T02.md) — 말풍선 UI와 1분 스트레칭 가이드(말풍선·편지지) | 계획됨 | V2-P3-T01, V2-P2-T06 |
+| 20 | [V2-P3-T03](phases/v2-p3-npc/V2-P3-T03.md) — 랜덤 응원 방문 | 계획됨 | V2-P3-T02 |
 
 각 Task는 사용자의 명시적 승인으로 하나씩 활성화한다.
 
 2026-11-24: 화면 설계 확정(D-020~D-024)에 따라 `V2-P2-T08`을 추가하고 `V2-P2-T06` 앞에 두었다.
+
+2026-11-25: v0를 화면 설계 도구로만 쓰기로 하면서(D-029) `V2-P2-T09`를 추가했다. `V2-P1-T05` 바로 뒤에 두고, 화면 Task(`T04`·`T06`·`T08`)의 의존성에 넣었다.
