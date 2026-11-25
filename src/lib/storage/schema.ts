@@ -16,6 +16,9 @@ export type CharacterId = (typeof CHARACTER_IDS)[number];
 export const AMBIENT_IDS = ["fire", "rain", "pencil", "lofi"] as const;
 export type AmbientId = (typeof AMBIENT_IDS)[number];
 
+export const VIEW_MODES = ["first-person", "third-person"] as const;
+export type StoredViewMode = (typeof VIEW_MODES)[number];
+
 export const CYCLE_LIMITS = {
   focus: { min: 10, max: 180, step: 10, default: 50 },
   break: { min: 10, max: 60, step: 10, default: 10 },
@@ -51,12 +54,18 @@ export interface SoundState { ambient: Record<AmbientId, AmbientTrack>; /** 0~10
 
 export interface NpcHistory { lastCheerNpc: CharacterId | null; recentCheerLines: string[] }
 
-/** 접속 단위 상태(sessionStorage). 사용은 V2-P3-T02·T03에서 한다. */
+/** 다중 탭 단일 활성 실행 임대 정보(localStorage, V2-P4-T04) */
+export interface TabLease { tabId: string; expiresAt: number }
+
+/** 접속 단위 상태(sessionStorage). 사용은 V2-P3-T02·T03, V2-P4-T03에서 한다. */
 export interface ActiveGuide { mode: "bubble" | "letter"; startedAt: number; npc: CharacterId }
-export interface ActiveCheer { startedAt: number; npc: CharacterId; line: string }
+export interface ActiveCheer { startedAt: number; npc: CharacterId; line: string; pausedRemainingMs?: number | null }
+export interface PendingOffer { breakId: string; npc: CharacterId; remainingMs: number }
 export interface SessionState {
   breakCount: number;
+  lastBreakId: string | null;
   firstOfferDone: boolean;
+  pendingOffer: PendingOffer | null;
   letterCharacter: CharacterId | null;
   letterConfirmShown: boolean;
   cheerShownThisBreak: boolean;
@@ -87,9 +96,13 @@ export const DEFAULTS = {
     bellVolume: 50,
   }),
   npcHistory: (): NpcHistory => ({ lastCheerNpc: null, recentCheerLines: [] }),
+  view: (): StoredViewMode => "first-person",
+  tabLock: (): TabLease | null => null,
   session: (): SessionState => ({
     breakCount: 0,
+    lastBreakId: null,
     firstOfferDone: false,
+    pendingOffer: null,
     letterCharacter: null,
     letterConfirmShown: false,
     cheerShownThisBreak: false,
@@ -130,9 +143,23 @@ const parseActiveGuide = (value: unknown): ActiveGuide | null => {
 
 const parseActiveCheer = (value: unknown): ActiveCheer | null => {
   if (!isObject(value)) return null;
-  const { startedAt, npc, line } = value;
+  const { startedAt, npc, line, pausedRemainingMs } = value;
   if (!isFiniteNumber(startedAt) || !isCharacterId(npc) || typeof line !== "string") return null;
-  return { startedAt, npc, line };
+  if (pausedRemainingMs !== undefined && pausedRemainingMs !== null && (!isFiniteNumber(pausedRemainingMs) || pausedRemainingMs < 0)) {
+    return null;
+  }
+  return pausedRemainingMs !== undefined
+    ? { startedAt, npc, line, pausedRemainingMs }
+    : { startedAt, npc, line };
+};
+
+const parsePendingOffer = (value: unknown): PendingOffer | null => {
+  if (!isObject(value)) return null;
+  const { breakId, npc, remainingMs } = value;
+  if (typeof breakId !== "string" || !isCharacterId(npc) || !isFiniteNumber(remainingMs) || remainingMs < 0) {
+    return null;
+  }
+  return { breakId, npc, remainingMs };
 };
 
 export const PARSERS = {
@@ -177,15 +204,47 @@ export const PARSERS = {
     if (!Array.isArray(recentCheerLines) || !recentCheerLines.every((line) => typeof line === "string")) return null;
     return { lastCheerNpc, recentCheerLines: recentCheerLines.slice(-RECENT_CHEER_LIMIT) };
   },
+  tabLock: (value: unknown): TabLease | null => {
+    if (!isObject(value)) return null;
+    const { tabId, expiresAt } = value;
+    if (typeof tabId !== "string" || tabId.length === 0 || !isFiniteNumber(expiresAt)) return null;
+    return { tabId, expiresAt };
+  },
+  view: (value: unknown): StoredViewMode | null =>
+    typeof value === "string" && (VIEW_MODES as readonly string[]).includes(value)
+      ? (value as StoredViewMode)
+      : null,
   session: (value: unknown): SessionState | null => {
     if (!isObject(value)) return null;
-    const { breakCount, firstOfferDone, letterCharacter, letterConfirmShown, cheerShownThisBreak, activeGuide, activeCheer } = value;
+    const {
+      breakCount,
+      lastBreakId = null,
+      firstOfferDone,
+      pendingOffer = null,
+      letterCharacter,
+      letterConfirmShown,
+      cheerShownThisBreak,
+      activeGuide,
+      activeCheer,
+    } = value;
     if (!isFiniteNumber(breakCount) || breakCount < 0 || !Number.isInteger(breakCount)) return null;
+    if (lastBreakId !== null && typeof lastBreakId !== "string") return null;
     if (typeof firstOfferDone !== "boolean" || typeof letterConfirmShown !== "boolean" || typeof cheerShownThisBreak !== "boolean") return null;
     if (letterCharacter !== null && !isCharacterId(letterCharacter)) return null;
+    const offer = pendingOffer === null ? null : parsePendingOffer(pendingOffer);
     const guide = activeGuide === null ? null : parseActiveGuide(activeGuide);
     const cheer = activeCheer === null ? null : parseActiveCheer(activeCheer);
-    if ((activeGuide !== null && !guide) || (activeCheer !== null && !cheer)) return null;
-    return { breakCount, firstOfferDone, letterCharacter, letterConfirmShown, cheerShownThisBreak, activeGuide: guide, activeCheer: cheer };
+    if ((pendingOffer !== null && !offer) || (activeGuide !== null && !guide) || (activeCheer !== null && !cheer)) return null;
+    return {
+      breakCount,
+      lastBreakId,
+      firstOfferDone,
+      pendingOffer: offer,
+      letterCharacter,
+      letterConfirmShown,
+      cheerShownThisBreak,
+      activeGuide: guide,
+      activeCheer: cheer,
+    };
   },
 };

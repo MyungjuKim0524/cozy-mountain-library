@@ -203,3 +203,16 @@ describe("할 일 목록 날짜", () => {
     expect(seoulDateKey(new Date("2026-11-24T15:00:00Z"))).toBe("2026-11-25");
   });
 });
+
+describe("시점 저장 (V2-P4-T06)", () => {
+  it("1인칭·3인칭 선택을 localStorage에 저장·복구하고 잘못된 값은 기본값(first-person)으로 되돌린다", () => {
+    const storage = memoryStorage();
+    expect(readEntry(storage, "view")).toBe("first-person");
+
+    writeEntry(storage, "view", "third-person");
+    expect(readEntry(storage, "view")).toBe("third-person");
+
+    storage.setItem(storageKey("view"), JSON.stringify("invalid-view"));
+    expect(readEntry(storage, "view")).toBe("first-person");
+  });
+});

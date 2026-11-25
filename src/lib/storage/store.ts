@@ -8,7 +8,9 @@ import {
   type SessionState,
   type SoundState,
   type StorageMeta,
+  type StoredViewMode,
   type StudyState,
+  type TabLease,
   type TodoList,
 } from "./schema";
 
@@ -24,6 +26,8 @@ interface EntryValues {
   study: StudyState;
   sound: SoundState;
   npcHistory: NpcHistory;
+  view: StoredViewMode;
+  tabLock: TabLease | null;
   session: SessionState;
 }
 export type EntryName = keyof EntryValues;
@@ -37,6 +41,8 @@ export const ENTRY_AREA: Record<EntryName, StorageArea> = {
   study: "local",
   sound: "local",
   npcHistory: "local",
+  view: "local",
+  tabLock: "local",
   session: "session",
 };
 

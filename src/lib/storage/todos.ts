@@ -19,3 +19,8 @@ export function setTodoDone(list: TodoList, today: string, id: string, done: boo
   const current = todosForDate(list, today);
   return { date: today, items: current.items.map((item) => (item.id === id ? { ...item, done } : item)) };
 }
+
+export function removeTodoItem(list: TodoList, today: string, id: string): TodoList {
+  const current = todosForDate(list, today);
+  return { date: today, items: current.items.filter((item) => item.id !== id) };
+}
