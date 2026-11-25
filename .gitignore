@@ -2,16 +2,33 @@
 .env
 .env.*
 !.env.example
+*.bak
+
+# 인증서·키 파일
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
 
 # Next.js 및 패키지 생성물
 .next/
 out/
 node_modules/
 *.tsbuildinfo
+coverage/
+.vercel/
+
+# 로컬 Supabase CLI 상태
+supabase/.temp/
+supabase/.branches/
+
+# 헤드리스 브라우저 감사용 임시 프로필·산출물
+.tmp-*/
+.tmp/
 
 # 로컬 캐시와 로그
 .npm-cache/
 *.log
 .DS_Store
 Thumbs.db
-
