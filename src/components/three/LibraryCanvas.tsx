@@ -1,18 +1,16 @@
 "use client";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { buildAnimal, buildCabin, buildDeskDecor, disposeObject, CHARACTER_SCALE, NPC_SEATS, PLAYER_SEAT, SEATED_Y, seatPoint, type Seat } from "./builders";
-import type { CharacterId, DeskLayout } from "@/types/database";
+import { buildAnimal, buildCabin, buildDeskDecor, disposeObject, npcIdsFor, CHARACTER_SCALE, NPC_SEATS, PLAYER_SEAT, SEATED_Y, seatPoint, type Seat } from "./builders";
+import type { CharacterId } from "@/lib/storage/schema";
 
 /** first = 내 캐릭터 시점(기본), third = 내 캐릭터를 360° 둘러보는 3인칭 */
-export type CameraView = "entrance" | "first" | "third" | "checkout";
-type Pose = "idle" | "focus" | "break" | "stand";
-interface Props { view: CameraView; phase: "idle" | "focus" | "break"; characterId: CharacterId; deskLayout: DeskLayout }
+export type CameraView = "entrance" | "first" | "third";
+type Pose = "idle" | "focus" | "break";
+interface Props { view: CameraView; phase: "idle" | "focus" | "break"; characterId: CharacterId }
 
-const ALL_IDS: CharacterId[] = ["beige-dog", "dark-cat", "beanie-wolf", "cream-dog", "white-fox", "cheese-cat"];
-const presets: Record<"entrance" | "checkout", { position: THREE.Vector3; target: THREE.Vector3 }> = {
+const presets: Record<"entrance", { position: THREE.Vector3; target: THREE.Vector3 }> = {
   entrance: { position: new THREE.Vector3(0, 2.2, 10.5), target: new THREE.Vector3(0, 1.55, 6.25) },
-  checkout: { position: new THREE.Vector3(1.2, 2.35, 8), target: new THREE.Vector3(0, 1.25, 5.1) },
 };
 const BASE_FOV = 50;
 
@@ -21,9 +19,9 @@ function sitDown(animal: THREE.Object3D, seat: Seat) {
   ["leg-left", "leg-right"].forEach((name) => { const leg = animal.getObjectByName(name); if (leg) leg.rotation.x = -Math.PI / 2; });
 }
 
-export default function LibraryCanvas({ view, phase, characterId, deskLayout }: Props) {
-  const mountRef = useRef<HTMLDivElement>(null), viewRef = useRef(view), phaseRef = useRef(phase), layoutRef = useRef(deskLayout);
-  useEffect(() => { viewRef.current = view; }, [view]); useEffect(() => { phaseRef.current = phase; }, [phase]); useEffect(() => { layoutRef.current = deskLayout; }, [deskLayout]);
+export default function LibraryCanvas({ view, phase, characterId }: Props) {
+  const mountRef = useRef<HTMLDivElement>(null), viewRef = useRef(view), phaseRef = useRef(phase);
+  useEffect(() => { viewRef.current = view; }, [view]); useEffect(() => { phaseRef.current = phase; }, [phase]);
   useEffect(() => {
     const mount = mountRef.current!; const scene = new THREE.Scene(); scene.background = new THREE.Color(0x17120f); scene.fog = new THREE.FogExp2(0x17120f, .016);
     const camera = new THREE.PerspectiveCamera(BASE_FOV, mount.clientWidth / mount.clientHeight, .05, 100); camera.position.copy(presets.entrance.position);
@@ -32,16 +30,14 @@ export default function LibraryCanvas({ view, phase, characterId, deskLayout }: 
     scene.add(new THREE.HemisphereLight(0xffe2bd, 0x3b2a20, 1.35));
     const key = new THREE.DirectionalLight(0xffd9a8, 1.1); key.position.set(4, 8, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 }); key.shadow.bias = -.0005; scene.add(key);
     const cabin = buildCabin(); scene.add(cabin);
-    const librarian = buildAnimal("white-fox", true); librarian.position.set(0, 0, 4.55); librarian.scale.setScalar(.95); scene.add(librarian);
     // 플레이어와 겹치지 않는 다른 5종이 독서실 좌석에서 공부합니다.
-    const npcs = ALL_IDS.filter((id) => id !== characterId).slice(0, NPC_SEATS.length).map((id, i) => { const animal = buildAnimal(id); sitDown(animal, NPC_SEATS[i]); scene.add(animal); return animal; });
+    const npcs = npcIdsFor(characterId).map((id, i) => { const animal = buildAnimal(id); sitDown(animal, NPC_SEATS[i]); scene.add(animal); return animal; });
     const player = buildAnimal(characterId); sitDown(player, PLAYER_SEAT); scene.add(player);
     const playerHead = player.getObjectByName("head-group");
     const rig = (root: THREE.Object3D, pose: Pose | null, baseY: number) => { const eyes: THREE.Object3D[] = []; root.traverse((object) => { if (object.name === "eye") eyes.push(object); }); return { root, pose, baseY, left: root.getObjectByName("arm-left"), right: root.getObjectByName("arm-right"), tail: root.getObjectByName("tail"), head: root.getObjectByName("head-group"), eyes }; };
-    const rigs = [...npcs.map((npc) => rig(npc, "focus", SEATED_Y)), rig(librarian, "stand", 0), rig(player, null, SEATED_Y)];
-    let decor = buildDeskDecor(layoutRef.current);
-    let disposed = false, previousLayout = JSON.stringify(layoutRef.current), frame = 0, hidden = document.hidden;
-    scene.add(decor);
+    const rigs = [...npcs.map((npc) => rig(npc, "focus", SEATED_Y)), rig(player, null, SEATED_Y)];
+    scene.add(buildDeskDecor());
+    let disposed = false, frame = 0, hidden = document.hidden;
     const clock = new THREE.Clock();
 
     // ── 카메라 조작 ──
@@ -94,13 +90,10 @@ export default function LibraryCanvas({ view, phase, characterId, deskLayout }: 
           ease(r.head, .2 + Math.sin(t * 1.3 + i) * .04, Math.sin(t * .7 + i) * .05, .06);
         } else if (pose === "break") { // 만세 기지개
           ease(r.left, 0, -2.6 + Math.sin(t * 2) * .12, .08); ease(r.right, 0, 2.6 - Math.sin(t * 2) * .12, .08); ease(r.head, -.15, Math.sin(t * 2) * .1, .06);
-        } else if (pose === "stand") { // 사서: 서서 살짝 갸웃
-          ease(r.left, 0, -.2); ease(r.right, 0, .2); ease(r.head, 0, Math.sin(t * .8) * .08, .05);
         } else { // 대기: 책상에 손을 올리고 두리번
           ease(r.left, -1.1, -.1); ease(r.right, -1.1, .1); ease(r.head, .05, Math.sin(t * .9) * .08, .05);
         }
       });
-      const nextLayout = JSON.stringify(layoutRef.current); if (nextLayout !== previousLayout) { scene.remove(decor); disposeObject(decor); decor = buildDeskDecor(layoutRef.current); scene.add(decor); previousLayout = nextLayout; }
       renderer.render(scene, camera);
     }; animate();
     const resize = () => { if (!mount.clientWidth || !mount.clientHeight) return; camera.aspect = mount.clientWidth / mount.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(mount.clientWidth, mount.clientHeight); }; const observer = new ResizeObserver(resize); observer.observe(mount);

@@ -200,3 +200,9 @@ V2-P1-T03에서 정한 구현 결정이다(PRD Q19 중 키 이름·버전·손�
 - 읽기 실패, 깨진 JSON, 형식 오류, 저장 차단(사생활 보호 모드 등)에서는 예외 없이 기획서 기본값으로 동작한다. 쓰기 실패는 화면 동작을 막지 않는다.
 - 예전 게스트 키(`cozy-mountain-library-guest-v2`)는 캐릭터와 오늘 할 일만 1회 이전한다. 예전 키는 롤백용으로 지우지 않는다.
 - 저장소 접근은 `src/lib/storage/`만 한다. 다른 코드는 `localStorage`·`sessionStorage`를 직접 부르지 않는다.
+
+### D-034 — 예전 게스트 통짜 키 쓰기 중단
+V2-P1-T04에서 정한 구현 결정이다(D-033 후속).
+- 출석·상점·포스트잇을 지우면 예전 통짜 키(`cozy-mountain-library-guest-v2`)에만 남는 값이 없다. 그래서 `useLibrarySync`의 통짜 키 쓰기(`writeLegacyGuest`)와 직접 읽기를 없앴다.
+- 예전 키는 `migrateLegacyGuest`가 1회 이전할 때만 읽는다. 롤백용으로 지우지 않는다.
+- 이에 따라 `src/lib/storage/` 밖에서 `localStorage`를 직접 부르는 코드가 없어졌다.

@@ -26,12 +26,6 @@ input[type="range"] { accent-color: #d6a45d; }
 .button-primary:active { transform:scale(.98); }
 .button-secondary { @apply rounded-2xl border px-4 py-2.5 text-xs font-bold transition disabled:opacity-40; border-color:rgba(102,80,63,.25); background:rgba(247,240,228,.08); color:inherit; }
 .input { @apply rounded-2xl border px-3 py-2.5 text-xs; border-color:rgba(102,80,63,.24); background:#FFFAF1; color:var(--night-cocoa); }
-.stat-card { @apply flex min-w-0 flex-col rounded-2xl p-3 text-center; background:var(--milky-beige); }
-.stat-card span { @apply text-[10px]; color:var(--mocha-brown); }
-.stat-card b { @apply mt-1 text-lg; }
-.section-title { @apply mb-3 text-xs font-bold uppercase tracking-wider; color:var(--mocha-brown); }
 .paper-texture { background-color:var(--cozy-cream); background-image:radial-gradient(rgba(102,80,63,.06) .6px,transparent .6px); background-size:5px 5px; }
 .font-timer { font-family:"DM Sans", ui-monospace, monospace; font-variant-numeric:tabular-nums; }
-.stamp-in { animation:stamp .32s cubic-bezier(.2,1.5,.4,1) both; }
-@keyframes stamp { from { opacity:0; transform:scale(1.5) rotate(-8deg); } to { opacity:1; transform:scale(1) rotate(-3deg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }

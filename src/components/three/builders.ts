@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { CharacterId, DeskLayout } from "@/types/database";
+import type { CharacterId } from "@/lib/storage/schema";
 
 const mat = (color: THREE.ColorRepresentation, roughness = .8, emissive: THREE.ColorRepresentation = 0) => new THREE.MeshStandardMaterial({ color, roughness, emissive, emissiveIntensity: emissive ? .6 : 0 });
 const mesh = (geometry: THREE.BufferGeometry, material: THREE.Material, position: [number, number, number], name?: string) => { const value = new THREE.Mesh(geometry, material); value.position.set(...position); value.castShadow = true; value.receiveShadow = true; if (name) value.name = name; return value; };
@@ -145,9 +145,9 @@ const looks: Record<CharacterId, Look> = {
   "cheese-cat": { fur: 0xf0aa62, headScale: [1.04, .94, .9], top: 0xffd5bd, patch: 0xf26b7a },
 };
 
-export function buildAnimal(id: CharacterId, librarian = false): THREE.Group {
-  const look = looks[id], fur = look.fur, top = librarian ? 0x7a3a50 : look.top;
-  const group = new THREE.Group(); group.name = librarian ? "librarian" : `animal-${id}`;
+export function buildAnimal(id: CharacterId): THREE.Group {
+  const look = looks[id], fur = look.fur, top = look.top;
+  const group = new THREE.Group(); group.name = `animal-${id}`;
   // 머리는 목을 축으로 끄덕일 수 있도록 피벗 그룹에 담습니다. (1인칭에서는 이 그룹만 숨깁니다)
   const headPivot = new THREE.Group(); headPivot.name = "head-group"; headPivot.position.set(0, NECK_Y, 0); group.add(headPivot);
   const head = new THREE.Group(); head.position.set(0, -NECK_Y, 0); headPivot.add(head);
@@ -213,7 +213,7 @@ export function buildAnimal(id: CharacterId, librarian = false): THREE.Group {
   group.add(blob(.38, top, [0, .85, 0], [1, 1.02, .84], "body"));
   group.add(blob(.37, PANTS, [0, .52, 0], [1.04, .55, .86]));
   [-1, 1].forEach((side) => { const collar = blob(.12, WHITE, [side * .09, 1.16, .17], [1.1, .42, .62]); collar.rotation.set(-.45, 0, side * .35); group.add(collar); });
-  if (!librarian) { const patch = part(heartGeometry(.13, .02), look.patch, [-.13, .92, .3]); patch.rotation.set(-.08, -.35, 0); group.add(patch); }
+  { const patch = part(heartGeometry(.13, .02), look.patch, [-.13, .92, .3]); patch.rotation.set(-.08, -.35, 0); group.add(patch); }
   [-1, 1].forEach((side) => {
     // 다리는 엉덩이 축 피벗: 앉으면 앞으로 90° 접힙니다. 발바닥 젤리가 보이도록 패드를 붙입니다.
     const leg = new THREE.Group(); leg.name = side < 0 ? "leg-left" : "leg-right"; leg.position.set(side * .15, .4, 0);
@@ -223,7 +223,7 @@ export function buildAnimal(id: CharacterId, librarian = false): THREE.Group {
     group.add(leg);
     const arm = new THREE.Group(); arm.name = side < 0 ? "arm-left" : "arm-right"; arm.position.set(side * .34, 1.1, 0); arm.rotation.z = side * .2;
     arm.add(part(new THREE.CapsuleGeometry(.1, .2, 6, 14), top, [0, -.16, 0]), blob(.11, fur, [0, -.36, 0]));
-    if (side < 0 && !librarian) { const pen = pencil(); pen.position.set(.03, -.4, .08); arm.add(pen); }
+    if (side < 0) { const pen = pencil(); pen.position.set(.03, -.4, .08); arm.add(pen); }
     group.add(arm);
   });
 
@@ -279,7 +279,7 @@ export function buildAnimal(id: CharacterId, librarian = false): THREE.Group {
     pointedEars(.16, .32, .34, 2.14, .42, 0xf9cfd6);
     [-1, 1].forEach((side) => { head.add(blob(.18, fur, [side * .56, 1.52, .02], [.7, .6, .7])); arcBrow(side * .21, 1.85, 0xb9a597); eye(side * .21, 1.68, .072, .084, true); blush(side * .36, 1.56, .7); });
     heartNose(1.585, .05, 0x5a4440); mouth(1.535);
-    if (!librarian) { const bow = ribbonBow(0xf58fa6, 1.3); bow.position.set(.3, 2.2, .1); bow.rotation.set(-.2, .3, -.35); head.add(bow); }
+    { const bow = ribbonBow(0xf58fa6, 1.3); bow.position.set(.3, 2.2, .1); bow.rotation.set(-.2, .3, -.35); head.add(bow); }
     const plume = blob(.26, fur, [.12, .22, -.2], [.85, 1.55, .85]); plume.rotation.set(-.4, 0, -.55);
     tail.add(plume, blob(.14, 0xf3e6ea, [.29, .47, -.32], [.8, 1, .8]));
   }
@@ -294,13 +294,6 @@ export function buildAnimal(id: CharacterId, librarian = false): THREE.Group {
     const berry = strawberry(1.2); onFace(berry, .42, 2.0, .04, -.3);
     const { tube, tip, curve } = curvedTail([[0, 0, 0], [.1, -.04, -.24], [.3, .1, -.36], [.38, .42, -.32], [.32, .62, -.2]], .055, fur); tail.add(tube, tip);
     [.45, .65, .85].forEach((t) => { const point = curve.getPointAt(t), ring = part(new THREE.TorusGeometry(.062, .018, 8, 20), 0xc9793a, point.toArray() as Vec3); ring.lookAt(point.clone().add(curve.getTangentAt(t))); tail.add(flat(ring)); });
-  }
-
-  if (librarian) {
-    // 사서 루미: 버건디 니트 조끼, 금색 넥타이, 동그란 안경
-    const tie = cone(.055, .22, 0xcaa45b, [0, 1.02, .31], [1, 1, .5]); tie.rotation.set(-.25, 0, Math.PI); group.add(tie);
-    [-1, 1].forEach((side) => { const plate = facePlate(h, side * .21, 1.68, .03); plate.add(new THREE.Mesh(new THREE.TorusGeometry(.105, .014, 8, 24), toon(0x6b4a31))); head.add(flat(plate)); });
-    const bridge = facePlate(h, 0, 1.7, .03); const bar = new THREE.Mesh(new THREE.CapsuleGeometry(.01, .14, 3, 6), toon(0x6b4a31)); bar.rotation.z = Math.PI / 2; bridge.add(bar); head.add(flat(bridge));
   }
 
   addOutlines(group, OUTLINE);
@@ -436,26 +429,22 @@ export function buildCabin(): THREE.Group {
   return cabin;
 }
 
-/** 공방에서 산 소품을 내 책상(플레이어 좌석) 위에 배치합니다. */
-export function buildDeskDecor(layout: DeskLayout): THREE.Group {
+/** 내 책상(플레이어 좌석)의 고정 장식: 기본 초록 스탠드(`lamp_green`) 하나만 둔다(D-012). */
+export function buildDeskDecor(): THREE.Group {
   const group = new THREE.Group(); group.name = "desk-decor";
   const at = (lx: number, y: number, lz: number) => seatPoint(PLAYER_SEAT, lx, y, DESK_OFFSET + lz).toArray() as [number, number, number];
-  if (layout.lamp) {
-    const baseColor = layout.lamp === "lamp_amber" ? 0x8a5229 : 0x245b43;
-    group.add(mesh(new THREE.CylinderGeometry(.16, .2, .06, 16), mat(baseColor), at(.7, DESK_TOP + .03, .3)));
-    group.add(mesh(new THREE.CylinderGeometry(.025, .025, .5, 8), mat(0xb5945a), at(.7, DESK_TOP + .3, .3)));
-    group.add(mesh(new THREE.ConeGeometry(.22, .2, 16, 1, true), mat(baseColor, .6, 0x5a3a10), at(.7, DESK_TOP + .58, .3)));
-    const light = new THREE.PointLight(layout.lamp === "lamp_amber" ? 0xff9e45 : 0xffd88a, 3, 3); light.position.set(...at(.6, DESK_TOP + .45, .1)); group.add(light);
-  }
-  const prop = (id: string | null, lx: number, lz: number) => {
-    if (!id) return;
-    if (id.includes("mug") || id.includes("latte")) group.add(mesh(new THREE.CylinderGeometry(.08, .09, .16, 16), mat(id.includes("latte") ? 0xe8c393 : 0x9e4d39), at(lx, DESK_TOP + .08, lz)));
-    else if (id.includes("plant")) { group.add(mesh(new THREE.CylinderGeometry(.09, .11, .14, 10), mat(0xb26f43), at(lx, DESK_TOP + .07, lz))); group.add(mesh(new THREE.ConeGeometry(.14, .3, 7), mat(0x547b4a), at(lx, DESK_TOP + .29, lz))); }
-    else if (id.includes("book")) [0, 1, 2].forEach((i) => group.add(box([.3, .06, .22], [0x7d3f3f, 0x395b58, 0x9b7842][i], at(lx, DESK_TOP + .03 + i * .06, lz))));
-    else group.add(mesh(new THREE.SphereGeometry(.13, 14, 10), new THREE.MeshPhysicalMaterial({ color: 0xcce8ed, transparent: true, opacity: .6, roughness: .15 }), at(lx, DESK_TOP + .14, lz)));
-  };
-  prop(layout.slot_left, -.62, .28); prop(layout.slot_right, .35, .3);
+  const baseColor = 0x245b43;
+  group.add(mesh(new THREE.CylinderGeometry(.16, .2, .06, 16), mat(baseColor), at(.7, DESK_TOP + .03, .3), "lamp-base"));
+  group.add(mesh(new THREE.CylinderGeometry(.025, .025, .5, 8), mat(0xb5945a), at(.7, DESK_TOP + .3, .3), "lamp-pole"));
+  group.add(mesh(new THREE.ConeGeometry(.22, .2, 16, 1, true), mat(baseColor, .6, 0x5a3a10), at(.7, DESK_TOP + .58, .3), "lamp-shade"));
+  const light = new THREE.PointLight(0xffd88a, 3, 3); light.name = "lamp-light"; light.position.set(...at(.6, DESK_TOP + .45, .1)); group.add(light);
   return group;
+}
+
+/** 장면 등장 캐릭터: 나 1명 + 나와 겹치지 않는 NPC 5명(D-011). */
+export const ALL_CHARACTER_IDS: readonly CharacterId[] = ["beige-dog", "dark-cat", "beanie-wolf", "cream-dog", "white-fox", "cheese-cat"];
+export function npcIdsFor(playerId: CharacterId): CharacterId[] {
+  return ALL_CHARACTER_IDS.filter((id) => id !== playerId).slice(0, NPC_SEATS.length);
 }
 
 export function disposeObject(root: THREE.Object3D) {

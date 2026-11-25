@@ -1,5 +1,10 @@
 # Supabase 가이드
 
+## 현재 상태
+- 1차 앱은 Supabase를 쓰지 않는다. 클라이언트·의존성·API 라우트는 V2-P1-T05에서 삭제했다(D-010).
+- 2차 DB 개발용 스키마와 스크립트는 `supabase/`에 보존한다(D-014). 재사용 전 점검 사항은 `supabase/README.md`.
+- `npm run test:schema-source`는 `supabase/schema.sql` 원문만 검사하며 DB에 접속하지 않는다.
+
 ## 규칙
 - 버전 관리되는 SQL 마이그레이션을 사용한다.
 - RLS, 권한(grant), 함수, RPC 동작을 함께 검토한다.

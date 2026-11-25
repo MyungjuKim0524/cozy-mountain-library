@@ -6,8 +6,9 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 
+// ROOT = supabase/ (이 스크립트는 supabase/scripts/에 있다)
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SQL_PATH = path.join(ROOT, 'cozy_mountain_library_supabase_schema (1).sql');
+const SQL_PATH = path.join(ROOT, 'schema.sql');
 
 /** Remove `--` line comments outside single-quoted strings and dollar-quoted bodies. */
 export function stripLineComments(sql) {

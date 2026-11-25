@@ -4,17 +4,17 @@
 Cozy Mountain Library는 Next.js 풀스택 단일 앱으로 유지한다. 별도의 `frontend/`·`backend/` 앱은 두지 않는다.
 
 ## 현재 경계
-- `src/app`: App Router 페이지, 레이아웃, 스타일, 인증 페이지, 서버 Route Handler.
+- `src/app`: App Router 페이지(`/` 하나), 레이아웃, 스타일.
 - `src/components`: 제품 UI와 Three.js 렌더링 컴포넌트.
-- `src/hooks`: 인증, 도서관 동기화, 오디오 동작.
-- `src/lib`: 공용 유틸리티와 Supabase 클라이언트.
-- `src/types`: 앱·DB 연동 TypeScript 타입.
+- `src/hooks`: 캐릭터·할 일 상태(`useLibrarySync`), 오디오 동작.
+- `src/lib`: 공용 유틸리티. 브라우저 저장은 `src/lib/storage/`만 거친다(D-033).
 - `public`: 브라우저에 제공되는 정적 에셋.
-- `scripts`: 저장소 검증과 로컬 보조 스크립트.
+- `scripts`: 빌드 보조 스크립트.
+- `supabase`: 2차 DB 개발용 보존 자산(스키마 SQL, 검사·연결 스크립트). 1차 앱은 참조하지 않는다(D-014).
 - `docs`: 제품 기준, 현재 상태, 아키텍처, 보안, 결정, Task 운영, 가이드, 아카이브.
 
 ## 백엔드 동작
-백엔드 동작은 `src/app/api` 아래 Next.js Route Handler와 Supabase로 구현한다. 검토된 아키텍처 결정 없이 별도 백엔드 디렉터리나 서비스를 도입하지 않는다.
+1차 앱에는 서버 기능이 없다. Route Handler, 인증, DB 연동은 V2-P1-T05에서 삭제했고, 데이터는 브라우저 저장소에만 둔다(D-007, D-010). 2차 DB 개발에서 서버 기능을 다시 들일 때는 Next.js Route Handler와 Supabase를 기본으로 하되, 결정을 먼저 기록한다. 검토된 아키텍처 결정 없이 별도 백엔드 디렉터리나 서비스를 도입하지 않는다.
 
 ## 문서 권한
 - 현재 제품 동작: `docs/product/PRODUCT_SPEC.md`(화면 설계는 하위 문서 `docs/product/SCREEN_DESIGN.md`).
