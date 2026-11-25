@@ -190,3 +190,13 @@ v0에 맡기려던 화면 세부 항목을 사용자가 정했다. 모두 에이
   - npm 기준으로 테스트·타입체크·빌드가 이미 검증되어 있다.
 - v0 시안의 pnpm 설정 파일은 가져오지 않는다(D-031, V2-P2-T09).
 - 모노레포 전환이나 팀 규칙 변경이 생기면 다시 검토한다. 사용자가 추천안을 채택했다.
+
+### D-033 — 브라우저 저장 키 형식과 손상·차단 처리
+V2-P1-T03에서 정한 구현 결정이다(PRD Q19 중 키 이름·버전·손상 처리).
+- 키는 항목별로 나누고 버전을 붙인다.
+  - `localStorage`: `cozy-mountain-library:v1:{meta|character|todos|cycle|study|sound|npcHistory}`
+  - `sessionStorage`: `cozy-mountain-library:v1:session`
+  - 스키마가 바뀌면 버전을 올리고 이전 함수를 추가한다.
+- 읽기 실패, 깨진 JSON, 형식 오류, 저장 차단(사생활 보호 모드 등)에서는 예외 없이 기획서 기본값으로 동작한다. 쓰기 실패는 화면 동작을 막지 않는다.
+- 예전 게스트 키(`cozy-mountain-library-guest-v2`)는 캐릭터와 오늘 할 일만 1회 이전한다. 예전 키는 롤백용으로 지우지 않는다.
+- 저장소 접근은 `src/lib/storage/`만 한다. 다른 코드는 `localStorage`·`sessionStorage`를 직접 부르지 않는다.

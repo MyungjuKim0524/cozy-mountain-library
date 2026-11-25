@@ -9,7 +9,7 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 | 3 | [V2-P0-T03](../archive/phases/v2-p0-foundation/V2-P0-T03.md) — 확정 세부 사항 PRODUCT_SPEC 부록 편입 | 완료 | V2-P0-T02 |
 | 4 | [V2-P1-T01](phases/v2-p1-cleanup/V2-P1-T01.md) — 테스트 기반 구성(Vitest) | 완료 | Phase 0 |
 | 5 | [V2-P1-T02](phases/v2-p1-cleanup/V2-P1-T02.md) — 죽은 코드 제거 | 완료 | Phase 0 |
-| 6 | [V2-P1-T03](phases/v2-p1-cleanup/V2-P1-T03.md) — localStorage 저장 계층 신설 | 계획됨 | V2-P1-T01 |
+| 6 | [V2-P1-T03](phases/v2-p1-cleanup/V2-P1-T03.md) — localStorage 저장 계층 신설 | 완료 | V2-P1-T01 |
 | 7 | [V2-P1-T04](phases/v2-p1-cleanup/V2-P1-T04.md) — 범위 밖 UI·사서·과목 제거 | 계획됨 | V2-P1-T03 |
 | 8 | [V2-P1-T05](phases/v2-p1-cleanup/V2-P1-T05.md) — 서버·Supabase 코드 삭제와 DB 자산 보관 | 계획됨 | V2-P1-T04 |
 | 9 | [V2-P2-T09](phases/v2-p2-study-tools/V2-P2-T09.md) — v0 화면 설계 시안 반영(표시 컴포넌트) | 계획됨 | V2-P1-T05, 사용자의 v0 시안 확정 |

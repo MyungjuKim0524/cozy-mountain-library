@@ -2,6 +2,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { AttendanceResult, CharacterId, DeskLayout, DeskSlot, PostIt, PostItColor, Profile, ShopItem, StudySession, Subject, Todo, UserItem } from "@/types/database";
+import { seoulDateKey } from "@/lib/storage/date";
+import { migrateLegacyGuest } from "@/lib/storage/legacy";
+import type { TodoItem } from "@/lib/storage/schema";
+import { getBrowserStorage, readEntry, writeEntry } from "@/lib/storage/store";
+import { addTodoItem, setTodoDone, todosForDate } from "@/lib/storage/todos";
 
 const STORAGE_KEY = "cozy-mountain-library-guest-v2";
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
@@ -28,10 +33,7 @@ function initialState(): LibraryState {
   return {
     profile: { id: "guest", nickname: "산장 방문자", character_id: "beige-dog", today_goal: "따뜻하게, 한 걸음씩", invite_code: "GUEST", acorns: 120, streak_days: 2, last_attendance_date: null, librarian_affinity: 20, desk_layout: { lamp: "lamp_green", slot_left: null, slot_right: null }, created_at: now, updated_at: now },
     subjects: guestSubjects,
-    todos: [
-      { id: uid(), user_id: "guest", subject_id: "guest-cs", title: "운영체제 복습하기", is_completed: true, target_date: today(), completed_at: now, created_at: now },
-      { id: uid(), user_id: "guest", subject_id: "guest-code", title: "알고리즘 한 문제", is_completed: false, target_date: today(), completed_at: null, created_at: now },
-    ],
+    todos: [],
     sessions: [0, 1, 2, 4, 6, 8, 10, 13].map((d, i) => ({ id: uid(), user_id: "guest", subject_id: guestSubjects[i % 3].id, duration_minutes: [50, 100, 30][i % 3], earned_acorns: 10, study_date: ago(d), created_at: now })),
     shopItems: guestShop, userItems: [{ id: uid(), user_id: "guest", item_id: "lamp_green", acquired_at: now }],
     postIts: ["오늘의 작은 집중이 내일의 나를 만들어요.", "잠깐 쉬어도 괜찮아요. 같이 천천히 가요!", "여기까지 온 것만으로도 멋져요 ✨"].map((content, i) => ({ id: uid(), content, color_theme: (["yellow", "mint", "pink"] as PostItColor[])[i], written_date: ago(i), created_at: now })),
@@ -43,16 +45,33 @@ function normalizeGuestState(value: LibraryState): LibraryState {
   return { ...value, profile: { ...value.profile, id: "guest", acorns: 0 }, sessions: [] };
 }
 
+const toGuestTodo = (item: TodoItem, date: string): Todo => ({ id: item.id, user_id: "guest", subject_id: null, title: item.text, is_completed: item.done, target_date: date, completed_at: null, created_at: date });
+
+/** 범위 밖 게스트 기능(출석·상점 등)은 V2-P1-T04에서 지울 때까지 예전 통짜 키에 계속 저장한다. */
+function writeLegacyGuest(value: LibraryState) {
+  try { getBrowserStorage("local")?.setItem(STORAGE_KEY, JSON.stringify(value)); } catch {}
+}
+
+/** 게스트 상태를 읽는다. 캐릭터와 할 일은 새 저장 계층(V2-P1-T03)이 기준이다. */
+function loadGuestState(): LibraryState {
+  const local = getBrowserStorage("local"), date = seoulDateKey();
+  let base = initialState();
+  try { const saved = local?.getItem(STORAGE_KEY); if (saved) base = JSON.parse(saved) as LibraryState; } catch {}
+  migrateLegacyGuest(local, date);
+  const character = readEntry(local, "character"), list = todosForDate(readEntry(local, "todos"), date);
+  return normalizeGuestState({ ...base, profile: { ...base.profile, character_id: character ?? base.profile.character_id }, todos: list.items.map((item) => toGuestTodo(item, date)) });
+}
+
 export function useLibrarySync() {
   const [state, setState] = useState<LibraryState>(() => normalizeGuestState(initialState())), [guestSessions, setGuestSessions] = useState<StudySession[]>([]), [isGuest, setIsGuest] = useState(true), [loading, setLoading] = useState(true), [message, setMessage] = useState("");
   const notify = useCallback((text: string) => { setMessage(text); window.setTimeout(() => setMessage(""), 2800); }, []);
-  const persistGuest = useCallback((next: LibraryState) => { const clean = normalizeGuestState(next); setState(clean); localStorage.setItem(STORAGE_KEY, JSON.stringify(clean)); }, []);
+  const persistGuest = useCallback((next: LibraryState) => { const clean = normalizeGuestState(next); setState(clean); writeLegacyGuest(clean); }, []);
 
   const refresh = useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
-    if (!supabase) { const saved = localStorage.getItem(STORAGE_KEY); if (saved) try { setState(normalizeGuestState(JSON.parse(saved) as LibraryState)); } catch {} setGuestSessions([]); setIsGuest(true); setLoading(false); return; }
+    if (!supabase) { setState(loadGuestState()); setGuestSessions([]); setIsGuest(true); setLoading(false); return; }
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { const saved = localStorage.getItem(STORAGE_KEY); if (saved) try { setState(normalizeGuestState(JSON.parse(saved) as LibraryState)); } catch {} setGuestSessions([]); setIsGuest(true); setLoading(false); return; }
+    if (!user) { setState(loadGuestState()); setGuestSessions([]); setIsGuest(true); setLoading(false); return; }
     const [profile, subjects, todos, sessions, shopItems, userItems, postIts] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).single(), supabase.from("subjects").select("*").eq("is_archived", false),
       supabase.from("todos").select("*").order("created_at"), supabase.from("study_sessions").select("*").order("created_at", { ascending: false }),
@@ -64,16 +83,16 @@ export function useLibrarySync() {
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
 
-  const updateGuest = useCallback((change: (old: LibraryState) => LibraryState) => setState((old) => { const next = normalizeGuestState(change(normalizeGuestState(old))); localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); return next; }), []);
+  const updateGuest = useCallback((change: (old: LibraryState) => LibraryState) => setState((old) => { const next = normalizeGuestState(change(normalizeGuestState(old))); writeLegacyGuest(next); return next; }), []);
   const claimAttendance = useCallback(async (): Promise<AttendanceResult> => {
     if (isGuest) { let result: AttendanceResult = { claimed: false, current_streak: state.profile.streak_days, current_affinity: state.profile.librarian_affinity }; updateGuest((old) => { if (old.profile.last_attendance_date === today()) return old; result = { claimed: true, current_streak: old.profile.streak_days + 1, current_affinity: old.profile.librarian_affinity + 10 }; return { ...old, profile: { ...old.profile, last_attendance_date: today(), streak_days: result.current_streak, librarian_affinity: result.current_affinity } }; }); return result; }
     const { data, error } = await getSupabaseBrowserClient()!.rpc("claim_daily_attendance"); if (error) throw error; await refresh(); return data[0];
   }, [isGuest, refresh, state.profile, updateGuest]);
-  const addTodo = useCallback(async (title: string, subjectId: string | null) => { if (isGuest) updateGuest((old) => ({ ...old, todos: [...old.todos, { id: uid(), user_id: "guest", subject_id: subjectId, title, is_completed: false, target_date: today(), completed_at: null, created_at: new Date().toISOString() }] })); else { const user = (await getSupabaseBrowserClient()!.auth.getUser()).data.user!; await getSupabaseBrowserClient()!.from("todos").insert({ user_id: user.id, title, subject_id: subjectId, target_date: today() }); await refresh(); } }, [isGuest, refresh, updateGuest]);
-  const toggleTodo = useCallback(async (id: string, done: boolean) => { if (isGuest) updateGuest((old) => ({ ...old, todos: old.todos.map((todo) => todo.id === id ? { ...todo, is_completed: done, completed_at: done ? new Date().toISOString() : null } : todo) })); else { await getSupabaseBrowserClient()!.from("todos").update({ is_completed: done }).eq("id", id); await refresh(); } }, [isGuest, refresh, updateGuest]);
+  const addTodo = useCallback(async (title: string, subjectId: string | null) => { if (isGuest) { const local = getBrowserStorage("local"), date = seoulDateKey(); const list = addTodoItem(readEntry(local, "todos"), date, { id: uid(), text: title, done: false }); writeEntry(local, "todos", list); updateGuest((old) => ({ ...old, todos: list.items.map((item) => toGuestTodo(item, date)) })); } else { const user = (await getSupabaseBrowserClient()!.auth.getUser()).data.user!; await getSupabaseBrowserClient()!.from("todos").insert({ user_id: user.id, title, subject_id: subjectId, target_date: today() }); await refresh(); } }, [isGuest, refresh, updateGuest]);
+  const toggleTodo = useCallback(async (id: string, done: boolean) => { if (isGuest) { const local = getBrowserStorage("local"), date = seoulDateKey(); const list = setTodoDone(readEntry(local, "todos"), date, id, done); writeEntry(local, "todos", list); updateGuest((old) => ({ ...old, todos: list.items.map((item) => toGuestTodo(item, date)) })); } else { await getSupabaseBrowserClient()!.from("todos").update({ is_completed: done }).eq("id", id); await refresh(); } }, [isGuest, refresh, updateGuest]);
   const purchaseItem = useCallback(async (itemId: string) => { if (isGuest) { const item = state.shopItems.find((entry) => entry.id === itemId); if (!item || state.profile.acorns < item.price_acorns) throw new Error("도토리가 부족해요."); updateGuest((old) => ({ ...old, profile: { ...old.profile, acorns: old.profile.acorns - item.price_acorns }, userItems: [...old.userItems, { id: uid(), user_id: "guest", item_id: itemId, acquired_at: new Date().toISOString() }] })); } else { const { error } = await getSupabaseBrowserClient()!.rpc("purchase_shop_item", { p_item_id: itemId }); if (error) throw error; await refresh(); } }, [isGuest, refresh, state.profile.acorns, state.shopItems, updateGuest]);
   const equipItem = useCallback(async (slot: DeskSlot, itemId: string | null) => { if (isGuest) updateGuest((old) => ({ ...old, profile: { ...old.profile, desk_layout: { ...old.profile.desk_layout, [slot]: itemId } } })); else { const { error } = await getSupabaseBrowserClient()!.rpc("equip_desk_item", { p_slot: slot, p_item_id: itemId }); if (error) throw error; await refresh(); } }, [isGuest, refresh, updateGuest]);
-  const updateCharacter = useCallback(async (characterId: CharacterId) => { if (isGuest) updateGuest((old) => ({ ...old, profile: { ...old.profile, character_id: characterId } })); else { await getSupabaseBrowserClient()!.from("profiles").update({ character_id: characterId }).eq("id", state.profile.id); await refresh(); } }, [isGuest, refresh, state.profile.id, updateGuest]);
+  const updateCharacter = useCallback(async (characterId: CharacterId) => { if (isGuest) { writeEntry(getBrowserStorage("local"), "character", characterId); updateGuest((old) => ({ ...old, profile: { ...old.profile, character_id: characterId } })); } else { await getSupabaseBrowserClient()!.from("profiles").update({ character_id: characterId }).eq("id", state.profile.id); await refresh(); } }, [isGuest, refresh, state.profile.id, updateGuest]);
   const addGuestSession = useCallback((subjectId: string | null, minutes: number) => {
     const session: StudySession = { id: uid(), user_id: "guest", subject_id: subjectId, duration_minutes: minutes, earned_acorns: 0, study_date: today(), created_at: new Date().toISOString() };
     setGuestSessions((current) => [session, ...current]);
