@@ -1,6 +1,5 @@
 # 활성 Task
 
-- ID: 없음
-- 상태: 활성 Task 없음
-- 최근 완료: `V2-P1-T05` (`docs/archive/phases/v2-p1-cleanup/V2-P1-T05.md`). Phase 1 완료·보관.
-- 다음 후보: `V2-P2-T09`(v0 시안 반영, 시안 확정 D-035) 또는 `V2-P2-T01`(도서관 사이클 엔진) — 활성화 전 사용자의 명시적 승인 필요.
+- 활성 Task 없음.
+- Phase 4(`V2-P4-T01`~`V2-P4-T06`)가 모두 완료되었다(`docs/archive/phases/v2-p4-hardening/`로 보관).
+- 다음 작업은 사용자의 명시적 승인 후 활성화한다.
