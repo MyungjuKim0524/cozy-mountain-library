@@ -9,6 +9,7 @@
   - `detailed-draft.md`: 고도화 과정의 상세 기획안.
   - `ui-renewal.md`: 이전 UI 리뉴얼 문서.
 - `references/`: 원본 자료와 시제품. `PRODUCT_SPEC.md`에 반영되지 않은 내용은 구현 요구사항이 아니다.
+  - `v0-screen-design.zip`: v0 화면 설계 시안 결과(압축 상태로 보관, 반영은 `V2-P2-T09`).
   - `original-plan.zip`: 초기 기획서 원본 압축 파일.
   - `prototype.html`: 초기 HTML 시제품(참고용, 실행 코드 아님).
   - `ui-refactor/`: UI 시안 PNG 묶음.
