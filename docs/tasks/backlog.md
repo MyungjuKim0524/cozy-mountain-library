@@ -30,9 +30,24 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 | 24 | [V2-P4-T04](../archive/phases/v2-p4-hardening/V2-P4-T04.md) — 다중 탭 단일 활성 실행 | 완료 | V2-P4-T01, V2-P4-T03 |
 | 25 | [V2-P4-T05](../archive/phases/v2-p4-hardening/V2-P4-T05.md) — 접이식 메뉴 캐릭터 변경 | 완료 | V2-P4-T01 |
 | 26 | [V2-P4-T06](../archive/phases/v2-p4-hardening/V2-P4-T06.md) — 시점 저장과 회전 제한 | 완료 | V2-P4-T01 |
+| 27 | [V2-P5-T01](../archive/phases/v2-p5-entry-flow/V2-P5-T01.md) — 입장 흐름 정책 확정(D-038) | 완료 | Phase 4 |
+| 28 | [V2-P5-T02](../archive/phases/v2-p5-entry-flow/V2-P5-T02.md) — 3인칭 입장 연출 | 완료 | V2-P5-T01 |
+| 29 | [V2-P5-T03](../archive/phases/v2-p5-entry-flow/V2-P5-T03.md) — 사이클 시작 확인과 타이머·시점·환경음 연동 | 완료 | V2-P5-T02 |
+| 30 | [V2-P6-T01](phases/v2-p6-design-system/V2-P6-T01.md) — 디자인 시스템 결정 기록과 문서 동기화 | 대기 | 없음 |
+| 31 | [V2-P6-T02](phases/v2-p6-design-system/V2-P6-T02.md) — 토큰·글꼴 기반 구축 | 대기 | V2-P6-T01 |
+| 32 | [V2-P6-T03](phases/v2-p6-design-system/V2-P6-T03.md) — 기본 컴포넌트(버튼·모달·포커스) 전환 | 대기 | V2-P6-T02 |
+| 33 | [V2-P6-T04](phases/v2-p6-design-system/V2-P6-T04.md) — 상단 띠 유리 전환 | 대기 | V2-P6-T03 |
+| 34 | [V2-P6-T05](phases/v2-p6-design-system/V2-P6-T05.md) — 종이 레이어 전환 | 대기 | V2-P6-T03 |
+| 35 | [V2-P6-T06](phases/v2-p6-design-system/V2-P6-T06.md) — 입장 화면 전환 | 대기 | V2-P6-T03 |
+| 36 | [V2-P6-T07](phases/v2-p6-design-system/V2-P6-T07.md) — 3D 조명·재질과 정지 화면 색 정렬 | 대기 | V2-P6-T02(V2-P6-T04 이후 권장) |
+| 37 | [V2-P6-T08](phases/v2-p6-design-system/V2-P6-T08.md) — 레거시 정리와 전체 검증 | 대기 | V2-P6-T04, V2-P6-T05, V2-P6-T06, V2-P6-T07 |
 
 각 Task는 사용자의 명시적 승인으로 하나씩 활성화한다.
 
 2026-11-24: 화면 설계 확정(D-020~D-024)에 따라 `V2-P2-T08`을 추가하고 `V2-P2-T06` 앞에 두었다.
 
 2026-11-25: v0를 화면 설계 도구로만 쓰기로 하면서(D-029) `V2-P2-T09`를 추가했다. `V2-P1-T05` 바로 뒤에 두고, 화면 Task(`T04`·`T06`·`T08`)의 의존성에 넣었다.
+
+2026-11-27: 사용자 요청(입장 연출, 사이클 시작 확인, 환경음 자동 재생)으로 Phase 5(`V2-P5-T01`~`T03`)를 추가했다(D-038). 세 Task는 사용자 요청으로 함께 승인되어 순서대로 진행한다.
+
+2026-11-27: 사용자 요청으로 Phase 6(`V2-P6-T01`~`T08`, 디자인 시스템 적용)을 등록했다. 근거는 `docs/DESIGN.md`, `docs/DESIGN_IMPROVEMENT_PLAN.md`다. 등록만 승인되었으며, 각 Task는 사용자가 지시할 때 하나씩 활성화한다.
