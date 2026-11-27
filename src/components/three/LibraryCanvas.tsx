@@ -11,6 +11,7 @@ import {
 } from "@/lib/npc/scheduler";
 import type { CharacterId, CyclePhase } from "@/lib/storage/schema";
 import { clampCameraAngles, DEFAULT_CAMERA_ANGLES } from "@/lib/three/camera";
+import { THREE_PALETTE } from "@/lib/three/palette";
 import {
   doorOpenAmount,
   ENTRANCE_PATH,
@@ -139,9 +140,9 @@ export default function LibraryCanvas({
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
     const scene = new THREE.Scene();
-    // 해 질 녘 따뜻한 단층 산장 배경·안개 (V2-P2-T07)
-    scene.background = new THREE.Color(0x241914);
-    scene.fog = new THREE.FogExp2(0x241914, 0.013);
+    // 해 질 녘 따뜻한 단층 산장 배경·안개 (V2-P2-T07, DESIGN.md 7.9)
+    scene.background = new THREE.Color(THREE_PALETTE.sceneBg);
+    scene.fog = new THREE.FogExp2(THREE_PALETTE.sceneBg, 0.013);
 
     const camera = new THREE.PerspectiveCamera(
       BASE_FOV,
@@ -173,8 +174,8 @@ export default function LibraryCanvas({
     mount.appendChild(renderer.domElement);
 
     // 해 질 녘 따뜻한 실내·노을 조명
-    scene.add(new THREE.HemisphereLight(0xffd7a8, 0x4a2f22, 1.45));
-    const key = new THREE.DirectionalLight(0xffb878, 1.25);
+    scene.add(new THREE.HemisphereLight(THREE_PALETTE.hemiSky, THREE_PALETTE.hemiGround, 1.45));
+    const key = new THREE.DirectionalLight(THREE_PALETTE.keyLight, 1.25);
     key.position.set(4, 8, 5);
     key.castShadow = true;
     key.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);

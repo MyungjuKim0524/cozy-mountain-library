@@ -254,7 +254,7 @@ export default function CozyLibraryExperience() {
       <button
         type="button"
         onClick={handleEntranceDone}
-        className="panel-dark rounded-full px-4 py-2 text-xs font-medium shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter-yellow"
+        className="layer-glass relative rounded-full px-4 py-2 text-xs font-semibold text-on-surface before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-['']"
       >
         건너뛰기
       </button>
@@ -264,7 +264,7 @@ export default function CozyLibraryExperience() {
       <div
         role="status"
         aria-live="polite"
-        className="panel-dark rounded-2xl px-4 py-2.5 text-center text-xs font-medium shadow-xl"
+        className="layer-glass rounded-md px-4 py-2.5 text-center text-xs font-medium text-on-surface"
       >
         다른 탭에서 실행 중입니다. 이 탭은 읽기 전용 상태로 표시됩니다.
       </div>
@@ -333,6 +333,9 @@ export default function CozyLibraryExperience() {
         message={copy.message}
         detail={"text" in confirm ? confirm.text : undefined}
         confirmLabel={copy.confirmLabel}
+        confirmTone={
+          confirm.kind === "delete-todo" || confirm.kind === "reset-study" ? "danger" : "primary"
+        }
         onConfirm={() => {
           if (confirm.kind === "add-todo") planner.addTodo(confirm.text);
           else if (confirm.kind === "delete-todo") planner.removeTodo(confirm.id);

@@ -38,15 +38,15 @@ export function EntryScreen({
   return (
     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden p-4">
       {scene ?? <LibraryScenePlaceholder variant={is3dSupported ? "live" : "still"} />}
-      <div className="absolute inset-0 bg-cabin-950/40" aria-hidden />
+      <div className="absolute inset-0 bg-inverse-surface/40" aria-hidden />
 
       <section
         aria-labelledby="entry-title"
-        className="panel-dark relative z-10 w-full max-w-md rounded-3xl p-5 shadow-2xl md:p-7"
+        className="layer-glass relative z-10 w-full max-w-md rounded-lg p-5 md:p-margin"
       >
         <h1
           id="entry-title"
-          className="text-balance text-center text-2xl font-bold tracking-tight text-butter-yellow md:text-3xl"
+          className="text-balance text-center font-display text-[26px] font-bold leading-[32px] tracking-tight text-on-surface md:text-[32px] md:leading-[40px]"
         >
           {SERVICE_NAME}
         </h1>
@@ -54,7 +54,7 @@ export function EntryScreen({
         {(mode === "first" || mode === "change") && (
           <div className="mt-5 flex flex-col gap-4">
             <div>
-              <h2 id="character-heading" className="mb-2 text-sm font-medium text-cozy-cream/80">
+              <h2 id="character-heading" className="mb-2 text-sm font-semibold text-on-surface-variant">
                 나의 캐릭터 선택
               </h2>
               <div
@@ -92,19 +92,19 @@ export function EntryScreen({
                       role="radio"
                       aria-checked={selected}
                       onClick={() => onSelectCharacter(character.id)}
-                      className={`relative flex flex-col items-center gap-1 rounded-2xl border-2 px-1 pb-2 pt-3 transition-colors ${
+                      className={`relative flex flex-col items-center gap-1 rounded-md border-2 px-1 pb-2 pt-3 transition-colors ${
                         selected
-                          ? "border-butter-yellow bg-cozy-cream/15"
-                          : "border-cozy-cream/10 bg-cozy-cream/5 hover:bg-cozy-cream/10"
+                          ? "border-primary-container bg-surface-container-low"
+                          : "border-outline-variant/60 bg-surface-container/60 hover:bg-surface-container"
                       }`}
                     >
                       {selected && (
-                        <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-butter-yellow text-cabin-950">
+                        <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
                           <CheckIcon className="h-3 w-3" />
                         </span>
                       )}
                       <CharacterFace id={character.id} className="h-14 w-14 md:h-16 md:w-16" />
-                      <span className="text-sm font-medium">{character.name}</span>
+                      <span className="text-sm font-medium text-on-surface">{character.name}</span>
                     </button>
                   );
                 })}
@@ -116,7 +116,7 @@ export function EntryScreen({
             <div className={mode === "change" ? "flex gap-2" : ""}>
               {mode === "change" && onCancelChange && (
                 <ActionButton
-                  tone="ghost-dark"
+                  tone="secondary"
                   size="md"
                   className="flex-1"
                   onClick={onCancelChange}
@@ -125,7 +125,7 @@ export function EntryScreen({
                 </ActionButton>
               )}
               <ActionButton
-                tone="butter"
+                tone="primary"
                 size="md"
                 className={mode === "change" ? "flex-1" : "w-full"}
                 disabled={selectedCharacterId === null}
@@ -140,7 +140,7 @@ export function EntryScreen({
         {mode === "return" && (
           <div className="mt-6 flex flex-col gap-4">
             {!is3dSupported && <No3dNotice />}
-            <ActionButton tone="butter" size="md" className="w-full" onClick={onReenter}>
+            <ActionButton tone="primary" size="md" className="w-full" onClick={onReenter}>
               재입장하기
             </ActionButton>
           </div>
@@ -148,13 +148,13 @@ export function EntryScreen({
 
         {mode === "loading" && (
           <div className="mt-6 flex flex-col items-center gap-3" aria-live="polite">
-            <p className="text-sm">{LOADING_TEXT}</p>
+            <p className="text-sm font-medium text-on-surface">{LOADING_TEXT}</p>
             <div
               role="progressbar"
               aria-label={LOADING_TEXT}
-              className="relative h-1.5 w-48 overflow-hidden rounded-full bg-cozy-cream/15"
+              className="relative h-1.5 w-48 overflow-hidden rounded-full bg-surface-container-highest"
             >
-              <span className="absolute inset-y-0 left-0 w-1/3 animate-indeterminate rounded-full bg-butter-yellow" />
+              <span className="absolute inset-y-0 left-0 w-1/3 animate-indeterminate rounded-full bg-primary-container" />
             </div>
           </div>
         )}
@@ -167,7 +167,7 @@ function No3dNotice() {
   return (
     <p
       role="note"
-      className="rounded-xl border border-soft-apricot/40 bg-soft-apricot/10 px-3 py-2.5 text-sm leading-relaxed text-cozy-cream"
+      className="rounded border border-apricot/60 bg-butter-yellow/80 px-3 py-2.5 text-sm leading-relaxed text-on-surface"
     >
       {NO_3D_NOTICE}
     </p>

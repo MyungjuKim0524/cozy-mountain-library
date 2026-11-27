@@ -38,10 +38,10 @@ export function LetterGuide({ npcName, step, status, remainingSeconds, onStop }:
       aria-modal="false"
       aria-labelledby="letter-greeting"
       tabIndex={-1}
-      className="panel-letter flex h-full max-h-[70dvh] w-[92vw] flex-col overflow-hidden rounded-xl border-2 border-milky-beige shadow-2xl md:w-[70vw]"
+      className="panel-letter flex h-full max-h-[70dvh] w-[92vw] flex-col overflow-hidden rounded border border-outline-variant md:w-[70vw]"
     >
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 font-pen md:px-12 md:py-8">
-        <p id="letter-greeting" className="text-2xl leading-[2.4rem] md:text-3xl md:leading-[2.4rem]">
+        <p id="letter-greeting" className="text-[30px] leading-[2.4rem]">
           {LETTER_GREETING}
         </p>
         <ol className="mt-2 flex flex-col">
@@ -51,8 +51,8 @@ export function LetterGuide({ npcName, step, status, remainingSeconds, onStop }:
               <li
                 key={item.id}
                 aria-current={active ? "step" : undefined}
-                className={`rounded-md px-2 text-2xl leading-[2.4rem] transition-colors md:text-3xl md:leading-[2.4rem] ${
-                  active ? "bg-butter-yellow/70 text-night-cocoa" : "text-mocha-brown/70"
+                className={`rounded-sm px-2 text-[30px] leading-[2.4rem] transition-colors ${
+                  active ? "bg-butter-yellow text-on-surface" : "text-on-surface-variant"
                 }`}
               >
                 {index + 1}. {item.line}
@@ -60,14 +60,14 @@ export function LetterGuide({ npcName, step, status, remainingSeconds, onStop }:
             );
           })}
         </ol>
-        <p className="mt-2 text-right text-2xl leading-[2.4rem] md:text-3xl">- {npcName}</p>
+        <p className="mt-2 text-right text-[30px] leading-[2.4rem]">- {npcName}</p>
       </div>
 
-      <div className="flex shrink-0 items-end gap-3 border-t border-dashed border-mocha-brown/25 bg-cozy-cream/80 px-5 py-3 md:px-8">
+      <div className="flex shrink-0 items-end gap-3 border-t border-dashed border-outline-variant bg-surface-container-low/90 px-5 py-3 md:px-8">
         {status === "running" ? (
           <>
             <GuideProgress remainingSeconds={remainingSeconds} />
-            <ActionButton tone="ghost-paper" onClick={onStop}>
+            <ActionButton tone="secondary" onClick={onStop}>
               {GUIDE_STOP_LABEL}
             </ActionButton>
           </>

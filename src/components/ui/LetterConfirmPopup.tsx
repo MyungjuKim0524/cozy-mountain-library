@@ -17,17 +17,17 @@ export function LetterConfirmPopup({ npcName, onAccept, onDecline }: LetterConfi
   return (
     <ModalShell titleId="letter-confirm-title" onClose={onDecline}>
       <div className="flex flex-col items-center gap-4 text-center">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-dusty-rose/60">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-apricot/30 text-on-surface">
           <LetterIconGlyph className="h-6 w-6" />
         </span>
-        <p id="letter-confirm-title" className="text-pretty text-sm font-medium leading-relaxed">
+        <p id="letter-confirm-title" className="text-pretty text-sm font-medium leading-relaxed text-on-surface">
           {letterConfirmMessage(npcName)}
         </p>
         <div className="flex w-full gap-2">
-          <ActionButton tone="mocha" size="md" className="flex-1" onClick={onAccept}>
+          <ActionButton tone="primary" size="md" className="flex-1" onClick={onAccept}>
             {LETTER_CONFIRM_YES}
           </ActionButton>
-          <ActionButton tone="ghost-paper" size="md" className="flex-1" onClick={onDecline}>
+          <ActionButton tone="secondary" size="md" className="flex-1" onClick={onDecline}>
             {LETTER_CONFIRM_NO}
           </ActionButton>
         </div>

@@ -23,14 +23,14 @@ export function CycleSettingsModal({ focusMinutes, breakMinutes, onSave, onClose
   return (
     <ModalShell titleId="cycle-settings-title" onClose={onClose}>
       <div className="flex items-center justify-between">
-        <h2 id="cycle-settings-title" className="text-base font-bold">
+        <h2 id="cycle-settings-title" className="text-base font-bold text-on-surface">
           사이클 설정
         </h2>
         <button
           type="button"
           aria-label="닫기"
           onClick={onClose}
-          className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-mocha-brown/10"
+          className="relative flex h-8 w-8 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high before:absolute before:-inset-1.5 before:content-['']"
         >
           <CloseIcon className="h-5 w-5" />
         </button>
@@ -42,19 +42,19 @@ export function CycleSettingsModal({ focusMinutes, breakMinutes, onSave, onClose
           value={focusDraft}
           limits={CYCLE_LIMITS.focus}
           onChange={setFocusDraft}
-          accent="bg-butter-yellow"
+          accent="bg-butter-yellow ring-1 ring-outline-variant"
         />
         <Stepper
           label="휴식 시간"
           value={breakDraft}
           limits={CYCLE_LIMITS.break}
           onChange={setBreakDraft}
-          accent="bg-soft-apricot"
+          accent="bg-apricot"
         />
       </div>
 
       <ActionButton
-        tone="mocha"
+        tone="primary"
         size="md"
         className="mt-5 w-full"
         onClick={() => onSave({ focusMinutes: focusDraft, breakMinutes: breakDraft })}
@@ -77,13 +77,13 @@ function Stepper({ label, value, limits, onChange, accent }: StepperProps) {
   const atMin = value <= limits.min;
   const atMax = value >= limits.max;
   const buttonClass =
-    "flex h-9 w-9 items-center justify-center rounded-full border border-mocha-brown/30 hover:bg-mocha-brown/10 disabled:cursor-not-allowed disabled:opacity-30";
+    "relative flex h-9 w-9 items-center justify-center rounded-full bg-secondary-container text-on-secondary-fixed-variant hover:bg-secondary-fixed-dim/70 disabled:cursor-not-allowed disabled:opacity-40 before:absolute before:-inset-1 before:content-['']";
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-milky-beige/50 px-3 py-2.5">
+    <div className="flex items-center justify-between gap-3 rounded bg-surface-container px-3 py-2.5">
       <div className="flex items-center gap-2">
         <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${accent}`} />
-        <span className="text-sm font-medium">{label}</span>
+        <span className="text-sm font-medium text-on-surface">{label}</span>
       </div>
       <div className="flex items-center gap-2">
         <button

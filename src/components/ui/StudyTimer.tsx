@@ -1,6 +1,7 @@
-import { ActionButton } from "./ActionButton";
 import { formatStudy, formatStudyTimerAriaLabel } from "./format";
-import type { StudyTimerStatus } from "./types";
+import { ActionButton } from "./ActionButton";
+
+export type StudyTimerStatus = "idle" | "running" | "paused";
 
 export type StudyTimerProps = {
   elapsedSeconds: number;
@@ -30,23 +31,26 @@ export function StudyTimer({
   return (
     <section
       aria-labelledby="study-timer-title"
-      className="panel-dark rounded-2xl border-t-4 border-t-sage-mint px-3 py-2 shadow-lg md:px-4 md:py-3"
+      className="layer-glass rounded-md border-t-4 !border-t-sage-mint px-3 py-2 md:rounded-lg md:px-4 md:py-3"
     >
-      <h2 id="study-timer-title" className="whitespace-nowrap text-xs font-medium md:text-sm">
+      <h2
+        id="study-timer-title"
+        className="whitespace-nowrap text-xs font-semibold text-on-surface-variant md:text-sm"
+      >
         나의 순공 시간
       </h2>
       <p
         role="timer"
         aria-label={formatStudyTimerAriaLabel(elapsedSeconds, status)}
-        className="mt-0.5 text-2xl font-bold leading-tight text-sage-mint tabular-nums md:text-3xl"
+        className="mt-0.5 font-display text-[24px] font-semibold leading-[30px] text-on-surface tabular-nums"
       >
         {formatStudy(elapsedSeconds)}
       </p>
       <div className="mt-1.5 flex gap-1.5">
-        <ActionButton tone="sage" onClick={primary.onClick}>
+        <ActionButton tone="primary" onClick={primary.onClick}>
           {primary.label}
         </ActionButton>
-        <ActionButton tone="ghost-dark" onClick={onResetRequest}>
+        <ActionButton tone="ghost" onClick={onResetRequest}>
           초기화
         </ActionButton>
       </div>

@@ -37,11 +37,11 @@ export function StudyLayout({
   overlay,
 }: StudyLayoutProps) {
   return (
-    <main className="relative h-dvh overflow-hidden bg-cabin-950">
+    <main className="relative h-dvh overflow-hidden bg-inverse-surface">
       {scene}
 
-      <div className="pointer-events-none relative z-10 flex h-full flex-col gap-3 overflow-y-auto p-3 md:p-4">
-        <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-start gap-x-2 gap-y-2 md:gap-x-4">
+      <div className="pointer-events-none relative z-10 flex h-full flex-col gap-space-sm overflow-y-auto p-margin-mobile md:gap-space-md md:p-space-md">
+        <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-start gap-x-space-sm gap-y-space-sm md:gap-x-space-md">
           <div className="col-span-3 row-start-2 flex flex-col items-start gap-2 md:col-span-1 md:col-start-1 md:row-start-1 [&>*]:pointer-events-auto">
             {studyTimer}
             {foldMenu}

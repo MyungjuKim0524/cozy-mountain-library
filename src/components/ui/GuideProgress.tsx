@@ -13,7 +13,7 @@ export function GuideProgress({ remainingSeconds }: GuideProgressProps) {
 
   return (
     <div className="flex w-full flex-col gap-1">
-      <p className="text-xs font-bold tabular-nums text-mocha-brown">
+      <p className="text-xs font-semibold tabular-nums text-on-surface-variant">
         남은 {formatGuideRemaining(remainingSeconds)}
       </p>
       <div
@@ -23,9 +23,9 @@ export function GuideProgress({ remainingSeconds }: GuideProgressProps) {
         aria-valuemax={GUIDE_TOTAL_SECONDS}
         aria-valuenow={elapsed}
         aria-valuetext={`남은 ${formatGuideRemaining(remainingSeconds)}`}
-        className="h-1 w-full overflow-hidden rounded-full bg-mocha-brown/15"
+        className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-highest"
       >
-        <span className="block h-full rounded-full bg-mocha-brown" style={{ width: `${percent}%` }} />
+        <span className="block h-full rounded-full bg-primary-container" style={{ width: `${percent}%` }} />
       </div>
     </div>
   );

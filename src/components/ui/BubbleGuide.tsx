@@ -25,7 +25,7 @@ export function BubbleGuide({ npcName, step, status, remainingSeconds, onStop }:
       footer={
         <div className="mt-3 flex items-end gap-3 text-left">
           <GuideProgress remainingSeconds={remainingSeconds} />
-          <ActionButton tone="ghost-paper" onClick={onStop}>
+          <ActionButton tone="secondary" onClick={onStop}>
             {GUIDE_STOP_LABEL}
           </ActionButton>
         </div>

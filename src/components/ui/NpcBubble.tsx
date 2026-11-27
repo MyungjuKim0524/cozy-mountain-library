@@ -20,9 +20,9 @@ export type NpcBubbleProps = {
 export function NpcBubble({ npcName, lines, actions, onDismiss, footer }: NpcBubbleProps) {
   const body = (
     <>
-      {npcName && <p className="mb-1 text-xs font-bold text-mocha-brown/75">{npcName}</p>}
+      {npcName && <p className="mb-1 text-xs font-semibold leading-4 text-on-surface-variant">{npcName}</p>}
       {lines.map((line, index) => (
-        <p key={`${index}-${line}`} className="text-pretty text-sm font-medium leading-relaxed md:text-base">
+        <p key={`${index}-${line}`} className="text-pretty text-base font-medium leading-6 text-on-surface">
           {line}
         </p>
       ))}
@@ -33,26 +33,26 @@ export function NpcBubble({ npcName, lines, actions, onDismiss, footer }: NpcBub
     <div className="relative w-full max-w-md" aria-live="polite">
       <span
         aria-hidden
-        className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-cozy-cream"
+        className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-surface-container-low"
       />
       {onDismiss ? (
         <button
           type="button"
           onClick={onDismiss}
-          className="panel-paper relative w-full rounded-2xl px-4 py-3 text-center shadow-xl"
+          className="layer-paper relative w-full rounded-md px-4 py-3 text-center"
         >
           {body}
           <span className="sr-only">눌러서 닫기</span>
         </button>
       ) : (
-        <div className="panel-paper relative rounded-2xl px-4 py-3 text-center shadow-xl">
+        <div className="layer-paper relative rounded-md px-4 py-3 text-center">
           {body}
           {actions && actions.length > 0 && (
             <div className="mt-3 flex justify-center gap-2">
               {actions.map((action) => (
                 <ActionButton
                   key={action.label}
-                  tone={action.primary ? "mocha" : "ghost-paper"}
+                  tone={action.primary ? "primary" : "secondary"}
                   size="md"
                   onClick={action.onClick}
                 >

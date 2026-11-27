@@ -1,27 +1,24 @@
 import type { ButtonHTMLAttributes } from "react";
 
-export type ActionTone =
-  | "butter"
-  | "apricot"
-  | "sage"
-  | "mocha"
-  | "ghost-dark"
-  | "ghost-paper";
+export type ActionTone = "primary" | "secondary" | "danger" | "ghost";
 
 const TONE_CLASS: Record<ActionTone, string> = {
-  butter: "bg-butter-yellow text-cabin-950 hover:bg-butter-yellow/85",
-  apricot: "bg-soft-apricot text-cabin-950 hover:bg-soft-apricot/85",
-  sage: "bg-sage-mint text-cabin-950 hover:bg-sage-mint/85",
-  mocha: "bg-mocha-brown text-cozy-cream hover:bg-mocha-brown/90",
-  "ghost-dark":
-    "border border-cozy-cream/25 text-cozy-cream hover:bg-cozy-cream/10",
-  "ghost-paper":
-    "border border-mocha-brown/30 text-mocha-brown hover:bg-mocha-brown/10",
+  primary:
+    "bg-primary text-on-primary shadow-sm hover:-translate-y-px hover:bg-surface-tint hover:shadow-md active:translate-y-0 active:scale-[0.98]",
+  secondary:
+    "bg-secondary-container text-on-secondary-fixed-variant shadow-sm hover:-translate-y-px hover:bg-secondary-fixed-dim/70 hover:shadow-md active:translate-y-0 active:scale-[0.98]",
+  danger:
+    "bg-error text-on-error shadow-sm hover:-translate-y-px hover:bg-on-error-container hover:shadow-md active:translate-y-0 active:scale-[0.98]",
+  ghost:
+    "border border-outline-variant text-on-surface hover:-translate-y-px hover:bg-surface-container-high/70 active:translate-y-0 active:scale-[0.98]",
 };
 
+const HIT_TARGET =
+  "relative before:absolute before:left-1/2 before:top-1/2 before:h-[max(100%,2.75rem)] before:w-[max(100%,2.75rem)] before:-translate-x-1/2 before:-translate-y-1/2 before:content-['']";
+
 const SIZE_CLASS = {
-  sm: "h-8 px-3 text-xs",
-  md: "h-10 px-4 text-sm",
+  sm: `${HIT_TARGET} h-8 px-3 text-xs`,
+  md: `${HIT_TARGET} h-10 px-4 text-sm`,
 } as const;
 
 export type ActionButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -39,7 +36,7 @@ export function ActionButton({
   return (
     <button
       type={type}
-      className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${TONE_CLASS[tone]} ${SIZE_CLASS[size]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full font-bold transition-[transform,background-color,box-shadow] duration-150 ease-out disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40 ${TONE_CLASS[tone]} ${SIZE_CLASS[size]} ${className}`}
       {...rest}
     />
   );

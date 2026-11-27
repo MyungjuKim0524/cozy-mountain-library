@@ -11,9 +11,9 @@ export function LetterIcon({ onClick }: LetterIconProps) {
       type="button"
       aria-label={LETTER_ICON_LABEL}
       onClick={onClick}
-      className="panel-paper flex h-11 w-11 items-center justify-center rounded-full shadow-lg ring-2 ring-dusty-rose/70 hover:ring-dusty-rose"
+      className="layer-paper flex h-touch-target w-touch-target items-center justify-center rounded-full ring-2 ring-apricot/80 transition-shadow hover:ring-apricot"
     >
-      <LetterIconGlyph className="h-6 w-6" />
+      <LetterIconGlyph className="h-6 w-6 text-on-surface" />
     </button>
   );
 }

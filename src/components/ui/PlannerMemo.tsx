@@ -51,21 +51,21 @@ export function PlannerMemo({
   return (
     <section
       aria-label={`오늘의 할 일 ${dateLabel}`}
-      className={`panel-paper rounded-lg shadow-lg md:w-60 ${mobileOpen ? "w-44" : "w-auto"}`}
+      className={`layer-paper rounded md:w-60 ${mobileOpen ? "w-44" : "w-auto"}`}
     >
       <button
         type="button"
         aria-expanded={mobileOpen}
         aria-controls={bodyId}
         onClick={() => setMobileOpen((open) => !open)}
-        className="flex w-full items-center justify-between gap-1.5 rounded-lg border-b border-dashed border-mocha-brown/25 px-3 py-2 text-xs font-bold md:hidden"
+        className="flex min-h-touch-target w-full items-center justify-between gap-1.5 rounded border-b border-dashed border-outline-variant px-3 py-2 text-xs font-bold text-on-surface md:hidden"
       >
         <span className="whitespace-nowrap">{dateLabel}</span>
         <ChevronDownIcon
           className={`h-4 w-4 shrink-0 transition-transform ${mobileOpen ? "rotate-180" : ""}`}
         />
       </button>
-      <p className="hidden border-b border-dashed border-mocha-brown/25 px-3 py-2 text-sm font-bold md:block">
+      <p className="hidden border-b border-dashed border-outline-variant px-3 py-2 text-sm font-bold text-on-surface md:block">
         {dateLabel}
       </p>
 
@@ -82,27 +82,27 @@ export function PlannerMemo({
               maxLength={TODO_MAX_LENGTH}
               onChange={(event) => onDraftChange(event.target.value.slice(0, TODO_MAX_LENGTH))}
               onKeyDown={onKeyDown}
-              className="h-8 min-w-0 flex-1 rounded-md border border-mocha-brown/25 bg-cozy-cream px-2 text-sm text-mocha-brown"
+              className="h-touch-target min-w-0 flex-1 rounded-sm bg-surface-container px-2.5 text-sm text-on-surface shadow-inner focus:outline-none focus:ring-2 focus:ring-primary-container"
             />
             <button
               type="submit"
               disabled={!canAdd}
-              className="h-8 shrink-0 rounded-md bg-mocha-brown px-2.5 text-xs font-bold text-cozy-cream disabled:cursor-not-allowed disabled:opacity-40"
+              className="relative h-9 shrink-0 rounded-full bg-primary px-3 text-xs font-bold text-on-primary transition-colors hover:bg-surface-tint disabled:cursor-not-allowed disabled:opacity-40 before:absolute before:left-1/2 before:top-1/2 before:h-[max(100%,2.75rem)] before:w-[max(100%,2.75rem)] before:-translate-x-1/2 before:-translate-y-1/2 before:content-['']"
             >
               추가
             </button>
           </div>
-          <p className="text-right text-[11px] tabular-nums text-mocha-brown/70" aria-live="polite">
+          <p className="text-right text-[11px] font-semibold tabular-nums text-on-surface-variant" aria-live="polite">
             {draft.length}/{TODO_MAX_LENGTH}
           </p>
         </form>
 
         {todos.length === 0 ? (
-          <p className="py-2 text-xs text-mocha-brown/80">{PLANNER_EMPTY_TEXT}</p>
+          <p className="py-2 text-xs text-on-surface-variant">{PLANNER_EMPTY_TEXT}</p>
         ) : (
-          <ul className="max-h-[12.5rem] overflow-y-auto pr-0.5">
+          <ul className="max-h-[12.5rem] divide-y divide-dashed divide-outline-variant/70 overflow-y-auto pr-0.5">
             {todos.map((todo) => (
-              <li key={todo.id} className="flex min-h-8 items-start gap-2 py-1">
+              <li key={todo.id} className="flex min-h-8 items-start gap-2 py-1.5">
                 <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2">
                   <input
                     type="checkbox"
@@ -112,15 +112,17 @@ export function PlannerMemo({
                   />
                   <span
                     aria-hidden
-                    className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 border-mocha-brown peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-butter-yellow ${
-                      todo.done ? "bg-mocha-brown text-cozy-cream" : ""
+                    className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border-2 peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${
+                      todo.done
+                        ? "border-primary bg-sage-mint text-on-surface"
+                        : "border-outline"
                     }`}
                   >
                     {todo.done && <CheckIcon className="h-3 w-3" />}
                   </span>
                   <span
                     className={`break-all text-sm leading-snug ${
-                      todo.done ? "text-mocha-brown/55 line-through" : ""
+                      todo.done ? "text-on-surface-variant line-through" : "text-on-surface"
                     }`}
                   >
                     {todo.text}
@@ -130,7 +132,7 @@ export function PlannerMemo({
                   type="button"
                   aria-label={`할 일 삭제: ${todo.text}`}
                   onClick={() => onDeleteRequest(todo.id)}
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-mocha-brown/60 hover:bg-mocha-brown/10 hover:text-mocha-brown"
+                  className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface before:absolute before:left-1/2 before:top-1/2 before:h-touch-target before:w-touch-target before:-translate-x-1/2 before:-translate-y-1/2 before:content-['']"
                 >
                   <TrashIcon className="h-4 w-4" />
                 </button>
