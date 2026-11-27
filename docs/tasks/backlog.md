@@ -33,14 +33,14 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 | 27 | [V2-P5-T01](../archive/phases/v2-p5-entry-flow/V2-P5-T01.md) — 입장 흐름 정책 확정(D-038) | 완료 | Phase 4 |
 | 28 | [V2-P5-T02](../archive/phases/v2-p5-entry-flow/V2-P5-T02.md) — 3인칭 입장 연출 | 완료 | V2-P5-T01 |
 | 29 | [V2-P5-T03](../archive/phases/v2-p5-entry-flow/V2-P5-T03.md) — 사이클 시작 확인과 타이머·시점·환경음 연동 | 완료 | V2-P5-T02 |
-| 30 | [V2-P6-T01](phases/v2-p6-design-system/V2-P6-T01.md) — 디자인 시스템 결정 기록과 문서 동기화 | 완료 | 없음 |
-| 31 | [V2-P6-T02](phases/v2-p6-design-system/V2-P6-T02.md) — 토큰·글꼴 기반 구축 | 대기 | V2-P6-T01 |
-| 32 | [V2-P6-T03](phases/v2-p6-design-system/V2-P6-T03.md) — 기본 컴포넌트(버튼·모달·포커스) 전환 | 대기 | V2-P6-T02 |
-| 33 | [V2-P6-T04](phases/v2-p6-design-system/V2-P6-T04.md) — 상단 띠 유리 전환 | 대기 | V2-P6-T03 |
-| 34 | [V2-P6-T05](phases/v2-p6-design-system/V2-P6-T05.md) — 종이 레이어 전환 | 대기 | V2-P6-T03 |
-| 35 | [V2-P6-T06](phases/v2-p6-design-system/V2-P6-T06.md) — 입장 화면 전환 | 대기 | V2-P6-T03 |
-| 36 | [V2-P6-T07](phases/v2-p6-design-system/V2-P6-T07.md) — 3D 조명·재질과 정지 화면 색 정렬 | 대기 | V2-P6-T02(V2-P6-T04 이후 권장) |
-| 37 | [V2-P6-T08](phases/v2-p6-design-system/V2-P6-T08.md) — 레거시 정리와 전체 검증 | 대기 | V2-P6-T04, V2-P6-T05, V2-P6-T06, V2-P6-T07 |
+| 30 | [V2-P6-T01](../archive/phases/v2-p6-design-system/V2-P6-T01.md) — 디자인 시스템 결정 기록과 문서 동기화 | 완료 | 없음 |
+| 31 | [V2-P6-T02](../archive/phases/v2-p6-design-system/V2-P6-T02.md) — 토큰·글꼴 기반 구축 | 완료 | V2-P6-T01 |
+| 32 | [V2-P6-T03](../archive/phases/v2-p6-design-system/V2-P6-T03.md) — 기본 컴포넌트(버튼·모달·포커스) 전환 | 완료 | V2-P6-T02 |
+| 33 | [V2-P6-T04](../archive/phases/v2-p6-design-system/V2-P6-T04.md) — 상단 띠 유리 전환 | 완료 | V2-P6-T03 |
+| 34 | [V2-P6-T05](../archive/phases/v2-p6-design-system/V2-P6-T05.md) — 종이 레이어 전환 | 완료 | V2-P6-T03 |
+| 35 | [V2-P6-T06](../archive/phases/v2-p6-design-system/V2-P6-T06.md) — 입장 화면 전환 | 완료 | V2-P6-T03 |
+| 36 | [V2-P6-T07](../archive/phases/v2-p6-design-system/V2-P6-T07.md) — 3D 조명·재질과 정지 화면 색 정렬 | 완료 | V2-P6-T02(V2-P6-T04 이후 권장) |
+| 37 | [V2-P6-T08](../archive/phases/v2-p6-design-system/V2-P6-T08.md) — 레거시 정리와 전체 검증 | 완료 | V2-P6-T04, V2-P6-T05, V2-P6-T06, V2-P6-T07 |
 | 38 | [V2-P7-T08](phases/v2-p7-account-sync/V2-P7-T08.md) — 완료한 할 일 아래로 이동(D-048) | 대기 | Phase 6 |
 | 39 | [V2-P7-T01](phases/v2-p7-account-sync/V2-P7-T01.md) — 2차 기획 확정과 문서 반영 | 대기 | Phase 6(디자인 시스템 적용) |
 | 40 | [V2-P7-T02](phases/v2-p7-account-sync/V2-P7-T02.md) — 배포 가능한 빌드 명령 정리 | 대기 | V2-P7-T01 |

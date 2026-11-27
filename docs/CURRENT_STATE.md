@@ -27,7 +27,7 @@
 - `V2-P2-T07`은 동일 Chrome SwiftShader·1440×900 조건에서 기준본 평균 0.331 FPS, 현재본 평균 0.693 FPS로 성능 저하가 없음을 확인했다. `V2-P2-T06`(대표 폭 4종 겹침/잘림 0건), `V2-P2-T08`(3인칭 전경·WebGL 비활성 동작), `V2-P4-T02`(768~1920px 학습 화면 가로 overflow 0건·모달 포커스 이동/Escape 복귀, 360px 입장 화면 overflow 0건)도 헤드리스 Chrome CDP 실측을 완료했다.
 - 완료된 Phase 2·3·4·5 문서는 `docs/archive/phases/v2-p2-study-tools/`, `docs/archive/phases/v2-p3-npc/`, `docs/archive/phases/v2-p4-hardening/`, `docs/archive/phases/v2-p5-entry-flow/`로 보관했다.
 - Phase 5(D-038): 입장하면 3인칭에서 내 캐릭터가 출입문으로 들어와 착석하고(`건너뛰기` 가능), "도서관 사이클을 시작할까요?" 확인 후에 두 타이머·1인칭 전환·환경음이 시작된다. 헤드리스 Chrome(GPU) 스모크 20항목을 통과했고, 소리 재생 시점과 연출 체감은 사용자 확인이 남았다. `docs/tasks/phases/`에는 진행 중인 Phase가 없다.
-- Phase 6(디자인 시스템 적용, `V2-P6-T01`~`T08`)을 2026-11-27에 등록했다(`docs/tasks/phases/v2-p6-design-system/`, 계획 `docs/DESIGN_IMPROVEMENT_PLAN.md`). `V2-P6-T01`(D-040 결정 기록과 문서 동기화)을 완료했다. `T02`~`T08`은 Antigravity CLI로 진행할 예정이다.
+- Phase 6(디자인 시스템 적용, `V2-P6-T01`~`T08`) 완료(2026-11-27, `docs/archive/phases/v2-p6-design-system/`로 보관): `DESIGN.md` 토큰·글꼴·층 클래스·3D 팔레트(`src/lib/three/palette.ts`) 전환, 레거시 0건, 단위 테스트 14개 파일 93개·타입체크·빌드·5개 해상도 UI 감사 통과.
 - 커밋 전 보안 점검(2026-11-26): 헤드리스 Chrome 감사 임시 프로필(`.tmp-chrome-audit/`)을 삭제하고 `.gitignore`로 재발을 막았다. 문서의 저장소 밖 로컬 절대경로는 `<외부 백업 폴더>`·`<로컬 임시 폴더>` 자리표시자로 가렸고, 사용자 승인에 따라 기존 커밋 18개의 이력에서도 같은 치환으로 재작성했다. 이어 GitHub 이메일 비공개 정책에 맞춰 전체 커밋의 작성자·커미터 이메일을 GitHub noreply 주소로 바꾸고, 이 저장소의 `user.email`도 noreply로 설정했다(`git filter-branch`, 커밋 메시지·작성자명·날짜 보존, 해시만 변경). 문서 속 커밋 해시 인용은 재작성 후 해시로 맞췄다(V2 이전 기준선은 현재 `f4bef36`). 재작성 전 이력은 저장소 밖 `<외부 백업 폴더>/history-before-path-scrub-2026-11-26.bundle`, `history-before-email-rewrite-2026-11-26.bundle`에 보관한다(`git clone <번들>`로 복구, 두 번들은 업로드 금지).
 - 레거시 `.agent` 계획과 기록은 과거 증거로 보존하며 V2 백로그 기준이 아니다.
 

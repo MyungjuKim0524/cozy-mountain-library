@@ -30,3 +30,9 @@
 - **FPS 기준**: 성능 측정이 있는 Task(`T04`, `T07`, `T08`)는 착수 전에 같은 조건(1440×900, 같은 시점, `scripts/measure-fps-cdp.mjs`)으로 기준값을 3회 재서 평균을 기록한다. 변경 후 평균이 기준의 90% 이상이면 통과다.
 - Antigravity 작업 지시문: `ANTIGRAVITY_PROMPT.md`(이 폴더).
 - 완료 조건이 실패하면 거기서 멈추고 원인과 다음 조치를 작업 기록에 남긴 뒤 보고한다.
+
+## 완료 요약 (2026-11-27)
+- `V2-P6-T01`~`V2-P6-T08` 모두 완료하고 `docs/archive/phases/v2-p6-design-system/`로 보관했다.
+- `DESIGN.md`(Cozy Cabin Library) 토큰·글꼴(Rubik, Plus Jakarta Sans, Noto Sans KR, Nanum Pen Script)·층 클래스(`.layer-glass`, `.layer-paper`, `.layer-dialog`, `.layer-scrim`)를 입고·학습·모달·3D(`src/lib/three/palette.ts`)·정지 화면 전체에 적용했다.
+- SwiftShader WebGL 환경에서 `backdrop-filter: blur` 적용 시 FPS가 기준의 34~45%로 하락하여, `DESIGN.md` 5장의 성능 우선 규칙에 따라 `.layer-glass`를 `surface-container-low`(`#fcf2eb`) 불투명 대체로 조정해 95.9%(`0.983 / 1.025 FPS`)를 달성했다.
+- 레거시 `PlannerDrawer.tsx`, 전용 전역 클래스, `.font-timer`, 이전 색 토큰 9종을 제거했고 `src/` 검색 0건, 단위 테스트 14개 파일 93개·타입체크·빌드·5개 해상도 UI 감사를 모두 통과했다.
