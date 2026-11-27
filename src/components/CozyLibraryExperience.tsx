@@ -123,6 +123,8 @@ export default function CozyLibraryExperience() {
       cycleStarted: cycle.started,
       is3dSupported,
       isLeader,
+      // 입장 시점(클라이언트)에 읽는다. 이 효과는 서버 렌더링 중에는 실행되지 않는다.
+      reducedMotion: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
     });
     setEntered(true);
     // 입장 때 3인칭으로 보여주는 것은 사용자의 시점 선택이 아니므로 저장하지 않는다(D-038).

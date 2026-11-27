@@ -15,6 +15,8 @@ export interface EntryFlowInput {
   is3dSupported: boolean;
   /** 다중 탭에서 이 탭이 활성 실행 탭인지(D-036) */
   isLeader: boolean;
+  /** 움직임 줄이기 설정(`prefers-reduced-motion: reduce`). 켜져 있으면 입장 연출을 하지 않는다(D-038). */
+  reducedMotion?: boolean;
 }
 
 export interface EntryFlow {
@@ -33,7 +35,8 @@ export function decideEntryFlow(input: EntryFlowInput): EntryFlow {
   if (!input.isLeader || input.cycleStarted) return NONE;
 
   if (input.kind === "first") {
-    return { walkIn: input.is3dSupported, promptStart: true, showThirdPerson: true };
+    // 3D 미지원이거나 움직임 줄이기면 연출 없이 바로 확인 창을 띄운다(`건너뛰기`도 그리지 않음).
+    return { walkIn: input.is3dSupported && !input.reducedMotion, promptStart: true, showThirdPerson: true };
   }
 
   // 사이클 시작 전 재입장: 연출 없이 착석 상태로 확인 창을 다시 띄운다.

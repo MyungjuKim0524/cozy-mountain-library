@@ -8,6 +8,22 @@ describe("decideEntryFlow", () => {
     expect(decideEntryFlow(base)).toEqual({ walkIn: true, promptStart: true, showThirdPerson: true });
   });
 
+  it("움직임 줄이기면 연출 없이(건너뛰기 없이) 바로 확인 창을 띄운다", () => {
+    expect(decideEntryFlow({ ...base, reducedMotion: true })).toEqual({ walkIn: false, promptStart: true, showThirdPerson: true });
+  });
+
+  it("움직임 줄이기가 꺼져 있으면 기존처럼 연출한다", () => {
+    expect(decideEntryFlow({ ...base, reducedMotion: false })).toMatchObject({ walkIn: true });
+  });
+
+  it("움직임 줄이기와 3D 미지원이 겹쳐도 연출 없이 확인 창을 띄운다", () => {
+    expect(decideEntryFlow({ ...base, reducedMotion: true, is3dSupported: false })).toEqual({ walkIn: false, promptStart: true, showThirdPerson: true });
+  });
+
+  it("움직임 줄이기 재입장(사이클 시작 전)도 연출 없이 확인 창을 띄운다", () => {
+    expect(decideEntryFlow({ ...base, kind: "return", reducedMotion: true })).toEqual({ walkIn: false, promptStart: true, showThirdPerson: true });
+  });
+
   it("3D 미지원이면 연출 없이 확인 창만 띄운다", () => {
     expect(decideEntryFlow({ ...base, is3dSupported: false })).toMatchObject({
       walkIn: false,
