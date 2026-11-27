@@ -6,7 +6,7 @@
 ## 기술 스택
 - Next.js 16 단일 앱(App Router), React 19, strict TypeScript, Tailwind CSS 3, Three.js.
 - 1차 앱에는 서버·계정·DB가 없고 환경 변수 없이 실행된다. 데이터는 브라우저 `localStorage`에만 두고(`docs/DECISIONS.md` D-007), 접속 단위 휴식 이력만 `sessionStorage`에 둔다(D-022). 저장소 접근은 `src/lib/storage/`만 한다(D-033).
-- Supabase 코드는 V2-P1-T05에서 삭제했다(D-010). 2차 DB 개발용 스키마·스크립트는 `supabase/`에 보존하며 1차 앱은 이를 참조하지 않는다(D-014, `supabase/README.md`). 아래 Supabase 안전 규칙은 그 자산을 다룰 때 적용한다.
+- Supabase 코드는 V2-P1-T05에서 삭제했다(D-010). 2차 DB 개발용 스키마·스크립트는 `supabase/`에 보존하며 1차 앱은 이를 참조하지 않는다(D-014, `supabase/README.md`). V2 이전 Supabase 프로젝트는 삭제되어 연결된 원격 DB가 없다(D-037). 아래 Supabase 안전 규칙은 그 자산을 다루거나 새 프로젝트를 만들 때 적용한다.
 - 사용 가능한 스크립트는 `package.json`에서 확인하고, 없는 명령을 지어내지 않는다.
 
 ## 문서 지도
