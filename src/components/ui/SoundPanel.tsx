@@ -40,7 +40,7 @@ export function SoundPanel({
               aria-checked={sound.enabled}
               aria-label={`${label} 켜기/끄기`}
               onClick={() => onToggleAmbient(sound.id, !sound.enabled)}
-              className={`relative h-6 w-10 rounded-full transition-colors before:absolute before:-inset-2 before:content-[''] ${
+              className={`relative h-6 w-10 rounded-full transition-colors before:absolute before:-inset-x-2 before:-inset-y-2.5 before:content-[''] ${
                 sound.enabled ? "bg-sage-mint" : "bg-surface-container-highest"
               }`}
             >

@@ -9,6 +9,18 @@ export default {
         sans: ["var(--font-jakarta)", "var(--font-noto)", "sans-serif"],
         pen: ["var(--font-nanum-pen)", "cursive"],
       },
+      /* DESIGN.md typography (글꼴 종류는 font-display·font-sans·font-pen으로 따로 지정) */
+      fontSize: {
+        "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "700" }],
+        "headline-lg-mobile": ["26px", { lineHeight: "32px", fontWeight: "700" }],
+        "headline-md": ["24px", { lineHeight: "30px", fontWeight: "600" }],
+        "timer-lg": ["36px", { lineHeight: "40px", fontWeight: "700" }],
+        "timer-lg-mobile": ["30px", { lineHeight: "36px", fontWeight: "700" }],
+        "body-lg": ["16px", { lineHeight: "24px", fontWeight: "500" }],
+        "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+        "label-sm": ["12px", { lineHeight: "16px", fontWeight: "600" }],
+        letter: ["30px", { lineHeight: "38px", fontWeight: "400" }],
+      },
       colors: {
         /* DESIGN.md (Cozy Cabin Library) */
         surface: "#fff8f5",

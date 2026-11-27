@@ -50,7 +50,7 @@ export function EntryScreen({
       >
         <h1
           id="entry-title"
-          className="text-balance text-center font-display text-[26px] font-bold leading-[32px] tracking-tight text-on-surface md:text-[32px] md:leading-[40px]"
+          className="text-balance text-center font-display text-headline-lg-mobile tracking-tight text-on-surface md:text-headline-lg"
         >
           {SERVICE_NAME}
         </h1>

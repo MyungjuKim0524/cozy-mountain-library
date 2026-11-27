@@ -41,7 +41,7 @@ export function LetterGuide({ npcName, step, status, remainingSeconds, onStop }:
       className="panel-letter flex h-full max-h-[70dvh] w-[92vw] flex-col overflow-hidden rounded border border-outline-variant md:w-[70vw]"
     >
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 font-pen md:px-12 md:py-8">
-        <p id="letter-greeting" className="text-[30px] leading-[2.4rem]">
+        <p id="letter-greeting" className="text-letter leading-[2.4rem]">
           {LETTER_GREETING}
         </p>
         <ol className="mt-2 flex flex-col">
@@ -51,7 +51,7 @@ export function LetterGuide({ npcName, step, status, remainingSeconds, onStop }:
               <li
                 key={item.id}
                 aria-current={active ? "step" : undefined}
-                className={`rounded-sm px-2 text-[30px] leading-[2.4rem] transition-colors ${
+                className={`rounded-sm px-2 text-letter leading-[2.4rem] transition-colors ${
                   active ? "bg-butter-yellow text-on-surface" : "text-on-surface-variant"
                 }`}
               >
@@ -60,7 +60,7 @@ export function LetterGuide({ npcName, step, status, remainingSeconds, onStop }:
             );
           })}
         </ol>
-        <p className="mt-2 text-right text-[30px] leading-[2.4rem]">- {npcName}</p>
+        <p className="mt-2 text-right text-letter leading-[2.4rem]">- {npcName}</p>
       </div>
 
       <div className="flex shrink-0 items-end gap-3 border-t border-dashed border-outline-variant bg-surface-container-low/90 px-5 py-3 md:px-8">

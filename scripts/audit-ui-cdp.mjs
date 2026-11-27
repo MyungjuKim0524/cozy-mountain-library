@@ -22,14 +22,25 @@ const MEASURE = `(() => {
     if (w > 1 && h > 1) overlaps.push(name(layers[i]) + ' ⟷ ' + name(layers[j]) + ' ' + Math.round(w) + 'x' + Math.round(h));
   }
   const clipped = layers.filter((el) => { const r = el.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }).map(name);
-  const smallTargets = [...document.querySelectorAll('button,input,[role="switch"],[role="radio"]')].filter(visible).map((el) => {
+  // 화면에서 숨긴 입력(sr-only 체크박스)은 실제로 누르는 감싼 label을 잰다.
+  const hidden = (el) => { const r = el.getBoundingClientRect(); return r.width <= 1 && r.height <= 1; };
+  const smallTargets = [...document.querySelectorAll('button,input,[role="switch"],[role="radio"]')]
+    .map((el) => (el.tagName === 'INPUT' && hidden(el) && el.closest('label')) || el)
+    .filter(visible).map((el) => {
     const r = el.getBoundingClientRect(); const before = getComputedStyle(el, '::before');
     const extended = before.content !== 'none' && before.position === 'absolute';
     const w = Math.max(r.width, extended ? parseFloat(before.width) || 0 : 0), h = Math.max(r.height, extended ? parseFloat(before.height) || 0 : 0);
     return { name: name(el) || el.type, w: Math.round(w), h: Math.round(h) };
   }).filter((t) => t.w < ${TOUCH} || t.h < ${TOUCH});
   const unnamedIconButtons = [...document.querySelectorAll('button')].filter((b) => visible(b) && !(b.textContent || '').trim() && !b.getAttribute('aria-label') && !b.getAttribute('aria-labelledby')).length;
-  return { horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1, overlaps, clipped, smallTargets, unnamedIconButtons };
+  // 스크롤 영역 안에서 몇 px만 넘치는 경우(예: 넓힌 누름 영역이 목록 밖으로 삐져나옴)는 쓸데없는 스크롤바를 만든다.
+  // 일부러 스크롤하도록 만든 패널(data-scroll-panel, 예: 키 작은 화면의 접기 메뉴)은 제외한다.
+  const scrollBleed = [...document.querySelectorAll('body *')].filter(visible).filter((el) => !el.hasAttribute('data-scroll-panel')).filter((el) => {
+    const s = getComputedStyle(el); const scrollable = (v) => v === 'auto' || v === 'scroll';
+    const dx = el.scrollWidth - el.clientWidth, dy = el.scrollHeight - el.clientHeight;
+    return (scrollable(s.overflowX) && dx > 1 && dx <= 24) || (scrollable(s.overflowY) && dy > 1 && dy <= 24);
+  }).map((el) => name(el) + ' ' + (el.scrollWidth - el.clientWidth) + 'x' + (el.scrollHeight - el.clientHeight));
+  return { horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1, overlaps, clipped, smallTargets, unnamedIconButtons, scrollBleed };
 })()`;
 
 const failures = [];
@@ -40,6 +51,7 @@ function judge(width, where, m) {
   if (m.overlaps.length) fail(width, where, `겹침 ${m.overlaps.join(" / ")}`);
   if (m.clipped.length) fail(width, where, `화면 밖 잘림 ${m.clipped.join(", ")}`);
   if (m.unnamedIconButtons) fail(width, where, `이름 없는 아이콘 버튼 ${m.unnamedIconButtons}개`);
+  if (m.scrollBleed.length) fail(width, where, `작은 내부 넘침(불필요한 스크롤바) ${m.scrollBleed.join(", ")}`);
   if (m.smallTargets.length) {
     const text = `누름 영역 ${TOUCH}px 미만 ${m.smallTargets.map((t) => `${t.name} ${t.w}x${t.h}`).join(", ")}`;
     options["allow-touch"] ? warnings.push(`${width}px ${where}: ${text}`) : fail(width, where, text);
@@ -60,6 +72,21 @@ try {
 
     const entered = await enterLibrary(session);
     if (!entered) { fail(width, "학습 화면", "진입 실패(타이머 2개가 보이지 않음)"); results.push({ width, entry, entered: false }); continue; }
+    // 플래너에 할 일 하나를 넣어 목록이 있는 상태로 검사한다(모바일은 접힌 메모지를 먼저 펼친다).
+    const added = await evaluate(session, `(async () => {
+      const memo = document.querySelector('[aria-label^="오늘의 할 일"]');
+      const toggle = memo?.querySelector('button[aria-expanded="false"]'); if (toggle && toggle.offsetParent) toggle.click();
+      await new Promise((r) => setTimeout(r, 200));
+      const input = memo?.querySelector('form input[type=text]'); if (!input) return false;
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      input.focus(); set.call(input, '감사용 할 일'); input.dispatchEvent(new Event('input', { bubbles: true }));
+      __btn(/^추가$/, memo.querySelector('form'))?.click();
+      await new Promise((r) => setTimeout(r, 300));
+      __btn(/^추가$/, __dlg() || document.createElement('div'))?.click();
+      await new Promise((r) => setTimeout(r, 300));
+      return /감사용 할 일/.test(memo.innerText);
+    })()`);
+    if (!added) fail(width, "학습 화면", "플래너에 할 일을 추가하지 못함");
     await sleep(1500);
     const study = await evaluate(session, MEASURE);
     judge(width, "학습 화면", study);

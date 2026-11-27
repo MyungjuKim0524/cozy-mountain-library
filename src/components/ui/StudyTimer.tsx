@@ -42,7 +42,7 @@ export function StudyTimer({
       <p
         role="timer"
         aria-label={formatStudyTimerAriaLabel(elapsedSeconds, status)}
-        className="mt-0.5 font-display text-[24px] font-semibold leading-[30px] text-on-surface tabular-nums"
+        className="mt-0.5 font-display text-headline-md text-on-surface tabular-nums"
       >
         {formatStudy(elapsedSeconds)}
       </p>

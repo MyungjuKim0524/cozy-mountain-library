@@ -41,7 +41,7 @@ export function CycleTimer({
       >
         도서관 사이클
         <span
-          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold leading-none text-on-surface ${
+          className={`rounded-full px-2 py-0.5 text-label-sm leading-none text-on-surface ${
             isFocus ? "border border-outline-variant bg-butter-yellow" : "bg-apricot"
           }`}
         >
@@ -51,7 +51,7 @@ export function CycleTimer({
       <p
         role="timer"
         aria-label={formatCycleTimerAriaLabel(phase, remainingSeconds, isRunning)}
-        className="mt-0.5 font-display text-[30px] font-bold leading-[36px] text-on-surface tabular-nums md:text-[36px] md:leading-[40px]"
+        className="mt-0.5 font-display text-timer-lg-mobile text-on-surface tabular-nums md:text-timer-lg"
       >
         {formatCycle(remainingSeconds)}
       </p>

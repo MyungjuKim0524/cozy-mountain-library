@@ -92,7 +92,7 @@ export function PlannerMemo({
               추가
             </button>
           </div>
-          <p className="text-right text-[11px] font-semibold tabular-nums text-on-surface-variant" aria-live="polite">
+          <p className="text-right text-label-sm tabular-nums text-on-surface-variant" aria-live="polite">
             {draft.length}/{TODO_MAX_LENGTH}
           </p>
         </form>
@@ -100,10 +100,11 @@ export function PlannerMemo({
         {todos.length === 0 ? (
           <p className="py-2 text-xs text-on-surface-variant">{PLANNER_EMPTY_TEXT}</p>
         ) : (
-          <ul className="max-h-[12.5rem] divide-y divide-dashed divide-outline-variant/70 overflow-y-auto pr-0.5">
+          // 한 줄 44px(누름 영역) × 6줄이 보이고 넘치면 스크롤한다. 오른쪽 여백은 삭제 버튼 누름 영역이 목록 밖으로 넘쳐 스크롤바가 생기지 않게 둔다.
+          <ul className="max-h-[17.5rem] divide-y divide-dashed divide-outline-variant/70 overflow-y-auto py-1 pr-2.5">
             {todos.map((todo) => (
-              <li key={todo.id} className="flex min-h-8 items-start gap-2 py-1.5">
-                <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2">
+              <li key={todo.id} className="flex min-h-touch-target items-center gap-2">
+                <label className="flex min-h-touch-target min-w-0 flex-1 cursor-pointer items-center gap-2 py-1.5">
                   <input
                     type="checkbox"
                     checked={todo.done}
