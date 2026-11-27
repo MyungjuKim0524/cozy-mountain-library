@@ -43,7 +43,7 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 | 37 | [V2-P6-T08](../archive/phases/v2-p6-design-system/V2-P6-T08.md) — 레거시 정리와 전체 검증 | 완료 | V2-P6-T04, V2-P6-T05, V2-P6-T06, V2-P6-T07 |
 | 38 | [V2-P9-T01](phases/v2-p9-prerelease/V2-P9-T01.md) — 사용자 직접 지시 정비(밝기·개발 서버·hover·캐릭터 격자 키, D-053~D-055) | 완료 | 없음 |
 | 39 | [V2-P9-T02](phases/v2-p9-prerelease/V2-P9-T02.md) — Phase 6과 정비 변경의 커밋 분리 | 완료 | V2-P9-T01, 사용자 커밋 승인 |
-| 40 | [V2-P9-T03](phases/v2-p9-prerelease/V2-P9-T03.md) — 검증 도구 정비(UI 감사·FPS 스크립트) | 대기 | V2-P9-T02 |
+| 40 | [V2-P9-T03](phases/v2-p9-prerelease/V2-P9-T03.md) — 검증 도구 정비(UI 감사·FPS 스크립트) | 완료 | V2-P9-T02 |
 | 41 | [V2-P9-T04](phases/v2-p9-prerelease/V2-P9-T04.md) — 화면 코드 일괄 수정과 브라우저 검증 | 대기 | V2-P9-T03 |
 | 42 | [V2-P9-T05](phases/v2-p9-prerelease/V2-P9-T05.md) — Phase 6 완료 기록 정정 | 대기 | V2-P9-T03 |
 | 43 | [V2-P9-T06](phases/v2-p9-prerelease/V2-P9-T06.md) — 디자인·제품·구조 문서 동기화 | 대기 | V2-P9-T04 |

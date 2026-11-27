@@ -1,114 +1,70 @@
+// FPS 측정: 탭 하나로 학습 화면 1인칭·3인칭의 FPS를 라운드마다 잰다.
+// --compare <기준 URL>을 주면 기준본과 현재본을 라운드마다 순서를 바꿔 번갈아 재고(발열·순서 편향 감소) 비율을 낸다.
+// 사용: node scripts/measure-fps-cdp.mjs <debug-port> <app-url> [--compare <base-url>] [--rounds 3] [--seconds 5] [--samples 2]
+// 해상도는 1440×900. 결과에 렌더러 문자열(GPU/SwiftShader)을 남긴다.
 import process from "node:process";
+import { enterLibrary, evaluate, openFresh, openSession, parseArgs, setView, setViewport, sleep } from "./cdp-helpers.mjs";
 
-const [debugPort = "9223", ...urls] = process.argv.slice(2);
-if (urls.length === 0) {
-  console.error("usage: node scripts/measure-fps-cdp.mjs <debug-port> <url> [url...]");
+const { positional, options } = parseArgs(process.argv.slice(2));
+const [port, url] = positional;
+if (!port || !url) {
+  console.error("사용: node scripts/measure-fps-cdp.mjs <debug-port> <app-url> [--compare <base-url>] [--rounds 3] [--seconds 5] [--samples 2]");
   process.exit(2);
 }
+const rounds = Number(options.rounds ?? 3);
+const seconds = Number(options.seconds ?? 5);
+const samples = Number(options.samples ?? 2);
+const targets = options.compare ? { base: String(options.compare), current: url } : { current: url };
 
-async function createTarget(url) {
-  const response = await fetch(
-    `http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(url)}`,
-    { method: "PUT" },
-  );
-  if (!response.ok) throw new Error(`CDP target creation failed: ${response.status}`);
-  return response.json();
+const SAMPLE = `new Promise((resolve) => {
+  let frames = 0; const start = performance.now();
+  const tick = (now) => { frames++; if (now - start >= ${seconds * 1000}) resolve(frames * 1000 / (now - start)); else requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+})`;
+const RENDERER = `(() => { const c = document.querySelector('canvas'); const gl = c?.getContext('webgl2') || c?.getContext('webgl');
+  const d = gl?.getExtension('WEBGL_debug_renderer_info'); return d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : 'unknown' })()`;
+const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
+const round2 = (v) => Math.round(v * 100) / 100;
+
+async function measureOnce(session, targetUrl) {
+  await openFresh(session, targetUrl);
+  if (!(await enterLibrary(session))) throw new Error(`학습 화면 진입 실패: ${targetUrl}`);
+  await sleep(3000); // `네`를 누르면 1인칭으로 바뀐다(D-038). 카메라·노출 전환이 끝날 때까지 기다린다.
+  const first = [];
+  for (let i = 0; i < samples; i++) first.push(await evaluate(session, SAMPLE));
+  await setView(session, "3인칭");
+  await sleep(3000);
+  const third = [];
+  for (let i = 0; i < samples; i++) third.push(await evaluate(session, SAMPLE));
+  return { first: round2(mean(first)), third: round2(mean(third)), renderer: await evaluate(session, RENDERER) };
 }
 
-function connect(webSocketDebuggerUrl) {
-  const socket = new WebSocket(webSocketDebuggerUrl);
-  let nextId = 1;
-  const pending = new Map();
-  socket.onmessage = ({ data }) => {
-    const message = JSON.parse(data);
-    if (!message.id) return;
-    const waiter = pending.get(message.id);
-    if (!waiter) return;
-    pending.delete(message.id);
-    if (message.error) waiter.reject(new Error(message.error.message));
-    else waiter.resolve(message.result);
-  };
-  const opened = new Promise((resolve, reject) => {
-    socket.onopen = resolve;
-    socket.onerror = reject;
-  });
-  return {
-    opened,
-    call(method, params = {}) {
-      const id = nextId++;
-      socket.send(JSON.stringify({ id, method, params }));
-      return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
-    },
-    close: () => socket.close(),
-  };
-}
-
-async function evaluate(cdp, expression) {
-  const { result, exceptionDetails } = await cdp.call("Runtime.evaluate", {
-    expression,
-    awaitPromise: true,
-    returnByValue: true,
-  });
-  if (exceptionDetails) throw new Error(exceptionDetails.text);
-  return result.value;
-}
-
-async function measure(url) {
-  const target = await createTarget(url);
-  const cdp = connect(target.webSocketDebuggerUrl);
-  await cdp.opened;
-  await cdp.call("Page.enable");
-  await cdp.call("Runtime.enable");
-  await cdp.call("Emulation.setDeviceMetricsOverride", {
-    width: 1440,
-    height: 900,
-    deviceScaleFactor: 1,
-    mobile: false,
-  });
-  await new Promise((resolve) => setTimeout(resolve, 2500));
-
-  await evaluate(cdp, `(async () => {
-    const buttons = [...document.querySelectorAll('button')];
-    const character = buttons.find((button) => /라떼|쿠키|후추|바닐라|딸기|망고/.test(button.textContent || ''));
-    character?.click();
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    const enter = [...document.querySelectorAll('button')].find((button) => /입장하기|재입장하기/.test(button.textContent || ''));
-    enter?.click();
-    return { clickedCharacter: Boolean(character), clickedEnter: Boolean(enter) };
-  })()`);
-  await new Promise((resolve) => setTimeout(resolve, 8000));
-
-  const samples = await evaluate(cdp, `(async () => {
-    const results = [];
-    for (let run = 0; run < 5; run += 1) {
-      const sample = await new Promise((resolve) => {
-        let frames = 0;
-        const startedAt = performance.now();
-        const tick = (now) => {
-          frames += 1;
-          if (now - startedAt >= 5000) {
-            const elapsedMs = now - startedAt;
-            resolve({ frames, elapsedMs, fps: frames * 1000 / elapsedMs });
-          } else requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      });
-      results.push(sample);
+const session = await openSession(port, url);
+const runs = Object.fromEntries(Object.keys(targets).map((k) => [k, []]));
+try {
+  await setViewport(session, 1440, 900);
+  await session.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+  for (let r = 0; r < rounds; r++) {
+    const order = Object.keys(targets);
+    if (r % 2) order.reverse();
+    for (const key of order) {
+      const result = await measureOnce(session, targets[key]);
+      runs[key].push(result);
+      console.log(JSON.stringify({ round: r + 1, target: key, ...result }));
     }
-    const canvas = document.querySelector('canvas');
-    const gl = canvas?.getContext('webgl2') || canvas?.getContext('webgl');
-    const debug = gl?.getExtension('WEBGL_debug_renderer_info');
-    return {
-      samples: results,
-      renderer: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : 'unknown',
-      canvas: canvas ? { width: canvas.width, height: canvas.height } : null,
-      bodyText: document.body.innerText.slice(0, 300),
-    };
-  })()`);
-  cdp.close();
-  return { url, ...samples };
+  }
+} finally {
+  await session.close();
 }
 
-for (const url of urls) {
-  console.log(JSON.stringify(await measure(url)));
+const summary = {};
+for (const [key, list] of Object.entries(runs)) {
+  summary[key] = { first: round2(mean(list.map((x) => x.first))), third: round2(mean(list.map((x) => x.third))), rounds: list.length };
 }
+if (summary.base) {
+  summary.ratio = {
+    first: `${((summary.current.first / summary.base.first) * 100).toFixed(1)}%`,
+    third: `${((summary.current.third / summary.base.third) * 100).toFixed(1)}%`,
+  };
+}
+console.log(JSON.stringify({ summary }));
