@@ -45,22 +45,23 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 | 39 | [V2-P9-T02](phases/v2-p9-prerelease/V2-P9-T02.md) — Phase 6과 정비 변경의 커밋 분리 | 완료 | V2-P9-T01, 사용자 커밋 승인 |
 | 40 | [V2-P9-T03](phases/v2-p9-prerelease/V2-P9-T03.md) — 검증 도구 정비(UI 감사·FPS 스크립트) | 완료 | V2-P9-T02 |
 | 41 | [V2-P9-T04](phases/v2-p9-prerelease/V2-P9-T04.md) — 화면 코드 일괄 수정과 브라우저 검증 | 완료 | V2-P9-T03 |
-| 42 | [V2-P9-T05](phases/v2-p9-prerelease/V2-P9-T05.md) — Phase 6 완료 기록 정정 | 대기 | V2-P9-T03 |
-| 43 | [V2-P9-T06](phases/v2-p9-prerelease/V2-P9-T06.md) — 디자인·제품·구조 문서 동기화 | 대기 | V2-P9-T04 |
-| 44 | [V2-P9-T07](phases/v2-p9-prerelease/V2-P9-T07.md) — 공개 준비와 공개 전환 | 대기 | V2-P9-T02~T06, 사용자 공개 승인 |
-| 45 | [V2-P7-T08](phases/v2-p7-account-sync/V2-P7-T08.md) — 완료한 할 일 아래로 이동(D-048) | 대기 | Phase 6, Phase 9 |
-| 46 | [V2-P7-T01](phases/v2-p7-account-sync/V2-P7-T01.md) — 2차 기획 확정과 문서 반영 | 대기 | Phase 6(디자인 시스템 적용) |
-| 47 | [V2-P7-T02](phases/v2-p7-account-sync/V2-P7-T02.md) — 배포 가능한 빌드 명령 정리 | 대기 | V2-P7-T01 |
-| 48 | [V2-P7-T03](phases/v2-p7-account-sync/V2-P7-T03.md) — Neon 프로젝트와 개발 환경 | 대기 | V2-P7-T01 |
-| 49 | [V2-P7-T04](phases/v2-p7-account-sync/V2-P7-T04.md) — 2차 스키마와 사용자별 접근 제한 | 대기 | V2-P7-T03 |
-| 50 | [V2-P7-T05](phases/v2-p7-account-sync/V2-P7-T05.md) — Google 로그인(Neon Auth)과 계정 메뉴 | 대기 | V2-P7-T04 |
-| 51 | [V2-P7-T06](phases/v2-p7-account-sync/V2-P7-T06.md) — 서버 저장과 첫 로그인 데이터 옮기기 | 대기 | V2-P7-T05 |
-| 52 | [V2-P7-T07](phases/v2-p7-account-sync/V2-P7-T07.md) — 순공 기록 저장과 통계 화면 | 대기 | V2-P7-T06 |
-| 53 | [V2-P8-T01](phases/v2-p8-checkout-diary/V2-P8-T01.md) — 퇴실하기와 도서관 퇴장 연출 | 대기 | V2-P7-T07 |
-| 54 | [V2-P8-T02](phases/v2-p8-checkout-diary/V2-P8-T02.md) — 3D 침실 장면 | 대기 | V2-P8-T01 |
-| 55 | [V2-P8-T03](phases/v2-p8-checkout-diary/V2-P8-T03.md) — AI 일기 문장 서버 엔드포인트 | 대기 | V2-P7-T04, V2-P7-T05 |
-| 56 | [V2-P8-T04](phases/v2-p8-checkout-diary/V2-P8-T04.md) — 오늘의 일기 카드와 종료 화면 | 대기 | V2-P8-T02, V2-P8-T03 |
-| 57 | [V2-P8-T05](phases/v2-p8-checkout-diary/V2-P8-T05.md) — 2차 검증·보안 점검·배포 | 대기 | V2-P8-T04, V2-P7-T02 |
+| 42 | [V2-P9-T08](phases/v2-p9-prerelease/V2-P9-T08.md) — 움직임 줄이기 입장 때 `건너뛰기` 깜빡임 제거(발견 #19) | 대기 | V2-P9-T04 |
+| 43 | [V2-P9-T05](phases/v2-p9-prerelease/V2-P9-T05.md) — Phase 6 완료 기록 정정 | 대기 | V2-P9-T03 |
+| 44 | [V2-P9-T06](phases/v2-p9-prerelease/V2-P9-T06.md) — 디자인·제품·구조 문서 동기화 | 대기 | V2-P9-T04 |
+| 45 | [V2-P9-T07](phases/v2-p9-prerelease/V2-P9-T07.md) — 공개 준비와 공개 전환 | 대기 | V2-P9-T02~T06, V2-P9-T08, 사용자 공개 승인 |
+| 46 | [V2-P7-T08](phases/v2-p7-account-sync/V2-P7-T08.md) — 완료한 할 일 아래로 이동(D-048) | 대기 | Phase 6, Phase 9 |
+| 47 | [V2-P7-T01](phases/v2-p7-account-sync/V2-P7-T01.md) — 2차 기획 확정과 문서 반영 | 대기 | Phase 6(디자인 시스템 적용) |
+| 48 | [V2-P7-T02](phases/v2-p7-account-sync/V2-P7-T02.md) — 배포 가능한 빌드 명령 정리 | 대기 | V2-P7-T01 |
+| 49 | [V2-P7-T03](phases/v2-p7-account-sync/V2-P7-T03.md) — Neon 프로젝트와 개발 환경 | 대기 | V2-P7-T01 |
+| 50 | [V2-P7-T04](phases/v2-p7-account-sync/V2-P7-T04.md) — 2차 스키마와 사용자별 접근 제한 | 대기 | V2-P7-T03 |
+| 51 | [V2-P7-T05](phases/v2-p7-account-sync/V2-P7-T05.md) — Google 로그인(Neon Auth)과 계정 메뉴 | 대기 | V2-P7-T04 |
+| 52 | [V2-P7-T06](phases/v2-p7-account-sync/V2-P7-T06.md) — 서버 저장과 첫 로그인 데이터 옮기기 | 대기 | V2-P7-T05 |
+| 53 | [V2-P7-T07](phases/v2-p7-account-sync/V2-P7-T07.md) — 순공 기록 저장과 통계 화면 | 대기 | V2-P7-T06 |
+| 54 | [V2-P8-T01](phases/v2-p8-checkout-diary/V2-P8-T01.md) — 퇴실하기와 도서관 퇴장 연출 | 대기 | V2-P7-T07 |
+| 55 | [V2-P8-T02](phases/v2-p8-checkout-diary/V2-P8-T02.md) — 3D 침실 장면 | 대기 | V2-P8-T01 |
+| 56 | [V2-P8-T03](phases/v2-p8-checkout-diary/V2-P8-T03.md) — AI 일기 문장 서버 엔드포인트 | 대기 | V2-P7-T04, V2-P7-T05 |
+| 57 | [V2-P8-T04](phases/v2-p8-checkout-diary/V2-P8-T04.md) — 오늘의 일기 카드와 종료 화면 | 대기 | V2-P8-T02, V2-P8-T03 |
+| 58 | [V2-P8-T05](phases/v2-p8-checkout-diary/V2-P8-T05.md) — 2차 검증·보안 점검·배포 | 대기 | V2-P8-T04, V2-P7-T02 |
 
 각 Task는 사용자의 명시적 승인으로 하나씩 활성화한다.
 
@@ -76,3 +77,5 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 
 
 2026-11-27: 공개 전 종합 검수 결과(발견 18건)와 사용자 지시로 Phase 9(`V2-P9-T01`~`T07`, 공개 전 정비)를 등록하고 Phase 7(`V2-P7-T08`) 앞에 두었다. `V2-P9-T01`은 사용자 직접 지시로 완료했다. 나머지는 사용자 승인으로 하나씩 활성화한다.
+
+2026-11-28: `V2-P9-T04` 검증 중 찾은 발견 #19(움직임 줄이기 입장 때 `건너뛰기` 깜빡임)를 사용자 결정으로 `V2-P9-T08`에 등록하고 `V2-P9-T05` 앞에 두었다.
