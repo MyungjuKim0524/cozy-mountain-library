@@ -1,5 +1,7 @@
 # Supabase 가이드
 
+> 2차 DB는 Neon이다(D-044). 2차 DB 작업은 `docs/guides/database.md`를 본다. 이 문서는 `supabase/`에 보관한 V2 이전 자산만 다룬다.
+
 ## 현재 상태
 - 1차 앱은 Supabase를 쓰지 않는다. 클라이언트·의존성·API 라우트는 V2-P1-T05에서 삭제했다(D-010).
 - 2차 DB 개발용 스키마와 스크립트는 `supabase/`에 보존한다(D-014). 재사용 전 점검 사항은 `supabase/README.md`.

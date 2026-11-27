@@ -34,4 +34,8 @@
 ## DB 안전
 - DB 자산은 `supabase/`에 Git 이력과 함께 보존한다(`schema.sql`, `scripts/`, D-014). 재사용 전 점검 사항은 `supabase/README.md`.
 - 연결된 원격 Supabase 프로젝트는 없다. V2 이전 프로젝트는 사용자가 2026-11-27 삭제했다(D-037). 그 이전까지 운영 스키마·데이터는 변경하지 않았다.
-- 로컬 `.env.local` 백업의 Supabase 키는 프로젝트 삭제로 무효다. 2차 DB 개발은 새 프로젝트로 시작한다.
+- 로컬 `.env.local` 백업의 Supabase 키는 프로젝트 삭제로 무효다. 2차 DB는 Vercel 연동 Neon 무료 플랜과 Neon Auth로 한다(D-044).
+
+## 2차 개발 계획
+- 등록만 했고 아직 시작하지 않았다. Phase 7(`docs/tasks/phases/v2-p7-account-sync/`, 로그인·서버 저장)과 Phase 8(`docs/tasks/phases/v2-p8-checkout-diary/`, 퇴실 연출·AI 일기 카드), 결정 D-041~D-052.
+- 요약: Google 로그인(비로그인 유지), 할 일은 퇴실 때 하루 묶음 저장, 순공 시작~정지 구간 기록과 일·주 통계, 설정·캐릭터는 브라우저에만, Gemini 무료 한도의 50% 안에서만 쓰는 1인칭 일기 문장(실패 시 기본 문장·안내·직접 쓰기), 선택 사항인 하루 마무리 장면과 일기장 카드.

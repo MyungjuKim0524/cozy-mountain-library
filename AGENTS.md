@@ -6,7 +6,7 @@
 ## 기술 스택
 - Next.js 16 단일 앱(App Router), React 19, strict TypeScript, Tailwind CSS 3, Three.js.
 - 1차 앱에는 서버·계정·DB가 없고 환경 변수 없이 실행된다. 데이터는 브라우저 `localStorage`에만 두고(`docs/DECISIONS.md` D-007), 접속 단위 휴식 이력만 `sessionStorage`에 둔다(D-022). 저장소 접근은 `src/lib/storage/`만 한다(D-033).
-- Supabase 코드는 V2-P1-T05에서 삭제했다(D-010). 2차 DB 개발용 스키마·스크립트는 `supabase/`에 보존하며 1차 앱은 이를 참조하지 않는다(D-014, `supabase/README.md`). V2 이전 Supabase 프로젝트는 삭제되어 연결된 원격 DB가 없다(D-037). 아래 Supabase 안전 규칙은 그 자산을 다루거나 새 프로젝트를 만들 때 적용한다.
+- Supabase 코드는 V2-P1-T05에서 삭제했다(D-010). 2차 DB 개발용 스키마·스크립트는 `supabase/`에 보존하며 1차 앱은 이를 참조하지 않는다(D-014, `supabase/README.md`). V2 이전 Supabase 프로젝트는 삭제되어 연결된 원격 DB가 없다(D-037). 2차 DB는 Vercel 연동 Neon 무료 플랜과 Neon Auth를 쓰며, 이유와 무료 한도 원칙은 D-044와 `docs/guides/database.md`에 있다. 아래 DB 안전 규칙은 2차 DB와 `supabase/` 자산 모두에 적용한다.
 - 사용 가능한 스크립트는 `package.json`에서 확인하고, 없는 명령을 지어내지 않는다.
 
 ## 문서 지도
@@ -25,7 +25,7 @@
 | `docs/tasks/active.md` | 현재 활성 Task 하나를 가리키는 포인터 |
 | `docs/tasks/backlog.md` | Task 순서 인덱스(상태·의존성만) |
 | `docs/tasks/phases/<phase>/` | Phase 요약(`README.md`)과 Task 명세(`V2-Px-Tyy.md`) |
-| `docs/guides/` | 도메인 가이드(architecture, supabase, three, session, analytics, test) |
+| `docs/guides/` | 도메인 가이드(architecture, database, supabase, three, session, analytics, test) |
 | `docs/product/archive/`, `docs/product/references/` | 이전 기획 초안·원본 자료 — 제품 기준이 아님 |
 | `docs/archive/` | 완료된 Phase와 V2 이전 레거시 에이전트 체계 — 증거 자료 전용 |
 
@@ -43,10 +43,11 @@
 - 활성 Task에 필수적이고 기록된 경우가 아니면 인접 파일을 수정하지 않는다.
 
 ## 안전 — 타협 불가
-- 명시적 승인과 검증된 롤백·백업 계획 없이 운영 Supabase에 파괴적 작업이나 스키마 쓰기를 하지 않는다.
-- 사용자 생성, 보상 변경, 레코드 삭제, 마이그레이션 리셋 테스트는 격리된 로컬 Supabase에서만 실행한다.
-- 비밀값을 출력하거나 커밋하지 않는다. service_role을 브라우저 번들에 노출하지 않는다.
-- DB 마이그레이션은 로컬에서 구현하고, 깨끗한 상태에서 재검증하고, 원격 적용 전 diff를 검토한다.
+- 명시적 승인과 검증된 롤백·백업 계획 없이 운영 DB(Neon 운영 프로젝트)에 파괴적 작업이나 스키마 쓰기를 하지 않는다.
+- 사용자 생성, 레코드 삭제, 마이그레이션 리셋 테스트는 운영과 분리된 개발 DB(별도 Neon 개발 프로젝트)에서만 실행한다.
+- 비밀값을 출력하거나 커밋하지 않는다. DB 연결 문자열, 인증 비밀값, AI API 키를 브라우저 번들에 노출하지 않는다.
+- DB 마이그레이션은 개발 DB에서 구현하고, 깨끗한 상태에서 재검증하고, 운영 적용 전 diff를 검토한다.
+- 무료 플랜 한도를 지킨다. 주기적 동기화·하트비트·크론처럼 DB를 계속 깨우는 설계를 하지 않는다(D-044).
 - 유료 서비스를 몰래 설치하거나 유료 사용을 켜지 않는다.
 - 사용자의 명시적 승인 없이 커밋, 원격 생성·변경, push, PR 생성을 하지 않는다.
 - 파일을 덮어쓰거나 이동·삭제하기 전에 복구 경로(Git 이력 또는 백업)를 밝히고, 관련 없는 사용자 변경을 보존한다.

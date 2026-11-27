@@ -14,7 +14,7 @@ Cozy Mountain Library는 Next.js 풀스택 단일 앱으로 유지한다. 별도
 - `docs`: 제품 기준, 현재 상태, 아키텍처, 보안, 결정, Task 운영, 가이드, 아카이브.
 
 ## 백엔드 동작
-1차 앱에는 서버 기능이 없다. Route Handler, 인증, DB 연동은 V2-P1-T05에서 삭제했고, 데이터는 브라우저 저장소에만 둔다(D-007, D-010). V2 이전 Supabase 프로젝트는 삭제되어 연결된 원격 DB가 없다(D-037). 2차 DB 개발에서 서버 기능을 다시 들일 때는 Next.js Route Handler와 새 Supabase 프로젝트를 기본으로 하되, 결정을 먼저 기록한다. 검토된 아키텍처 결정 없이 별도 백엔드 디렉터리나 서비스를 도입하지 않는다.
+1차 앱에는 서버 기능이 없다. Route Handler, 인증, DB 연동은 V2-P1-T05에서 삭제했고, 데이터는 브라우저 저장소에만 둔다(D-007, D-010). V2 이전 Supabase 프로젝트는 삭제되어 연결된 원격 DB가 없다(D-037). 2차 DB 개발에서 서버 기능을 다시 들일 때는 Next.js Route Handler와 Vercel 연동 Neon(로그인은 Neon Auth)을 쓴다(D-044). 브라우저는 DB에 직접 붙지 않고 서버 데이터 접근 계층을 거친다. 검토된 아키텍처 결정 없이 별도 백엔드 디렉터리나 서비스를 도입하지 않는다.
 
 ## 문서 권한
 - 현재 제품 동작: `docs/product/PRODUCT_SPEC.md`(화면 설계는 하위 문서 `docs/product/SCREEN_DESIGN.md`).
