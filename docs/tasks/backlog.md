@@ -46,7 +46,7 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 | 40 | [V2-P9-T03](phases/v2-p9-prerelease/V2-P9-T03.md) — 검증 도구 정비(UI 감사·FPS 스크립트) | 완료 | V2-P9-T02 |
 | 41 | [V2-P9-T04](phases/v2-p9-prerelease/V2-P9-T04.md) — 화면 코드 일괄 수정과 브라우저 검증 | 완료 | V2-P9-T03 |
 | 42 | [V2-P9-T08](phases/v2-p9-prerelease/V2-P9-T08.md) — 움직임 줄이기 입장 때 `건너뛰기` 깜빡임 제거(발견 #19) | 완료 | V2-P9-T04 |
-| 43 | [V2-P9-T05](phases/v2-p9-prerelease/V2-P9-T05.md) — Phase 6 완료 기록 정정 | 대기 | V2-P9-T03 |
+| 43 | [V2-P9-T05](phases/v2-p9-prerelease/V2-P9-T05.md) — Phase 6 완료 기록 정정 | 완료 | V2-P9-T03 |
 | 44 | [V2-P9-T06](phases/v2-p9-prerelease/V2-P9-T06.md) — 디자인·제품·구조 문서 동기화 | 대기 | V2-P9-T04 |
 | 45 | [V2-P9-T07](phases/v2-p9-prerelease/V2-P9-T07.md) — 공개 준비와 공개 전환 | 대기 | V2-P9-T02~T06, V2-P9-T08, 사용자 공개 승인 |
 | 46 | [V2-P7-T08](phases/v2-p7-account-sync/V2-P7-T08.md) — 완료한 할 일 아래로 이동(D-048) | 대기 | Phase 6, Phase 9 |
