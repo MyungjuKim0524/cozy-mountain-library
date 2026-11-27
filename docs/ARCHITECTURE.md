@@ -5,11 +5,12 @@ Cozy Mountain Library는 Next.js 풀스택 단일 앱으로 유지한다. 별도
 
 ## 현재 경계
 - `src/app`: App Router 페이지(`/` 하나), 레이아웃, 스타일.
-- `src/components`: 제품 UI와 Three.js 렌더링 컴포넌트.
-- `src/hooks`: 캐릭터·할 일 상태(`useLibrarySync`), 오디오 동작.
-- `src/lib`: 공용 유틸리티. 브라우저 저장은 `src/lib/storage/`만 거친다(D-033).
+- `src/components`: 제품 UI(`ui/`)와 Three.js 렌더링(`three/`) 컴포넌트. 화면 전체를 묶는 것은 `CozyLibraryExperience.tsx`다. 시각 규칙은 `docs/DESIGN.md`를 따르고, 색·글꼴·모양 토큰은 `tailwind.config.ts`·`src/app/globals.css`에 있다.
+- `src/hooks`: 화면 상태 훅 8개. `useLibraryCycle`(도서관 사이클), `useStudyTimer`(나의 순공 시간), `usePlannerTodos`(오늘의 플래너), `useLibrarySync`(캐릭터·할 일 저장 연결), `useCharacterChoice`(캐릭터 선택), `useAsmrAudio`(환경음·종소리), `useNpcInteractions`(휴식 가이드·응원), `useTabLeader`(다중 탭 단일 실행, D-036).
+- `src/lib`: React에 의존하지 않는 도메인 로직이며 단위 테스트 대상이다. 브라우저 저장은 `src/lib/storage/`만 거친다(D-033).
+  - `storage`(저장 키·스키마·이전), `timers`(사이클·순공 계산), `npc`(NPC 스케줄러·가이드·응원), `entry`(입장 흐름 D-038, 캐릭터 격자 키 이동), `audio`(환경음·종소리), `tabs`(탭 임대), `three`(3D 색·밝기 `palette.ts`, 카메라, 입장 연출, WebGL 판별)
 - `public`: 브라우저에 제공되는 정적 에셋.
-- `scripts`: 빌드 보조 스크립트.
+- `scripts`: 빌드 보조(`patch-next-readlink.mjs`)와 헤드리스 Chrome 검증 스크립트(`audit-ui-cdp.mjs`, `measure-fps-cdp.mjs`, 공용 `cdp-helpers.mjs`). 사용법은 `docs/guides/test.md`에 있다.
 - `supabase`: 2차 DB 개발용 보존 자산(스키마 SQL, 검사·연결 스크립트). 1차 앱은 참조하지 않는다(D-014).
 - `docs`: 제품 기준, 현재 상태, 아키텍처, 보안, 결정, Task 운영, 가이드, 아카이브.
 
@@ -18,6 +19,7 @@ Cozy Mountain Library는 Next.js 풀스택 단일 앱으로 유지한다. 별도
 
 ## 문서 권한
 - 현재 제품 동작: `docs/product/PRODUCT_SPEC.md`(화면 설계는 하위 문서 `docs/product/SCREEN_DESIGN.md`).
+- 시각 규칙(색·글꼴·모양·깊이·컴포넌트 외형): `docs/DESIGN.md`(D-040). 화면 구성·동작은 위 두 문서가 우선한다.
 - 검증된 저장소 상태: `docs/CURRENT_STATE.md`.
 - 현재 구현 범위: `docs/tasks/active.md`가 가리키는 Task.
 - 이후 작업 순서: `docs/tasks/backlog.md`.

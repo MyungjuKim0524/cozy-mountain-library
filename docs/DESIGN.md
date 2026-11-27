@@ -120,7 +120,7 @@ spacing:
 
 # Cozy Mountain Library 디자인 시스템
 
-> 문서 상태: 초안 (2026-11-27)
+> 문서 상태: 적용 완료 (Phase 6 2026-11-27, 공개 전 정비 Phase 9 반영 2026-11-28). 구현과 다른 점은 9장에 적는다.
 > 근거: Stitch 시안 `Cozy Cabin Library`(색·톤앤매너 원본), `docs/product/SCREEN_DESIGN.md`(화면 구조), `src/components/ui/`(현재 구현)
 > 범위: 색, 글꼴, 모양, 깊이, 컴포넌트의 시각 규칙만 정한다. 화면 구성과 동작은 `SCREEN_DESIGN.md`, 제품 동작은 `PRODUCT_SPEC.md`가 우선한다.
 > 위 YAML 머리말이 토큰 원본이다. 색 값은 Stitch 시안을 그대로 따르고, `warm-wood` 하나만 고쳤다(9장).
@@ -146,7 +146,7 @@ spacing:
 | 유리 표면 | `surface-glass` + 배경 흐림 | 3D 위에 뜨는 패널(타이머, 접기 메뉴, 입장 카드) |
 | 본문 글자 | `on-surface`, `on-surface-variant` | 모든 밝은 표면 위 글자 |
 | 주요 행동 | `primary` / `on-primary` | `입장하기`, `저장`, 확인 창의 확정 버튼, 할 일 `추가` |
-| 보조 행동 | `secondary-container` / `on-secondary-container` | `취소`, `괜찮아`, `아니요`, `그만하기` |
+| 보조 행동 | `secondary-container` / `on-secondary-fixed-variant` | `취소`, `괜찮아`, `아니요`, `그만하기`. 글자는 대비를 높이려고 `on-secondary-container`(4.56:1) 대신 `on-secondary-fixed-variant`(7.27:1)를 쓴다(V2-P6-T03) |
 | 선택·강조 | `primary-container` / `on-primary-container` | 선택된 캐릭터 카드 테두리, 시점 토글의 선택 칸 |
 | 위험 행동 | `error` / `on-error` | 할 일 `삭제` 확정, 순공 `초기화` 확정 |
 | 장면 바탕 | `inverse-surface`, `inverse-on-surface` | 3D 로딩 전 배경, 3D 미지원 안내, 모달 뒤 어둡게 깔리는 막 |
@@ -184,6 +184,7 @@ spacing:
 - **타이머 숫자**(`timer-lg`)는 Rubik에 `font-variant-numeric: tabular-nums`를 적용해 숫자가 바뀌어도 폭이 흔들리지 않게 한다. 모바일은 `timer-lg-mobile`을 쓴다. `나의 순공 시간`은 사이클보다 한 단계 작게(`headline-md`) 둔다.
 - 서비스 이름 "Cozy Mountain Library"는 S1에서만 `headline-lg`(모바일 `headline-lg-mobile`)로 표시한다.
 - 3D 위 상단 띠의 라벨(타이머 이름, 단계 칩)은 `label-sm`, 말풍선 대사는 `body-lg`, 플래너 항목과 확인 창 본문은 `body-md`를 쓴다.
+- 머리말의 글자 토큰 9개는 `tailwind.config.ts`의 `fontSize`에 크기·줄 높이·굵기와 함께 등록되어 있다(`text-timer-lg`, `text-label-sm` 등, V2-P9-T04). 글꼴 종류는 `font-display`(Rubik)·`font-sans`(Plus Jakarta Sans)·`font-pen`(Nanum Pen Script)으로 따로 지정한다. 컴포넌트에는 임의 글자 크기(`text-[..px]`)를 쓰지 않는다. 예외는 편지지 줄 간격 `leading-[2.4rem]`으로, 편지지 줄무늬 간격과 글줄을 맞추기 위한 값이다.
 
 ## 4. 레이아웃과 간격
 
@@ -230,6 +231,12 @@ PC·태블릿 (768px 이상)
 
 - 그림자는 검정 대신 `primary`(나무색) 계열로 물들인다. 마지막 층만 대비를 위해 `on-surface` 계열을 쓴다.
 - `backdrop-filter`를 지원하지 않거나 성능이 낮은 기기에서는 흐림 없이 `surface-container-low` 불투명 바탕으로 대체한다. 3D 렌더링 성능이 우선이다.
+- **현재 구현(`.layer-glass`)은 모든 기기에서 흐림 없이 불투명 `surface-container-low` 바탕을 쓴다.** 테두리와 그림자는 위 표대로다. V2-P6-T04에서 SwiftShader 측정 결과 흐림을 켜면 FPS가 기준의 34~45%로 떨어져 이렇게 정했다.
+  - 이 수치는 탭이 쌓이던 이전 측정 스크립트로 잰 값이라, GPU 환경에서는 다시 확인하지 않았다(V2-P6-T04 정정).
+  - 다시 흐림을 쓰려면 `scripts/measure-fps-cdp.mjs --compare` 교대 측정으로 먼저 확인하고, GPU 판별 분기를 두어 낮은 성능 기기에서는 불투명 바탕을 유지한다.
+  - `surface-glass` 토큰은 그때를 위한 예비 토큰이다.
+  - 불투명 바탕이라 3D 장면이 밝든 어둡든 유리 위 글자 대비(숫자 15.5:1, 라벨 8.4:1)가 바뀌지 않는다.
+- **모달 성격의 새 화면(예: 통계)은 대화 상자 층을 쓴다.** 종이 층은 NPC 목소리와 손으로 쓴 메모(플래너·말풍선·편지지)에만 쓴다(D-056).
 - 플래너·말풍선·편지지는 유리가 아닌 **종이**로 둔다. 손으로 쓴 메모와 NPC가 남긴 쪽지라는 의미를 살리고, 시스템 UI(유리)와 NPC 목소리(종이)를 눈으로 구분하게 한다.
 
 ## 6. 모양
@@ -265,13 +272,16 @@ PC·태블릿 (768px 이상)
 ### 7.3 플래너 메모지 (`PlannerMemo.tsx`)
 - 종이 표면이다. 머리에는 날짜(`M월 D일 (요일)`)만 쓰고, 머리 아래는 `outline-variant` 점선으로 나눈다.
 - 입력란: 모서리가 둥글고 `surface-container` 바탕을 쓴다. 테두리 대신 옅은 안쪽 그림자를 두고, 포커스를 받으면 `primary-container` 빛 테두리가 생긴다. 오른쪽 아래에 `12/40` 글자 수를 `label-sm`으로 표시한다.
-- 목록: 항목 사이를 넉넉히 띄우고 옅은 점선으로 나눈다. 6줄을 넘으면 메모지 안에서 스크롤한다.
-- 체크박스: 둥근 사각형. 체크하면 `sage-mint`로 채우고 `on-surface` 체크 표시를 넣는다. 완료한 항목은 `on-surface-variant` 글자에 취소선을 긋는다.
+- 목록: 항목 사이를 넉넉히 띄우고 옅은 점선으로 나눈다. 한 줄은 최소 44px(누름 영역)이고, 6줄(목록 최대 높이 17.5rem)을 넘으면 메모지 안에서 스크롤한다.
+- 목록 오른쪽에는 여백을 둔다. 삭제 버튼은 24px로 작게 보이지만 누름 영역이 44px라서, 여백이 없으면 그 영역이 목록 밖으로 넘쳐 쓸데없는 스크롤바가 생긴다(V2-P9-T04).
+- 체크박스: 둥근 사각형. 체크하면 `sage-mint`로 채우고 `on-surface` 체크 표시를 넣는다. 완료한 항목은 `on-surface-variant` 글자에 취소선을 긋는다. 실제 체크박스는 화면에서 숨기고, 줄 전체(44px)를 눌러 체크한다.
 - 모바일에서는 접힌 머리(날짜 + 펼침 화살표)로 시작한다.
 
 ### 7.4 접기 메뉴 (`FoldMenu.tsx`, `SoundPanel.tsx`, `ViewToggle.tsx`)
 - ☰ 버튼은 원형 유리 버튼이다. 펼치면 같은 유리 패널이 왼쪽 가장자리를 따라 아래로 열린다.
+- 패널이 남은 화면 높이를 넘으면 패널 안에서 스크롤한다(최소 160px). 키가 작은 휴대폰이나 모바일에서 메모지를 펼쳤을 때 패널이 화면 아래로 잘리지 않게 하기 위해서다(V2-P9-T04).
 - 소리 패널: 한 줄에 [이름 · 켜기/끄기 스위치 · 음량 슬라이더]. 스위치가 켜지면 `sage-mint`, 슬라이더 채움은 `primary-container`, 손잡이는 `primary`다. 종소리 줄은 스위치 없이 슬라이더만 둔다.
+- 슬라이더는 보이는 막대를 0.375rem로 얇게 두고, 누름 영역(입력 높이)은 44px이다. 스위치(보이는 크기 24×40)와 `사이클 설정`·`캐릭터 변경` 버튼도 누름 영역을 44px 이상으로 넓힌다.
 - 시점 토글: `1인칭 | 3인칭` 알약 모양 두 칸이다. 선택된 칸은 `primary-container` 바탕에 `on-primary-container` 글자를 쓴다.
 
 ### 7.5 NPC 말풍선 (`NpcBubble.tsx`)
@@ -295,6 +305,7 @@ PC·태블릿 (768px 이상)
 - 캐릭터 카드: 3열 격자에 `md` 둥글기를 쓴다. 선택하면 `primary-container` 2px 테두리와 오른쪽 위 체크 배지가 붙는다. 얼굴 그림 색은 디자인 토큰과 별도로 3D 털색을 따른다(D-031).
 - 키보드: 좌우 화살표는 한 칸, 위아래 화살표는 같은 열의 이전·다음 줄로 움직이고, 끝에서는 반대쪽으로 돌아간다(D-055).
 - 3D 준비 중 진행 막대는 7.5절 진행 막대와 같은 색을 쓰고, 좌우로 흐르는 애니메이션을 넣는다.
+- 3D 미지원 정지 이미지(`LibraryScenePlaceholder.tsx`)는 SVG 색을 디자인 토큰 CSS 변수로 칠한다. hex 값을 직접 쓰지 않는다. 위아래를 어둡게 덮어 3D 장면(7.9절)과 같은 어두운 실내 분위기로 둔다.
 
 ### 7.9 3D 장면과의 연결
 - 3D 조명과 재질은 이 팔레트에 맞춘다. 벽난로·전등은 `apricot`·`butter-yellow`, 목재는 `warm-wood`·`primary`, 창밖 노을은 `apricot`에서 `tertiary-container`로 이어지는 그라데이션이다. 색 상수는 `src/lib/three/palette.ts`의 `THREE_PALETTE`에 있다(V2-P6-T07).
@@ -311,20 +322,19 @@ PC·태블릿 (768px 이상)
 - 키보드 포커스는 3px `primary` 외곽선에 2px 간격을 둔다. 유리 위에서도 보이도록 바깥에 `surface` 1px 링을 함께 둔다.
 - 상태는 색만으로 전달하지 않는다(단계 칩 글자, 체크 표시, 스위치 위치).
 
-## 9. 현재 구현과의 차이 (반영 전 확인)
+## 9. 적용 결과와 예외
 
-이 문서는 디자인 기준이다. 코드와 다른 문서는 아직 이전 토큰을 쓰고 있다. 실제 반영은 사용자 승인 후 별도 Task로 진행하고, 결정을 `DECISIONS.md`에 기록한다.
+Phase 6(V2-P6-T02~T08, 2026-11-27)에서 이 문서를 코드에 반영했고, 공개 전 정비(Phase 9, 2026-11-28)에서 부족한 점을 고쳤다. 토큰 값(색 52개, 둥글기 6개, 간격 9개, 글자 9개)은 머리말과 `tailwind.config.ts`·`src/app/globals.css`가 같다. 이전 팔레트(버터 `#F4D68A`, 살구 `#EDB58A`, 민트 `#B9D3BA`, `panel-dark` 등)와 이전 글꼴(Noto Serif KR, DM Sans)은 코드에서 지웠다.
 
-| 항목 | 현재(`globals.css`, `tailwind.config.ts`, `SCREEN_DESIGN.md` 5장) | 이 문서 |
-| --- | --- | --- |
-| 버터 옐로우 | `#F4D68A` | `#FEFAE0` |
-| 살구색 | `soft-apricot` `#EDB58A` | `apricot` `#F4A261` |
-| 세이지 민트 | `#B9D3BA` | `#CCD5AE` |
-| 타이머 숫자 색 | 포인트 색을 글자색으로 씀(어두운 패널 위) | 포인트 색은 칩·테두리, 숫자는 `on-surface` |
-| 상단 띠 패널 | 어두운 패널(`panel-dark`, `rgba(41,35,31,.91)`) | 밝은 유리(`surface-glass` + 흐림) |
-| 기타 색 | `cozy-cream`, `milky-beige`, `mocha-brown`, `deep-forest`, `night-cocoa`, `dusty-rose` | `surface`·`primary`·`secondary` 계열 역할 토큰으로 대체 |
-| 글꼴 | Noto Sans KR / Noto Serif KR / Nanum Pen Script, 타이머는 DM Sans | Rubik / Plus Jakarta Sans + Noto Sans KR 대체, Nanum Pen Script 유지. Noto Serif KR은 쓰지 않는다 |
-| 둥글기 | 패널 `rounded-2xl`(1rem), 메모지 `rounded-lg` | 6장 표 |
+이 문서와 일부러 다르게 둔 점은 다음과 같다.
+
+| 항목 | 이 문서의 원칙 | 현재 구현 | 근거 |
+| --- | --- | --- | --- |
+| 상단 띠 유리 | `surface-glass` + 흐림 16px | 흐림 없이 불투명 `surface-container-low`. `surface-glass`는 예비 토큰 | 5장, V2-P6-T04(+정정) |
+| 보조 버튼 글자 | `on-secondary-container` | `on-secondary-fixed-variant`(대비 7.27:1) | 2.1절, V2-P6-T03 |
+| 3D 책상 칸막이 | `surface-container` | `secondary-fixed-dim`(1인칭 눈부심 방지) | 7.9절, D-053 |
+| 편지지 줄 간격 | `letter` 줄 높이 38px | `leading-[2.4rem]`(줄무늬 간격과 맞춤) | 3장 |
+| 정지 이미지 색 | 팔레트 | SVG가 CSS 변수(`var(--color-*)`)로 토큰을 직접 쓴다. 3D 장면처럼 어두운 실내로 맞춘다 | 7.8절, V2-P9-T04 |
 
 **Stitch 원본에서 고친 점**
 - `warm-wood`: 원본 값 `#9B5DE5`는 보라색이라 이름("따뜻한 나무")과 설명("나무색이 구조의 바탕")과 맞지 않았다. 입력 실수로 보고 나무 갈색 `#8B5E34`로 고쳤다.
