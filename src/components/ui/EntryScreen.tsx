@@ -5,6 +5,10 @@ import { CHARACTERS, LOADING_TEXT, NO_3D_NOTICE, SERVICE_NAME } from "./copy";
 import { CheckIcon } from "./icons";
 import { LibraryScenePlaceholder } from "./LibraryScenePlaceholder";
 import type { CharacterId } from "./types";
+import { isGridArrowKey, nextGridIndex } from "@/lib/entry/characterGrid";
+
+/** 캐릭터 격자 열 수. 아래 `grid-cols-3`과 같아야 한다. */
+const CHARACTER_GRID_COLUMNS = 3;
 
 export type EntryScreenProps = {
   /**
@@ -62,21 +66,11 @@ export function EntryScreen({
                 aria-labelledby="character-heading"
                 className="grid grid-cols-3 gap-2.5"
                 onKeyDown={(event) => {
-                  if (
-                    event.key !== "ArrowLeft" &&
-                    event.key !== "ArrowRight" &&
-                    event.key !== "ArrowUp" &&
-                    event.key !== "ArrowDown"
-                  ) {
-                    return;
-                  }
+                  if (!isGridArrowKey(event.key)) return;
                   event.preventDefault();
-                  const delta = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
                   const currentIndex = CHARACTERS.findIndex((c) => c.id === selectedCharacterId);
-                  const nextIndex =
-                    currentIndex === -1
-                      ? 0
-                      : (currentIndex + delta + CHARACTERS.length) % CHARACTERS.length;
+                  // 격자가 3열이므로 위아래는 한 줄씩 움직인다.
+                  const nextIndex = nextGridIndex(currentIndex, event.key, CHARACTERS.length, CHARACTER_GRID_COLUMNS);
                   const nextCharacter = CHARACTERS[nextIndex];
                   onSelectCharacter(nextCharacter.id);
                   const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]');

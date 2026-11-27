@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "prebuild": "node scripts/patch-next-readlink.mjs",
     "build": "node_modules\\node-win-x64\\bin\\node.exe node_modules\\next\\dist\\bin\\next build --webpack",
     "start": "next start",

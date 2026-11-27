@@ -20,7 +20,7 @@ export const THREE_PALETTE = {
   ceilingMain: 0x452e1d,
 
   /* 가구·소품 */
-  deskPartition: 0xf6ece6, // surface-container
+  deskPartition: 0xd2c6a7, // secondary-fixed-dim (1인칭 정면에서 눈부시지 않게 한 단계 어둡게)
   paperPage: 0xfcf2eb, // surface-container-low
   paperCover: 0x7d562d, // primary
   notebookLine: 0x8cb1ce, // tertiary-container
@@ -52,4 +52,17 @@ export const THREE_PALETTE = {
   postIts: [0xfefae0, 0xf0bd8b, 0xccd5ae] as const,
   seatAccents: [0xf0bd8b, 0x8cb1ce, 0xccd5ae, 0xfefae0, 0xd4a373, 0xf4a261] as const,
   books: [0xd4a373, 0xccd5ae, 0xf4a261, 0x8cb1ce, 0xfefae0, 0x8b5e34, 0x3d627c] as const,
+} as const;
+
+/**
+ * 3D 장면 밝기. "어두운 방에 호롱불을 켜 둔" 정도로, 오래 띄워 둬도 눈이 편하되 침침하지 않게 맞춘다.
+ * 1인칭은 책상 스탠드와 종이가 가까워 더 밝게 보이므로 노출을 따로 낮춘다.
+ */
+export const THREE_LIGHTING = {
+  exposure: { first: 0.48, third: 0.78 },
+  hemisphere: 0.65,
+  key: 0.7,
+  pendant: { main: 14, entrance: 12, corner: 9, reading: 8 },
+  fire: 12,
+  deskLamp: 1.3,
 } as const;

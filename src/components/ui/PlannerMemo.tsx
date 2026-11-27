@@ -87,7 +87,7 @@ export function PlannerMemo({
             <button
               type="submit"
               disabled={!canAdd}
-              className="relative h-9 shrink-0 rounded-full bg-primary px-3 text-xs font-bold text-on-primary transition-colors hover:bg-surface-tint disabled:cursor-not-allowed disabled:opacity-40 before:absolute before:left-1/2 before:top-1/2 before:h-[max(100%,2.75rem)] before:w-[max(100%,2.75rem)] before:-translate-x-1/2 before:-translate-y-1/2 before:content-['']"
+              className="relative h-9 shrink-0 rounded-full bg-primary px-3 text-xs font-bold text-on-primary transition-colors hover:bg-on-primary-fixed-variant disabled:cursor-not-allowed disabled:opacity-40 before:absolute before:left-1/2 before:top-1/2 before:h-[max(100%,2.75rem)] before:w-[max(100%,2.75rem)] before:-translate-x-1/2 before:-translate-y-1/2 before:content-['']"
             >
               추가
             </button>

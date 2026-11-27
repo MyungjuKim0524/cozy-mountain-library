@@ -11,7 +11,7 @@ import {
 } from "@/lib/npc/scheduler";
 import type { CharacterId, CyclePhase } from "@/lib/storage/schema";
 import { clampCameraAngles, DEFAULT_CAMERA_ANGLES } from "@/lib/three/camera";
-import { THREE_PALETTE } from "@/lib/three/palette";
+import { THREE_LIGHTING, THREE_PALETTE } from "@/lib/three/palette";
 import {
   doorOpenAmount,
   ENTRANCE_PATH,
@@ -170,12 +170,12 @@ export default function LibraryCanvas({
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = THREE_LIGHTING.exposure.third;
     mount.appendChild(renderer.domElement);
 
-    // 해 질 녘 따뜻한 실내·노을 조명
-    scene.add(new THREE.HemisphereLight(THREE_PALETTE.hemiSky, THREE_PALETTE.hemiGround, 1.45));
-    const key = new THREE.DirectionalLight(THREE_PALETTE.keyLight, 1.25);
+    // 해 질 녘 따뜻한 실내·노을 조명(밝기는 THREE_LIGHTING)
+    scene.add(new THREE.HemisphereLight(THREE_PALETTE.hemiSky, THREE_PALETTE.hemiGround, THREE_LIGHTING.hemisphere));
+    const key = new THREE.DirectionalLight(THREE_PALETTE.keyLight, THREE_LIGHTING.key);
     key.position.set(4, 8, 5);
     key.castShadow = true;
     key.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
@@ -565,6 +565,10 @@ export default function LibraryCanvas({
           ease(playerRig.head, 0.05, Math.sin(t * 0.9) * 0.08, 0.05);
         }
       }
+
+      // 시점별 노출: 시점을 바꿀 때 카메라 이동과 함께 부드럽게 바뀐다.
+      const targetExposure = mode === "first" ? THREE_LIGHTING.exposure.first : THREE_LIGHTING.exposure.third;
+      renderer.toneMappingExposure += (targetExposure - renderer.toneMappingExposure) * 0.1;
 
       renderer.render(scene, camera);
 

@@ -1,6 +1,6 @@
 # 현재 상태
 
-최종 검증: 2026-11-26
+최종 검증: 2026-11-27
 
 ## 제품 기준
 - 유일한 현재 제품 기획서는 `docs/product/PRODUCT_SPEC.md`다.
@@ -11,7 +11,7 @@
 ## 애플리케이션
 - Next.js 16 App Router, React 19, strict TypeScript, Tailwind CSS 3, Three.js 기반 풀스택 단일 앱.
 - UI와 3D 코드는 `src/app`, `src/components`에 있다. Phase 2·3 전체 기능(S1~S5 화면 배치, 도서관 사이클, 순공 시간, 종소리, 오늘의 플래너, ASMR 믹서, 해 질 녘 3D 산장·시점 2종, NPC 스케줄러·1분 스트레칭 가이드·랜덤 응원)이 구현·연결되었다.
-- 단위 테스트: Vitest(`npm test`, 설정 `vitest.config.mts`, 14개 파일 93개 통과). 사용법은 `docs/guides/test.md`.
+- 단위 테스트: Vitest(`npm test`, 설정 `vitest.config.mts`, 15개 파일 98개 통과, 2026-11-27). 사용법은 `docs/guides/test.md`.
 - 브라우저 저장은 `src/lib/storage/`(키 `cozy-mountain-library:v1:*`, D-033)만 거친다. 게스트 캐릭터·할 일·시점(`view`)·다중 탭 임대(`tabLock`)가 이 계층을 쓴다. 예전 키(`cozy-mountain-library-guest-v2`)는 1회 이전할 때만 읽고 더 이상 쓰지 않는다(D-034).
 - 서버 기능이 없다. 라우트는 `/` 하나이고, 앱은 환경 변수 없이 실행된다. Supabase 코드·의존성, API 라우트, `/auth/*` 페이지는 V2-P1-T05에서 삭제했다(D-010).
 - 범위 밖 화면 기능(도토리·출석·상점·응원 벽·퇴실 카드·로그인·과목·통계)과 사서 NPC는 V2-P1-T04에서 제거했다(D-010~D-013, D-034).
@@ -19,7 +19,7 @@
 ## 저장소
 - 로컬 Git 브랜치: `main`.
 - V2 이전 기준선 커밋: `f4bef36`. 문서 체계 이전은 그 다음 커밋에 기록되어 있다.
-- 원격 저장소는 설정되어 있지 않으며 이 문서가 승인하지도 않는다.
+- 원격 저장소 `origin`(GitHub, 비공개)이 있다. 2026-11-27 기준 원격 `main`은 `198fb76`이고 로컬 `main`이 5커밋 앞서 있다. Phase 6 변경은 2026-11-28 커밋했다(push 전). 공개 전환은 `V2-P9`에서 사용자 승인으로 한다.
 - 외부 복구 아카이브: `<외부 백업 폴더>/cozy-mountain-library-pre-v2-2026-11-23.zip`.
 
 ## 진행 중인 작업
@@ -28,6 +28,8 @@
 - 완료된 Phase 2·3·4·5 문서는 `docs/archive/phases/v2-p2-study-tools/`, `docs/archive/phases/v2-p3-npc/`, `docs/archive/phases/v2-p4-hardening/`, `docs/archive/phases/v2-p5-entry-flow/`로 보관했다.
 - Phase 5(D-038): 입장하면 3인칭에서 내 캐릭터가 출입문으로 들어와 착석하고(`건너뛰기` 가능), "도서관 사이클을 시작할까요?" 확인 후에 두 타이머·1인칭 전환·환경음이 시작된다. 헤드리스 Chrome(GPU) 스모크 20항목을 통과했고, 소리 재생 시점과 연출 체감은 사용자 확인이 남았다. `docs/tasks/phases/`에는 진행 중인 Phase가 없다.
 - Phase 6(디자인 시스템 적용, `V2-P6-T01`~`T08`) 완료(2026-11-27, `docs/archive/phases/v2-p6-design-system/`로 보관): `DESIGN.md` 토큰·글꼴·층 클래스·3D 팔레트(`src/lib/three/palette.ts`) 전환, 레거시 0건, 단위 테스트 14개 파일 93개·타입체크·빌드·5개 해상도 UI 감사 통과.
+- 공개 전 정비 Phase 9(`V2-P9-T01`~`T07`, `docs/tasks/phases/v2-p9-prerelease/`)를 등록했다. 2026-11-27 공개 전 검수에서 나온 발견 18건과 후속 항목을 다룬다. `V2-P9-T01`(사용자 직접 지시)과 `V2-P9-T02`(커밋 분리: Phase 6 코드 `9b9ed5e`, Phase 6 문서 `76891b2`, 이어서 T01 정비 커밋)는 완료했고, 나머지는 사용자 승인으로 하나씩 진행한다.
+- `V2-P9-T01`(2026-11-27): 3D 밝기를 "어두운 방에 호롱불" 정도로 낮췄다(D-053, 1인칭 휘도 193→125, 3인칭 97→64). `npm run dev`를 webpack으로 바꿨다(D-054, Turbopack 하위 프로세스 실패 `0xc0000142`). 캐릭터 격자 위아래 화살표를 줄 이동으로, 주요 버튼 hover 색을 한 단계 어둡게 고쳤다(D-055). 단위 테스트 15개 파일 98개·타입체크·빌드 통과.
 - 커밋 전 보안 점검(2026-11-26): 헤드리스 Chrome 감사 임시 프로필(`.tmp-chrome-audit/`)을 삭제하고 `.gitignore`로 재발을 막았다. 문서의 저장소 밖 로컬 절대경로는 `<외부 백업 폴더>`·`<로컬 임시 폴더>` 자리표시자로 가렸고, 사용자 승인에 따라 기존 커밋 18개의 이력에서도 같은 치환으로 재작성했다. 이어 GitHub 이메일 비공개 정책에 맞춰 전체 커밋의 작성자·커미터 이메일을 GitHub noreply 주소로 바꾸고, 이 저장소의 `user.email`도 noreply로 설정했다(`git filter-branch`, 커밋 메시지·작성자명·날짜 보존, 해시만 변경). 문서 속 커밋 해시 인용은 재작성 후 해시로 맞췄다(V2 이전 기준선은 현재 `f4bef36`). 재작성 전 이력은 저장소 밖 `<외부 백업 폴더>/history-before-path-scrub-2026-11-26.bundle`, `history-before-email-rewrite-2026-11-26.bundle`에 보관한다(`git clone <번들>`로 복구, 두 번들은 업로드 금지).
 - 레거시 `.agent` 계획과 기록은 과거 증거로 보존하며 V2 백로그 기준이 아니다.
 

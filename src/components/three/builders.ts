@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { CharacterId } from "@/lib/storage/schema";
-import { THREE_PALETTE } from "@/lib/three/palette";
+import { THREE_LIGHTING, THREE_PALETTE } from "@/lib/three/palette";
 
 const mat = (color: THREE.ColorRepresentation, roughness = .8, emissive: THREE.ColorRepresentation = 0) => new THREE.MeshStandardMaterial({ color, roughness, emissive, emissiveIntensity: emissive ? .6 : 0 });
 const mesh = (geometry: THREE.BufferGeometry, material: THREE.Material, position: [number, number, number], name?: string) => { const value = new THREE.Mesh(geometry, material); value.position.set(...position); value.castShadow = true; value.receiveShadow = true; if (name) value.name = name; return value; };
@@ -368,7 +368,7 @@ function addBookshelf(cabin: THREE.Group, books: { matrix: THREE.Matrix4; color:
 }
 
 /** 천장에 매단 노란빛 펜던트 조명 */
-function addPendant(cabin: THREE.Group, x: number, z: number, dropY: number, intensity = 24) {
+function addPendant(cabin: THREE.Group, x: number, z: number, dropY: number, intensity: number = THREE_LIGHTING.pendant.main) {
   cabin.add(mesh(new THREE.CylinderGeometry(.012, .012, CEILING - dropY, 6), mat(THREE_PALETTE.woodDeep), [x, (CEILING + dropY) / 2, z]));
   const shade = new THREE.Mesh(new THREE.ConeGeometry(.34, .3, 24, 1, true), new THREE.MeshStandardMaterial({ color: THREE_PALETTE.pendantShade, roughness: .6, side: THREE.DoubleSide, emissive: THREE_PALETTE.pendantEmissive, emissiveIntensity: .45 }));
   shade.position.set(x, dropY, z);
@@ -390,7 +390,7 @@ export function buildCabin(): THREE.Group {
   const fireplace = box([3, 2.7, .75], THREE_PALETTE.fireplaceStone, [-5.9, 1.35, -6.65]); cabin.add(fireplace);
   const opening = box([1.65, 1.25, .8], THREE_PALETTE.fireplaceOpening, [-5.9, .72, -6.2]); cabin.add(opening);
   const fire = mesh(new THREE.ConeGeometry(.55, 1.1, 7), mat(THREE_PALETTE.fireCone, .5, THREE_PALETTE.fireEmissive), [-5.9, .58, -5.72], "fire"); cabin.add(fire);
-  const fireLight = new THREE.PointLight(THREE_PALETTE.fireLight, 12, 9, 2); fireLight.position.set(-5.9, 1.1, -5.2); fireLight.castShadow = true; cabin.add(fireLight);
+  const fireLight = new THREE.PointLight(THREE_PALETTE.fireLight, THREE_LIGHTING.fire, 9, 2); fireLight.position.set(-5.9, 1.1, -5.2); fireLight.castShadow = true; cabin.add(fireLight);
   // 메자닌과 계단
   cabin.add(box([7.2, .25, 5], THREE_PALETTE.woodPrimary, [4.8, 3.25, -4.5]));
   for (let x = 1.4; x <= 8.2; x += .45) cabin.add(box([.05, .7, .05], THREE_PALETTE.woodDark, [x, 3.72, -2.05]));
@@ -422,7 +422,7 @@ export function buildCabin(): THREE.Group {
   books.forEach((b, i) => { bookMesh.setMatrixAt(i, b.matrix); bookMesh.setColorAt(i, b.color); }); bookMesh.castShadow = true; bookMesh.receiveShadow = true; cabin.add(bookMesh);
   // 천장 펜던트 조명 (노란빛)
   [-2.4, 0, 2.4].forEach((x) => { addPendant(cabin, x, -1.5, 4.2); addPendant(cabin, x, 1.9, 4.2); });
-  addPendant(cabin, 0, 5.2, 4.6, 18); addPendant(cabin, 5, -4.5, 5.6, 14); addPendant(cabin, -5.6, -3.6, 4.6, 12);
+  addPendant(cabin, 0, 5.2, 4.6, THREE_LIGHTING.pendant.entrance); addPendant(cabin, 5, -4.5, 5.6, THREE_LIGHTING.pendant.corner); addPendant(cabin, -5.6, -3.6, 4.6, THREE_LIGHTING.pendant.reading);
   // 안내 데스크
   cabin.add(box([4.4, 1.3, 1.2], THREE_PALETTE.woodPrimary, [0, .65, 5.2]), box([4.6, .08, 1.35], THREE_PALETTE.woodWarm, [0, 1.33, 5.2]));
   // 입실 장면용 하프 팀버 양문. 문짝은 경첩 축을 기준으로 열립니다.
@@ -446,7 +446,7 @@ export function buildDeskDecor(): THREE.Group {
   group.add(mesh(new THREE.CylinderGeometry(.16, .2, .06, 16), mat(baseColor), at(.7, DESK_TOP + .03, .3), "lamp-base"));
   group.add(mesh(new THREE.CylinderGeometry(.025, .025, .5, 8), mat(THREE_PALETTE.brass), at(.7, DESK_TOP + .3, .3), "lamp-pole"));
   group.add(mesh(new THREE.ConeGeometry(.22, .2, 16, 1, true), mat(baseColor, .6, THREE_PALETTE.pendantEmissive), at(.7, DESK_TOP + .58, .3), "lamp-shade"));
-  const light = new THREE.PointLight(THREE_PALETTE.bulb, 3, 3); light.name = "lamp-light"; light.position.set(...at(.6, DESK_TOP + .45, .1)); group.add(light);
+  const light = new THREE.PointLight(THREE_PALETTE.bulb, THREE_LIGHTING.deskLamp, 3); light.name = "lamp-light"; light.position.set(...at(.6, DESK_TOP + .45, .1)); group.add(light);
   return group;
 }
 

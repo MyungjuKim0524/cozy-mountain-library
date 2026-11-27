@@ -4,7 +4,7 @@ export type ActionTone = "primary" | "secondary" | "danger" | "ghost";
 
 const TONE_CLASS: Record<ActionTone, string> = {
   primary:
-    "bg-primary text-on-primary shadow-sm hover:-translate-y-px hover:bg-surface-tint hover:shadow-md active:translate-y-0 active:scale-[0.98]",
+    "bg-primary text-on-primary shadow-sm hover:-translate-y-px hover:bg-on-primary-fixed-variant hover:shadow-md active:translate-y-0 active:scale-[0.98]",
   secondary:
     "bg-secondary-container text-on-secondary-fixed-variant shadow-sm hover:-translate-y-px hover:bg-secondary-fixed-dim/70 hover:shadow-md active:translate-y-0 active:scale-[0.98]",
   danger:
