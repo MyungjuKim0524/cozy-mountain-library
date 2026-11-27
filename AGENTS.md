@@ -16,6 +16,8 @@
 | `docs/product/SCREEN_DESIGN.md` | 화면 설계(기획서의 하위 문서, 충돌 시 기획서 우선) |
 | `docs/product/PRD.md` | 기획서·화면 설계를 합친 개발 인계 문서(충돌 시 기획서 우선) |
 | `docs/product/SCREEN_DESIGN_PROMPT.md` | v0 화면 설계 시안 작업지시 프롬프트(표시 컴포넌트만, 저장소 반영은 V2-P2-T09, D-029) |
+| `docs/DESIGN.md` | 디자인 시스템(색·글꼴·모양·컴포넌트 시각 규칙, D-040) |
+| `docs/DESIGN_IMPROVEMENT_PLAN.md` | 디자인 시스템 적용 계획(Phase 6) |
 | `docs/CURRENT_STATE.md` | 최신 검증 상태(압축 유지) |
 | `docs/ARCHITECTURE.md` | 시스템 구조와 경계 |
 | `docs/SECURITY.md` | 보안·데이터 안전 정책 |
