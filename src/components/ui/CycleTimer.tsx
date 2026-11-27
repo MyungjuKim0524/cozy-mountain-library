@@ -6,6 +6,9 @@ export type CycleTimerProps = {
   phase: CyclePhase;
   remainingSeconds: number;
   isRunning: boolean;
+  /** false면 아직 시작 전(시작 확인에서 `아니요`) — `시작` 버튼만 보인다(D-038). 기본 true */
+  started?: boolean;
+  onStart?: () => void;
   onPause: () => void;
   onResume: () => void;
   /** 확인 없이 현재 단계를 전체 시간으로 되돌리고 정지 (정지 상태에서만 표시) */
@@ -16,6 +19,8 @@ export function CycleTimer({
   phase,
   remainingSeconds,
   isRunning,
+  started = true,
+  onStart,
   onPause,
   onResume,
   onResetPhase,
@@ -53,13 +58,19 @@ export function CycleTimer({
         {formatCycle(remainingSeconds)}
       </p>
       <div className="mt-1.5 flex flex-wrap justify-center gap-1.5">
-        <ActionButton
-          tone={isFocus ? "butter" : "apricot"}
-          onClick={isRunning ? onPause : onResume}
-        >
-          {isRunning ? "정지" : "계속"}
-        </ActionButton>
-        {!isRunning && (
+        {!started ? (
+          <ActionButton tone="butter" onClick={onStart ?? (() => {})}>
+            시작
+          </ActionButton>
+        ) : (
+          <ActionButton
+            tone={isFocus ? "butter" : "apricot"}
+            onClick={isRunning ? onPause : onResume}
+          >
+            {isRunning ? "정지" : "계속"}
+          </ActionButton>
+        )}
+        {started && !isRunning && (
           <ActionButton tone="ghost-dark" onClick={onResetPhase}>
             현재 단계 초기화
           </ActionButton>

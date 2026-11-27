@@ -12,6 +12,14 @@ import {
 import type { CharacterId, CyclePhase } from "@/lib/storage/schema";
 import { clampCameraAngles, DEFAULT_CAMERA_ANGLES } from "@/lib/three/camera";
 import {
+  doorOpenAmount,
+  ENTRANCE_PATH,
+  ENTRANCE_SIT_SECONDS,
+  ENTRANCE_WALK_SPEED,
+  pathLength,
+  samplePath,
+} from "@/lib/three/entrance";
+import {
   buildAnimal,
   buildCabin,
   buildDeskDecor,
@@ -37,8 +45,17 @@ interface Props {
   visitorNpc?: CharacterId | null;
   visitorMode?: "offer" | "guide" | "cheer" | null;
   guideStep?: GuideStep | null;
+  /** true가 되면 내 캐릭터가 출입문에서 걸어 들어와 착석한다. 도중에 false가 되면 바로 착석(V2-P5-T02). */
+  entering?: boolean;
+  /** 입장 연출이 착석까지 끝나면 1회 호출 */
+  onEntranceDone?: () => void;
   onReady?: () => void;
 }
+
+const ENTRANCE_TOTAL_DISTANCE = pathLength(ENTRANCE_PATH);
+const ENTRANCE_WALK_SECONDS = ENTRANCE_TOTAL_DISTANCE / ENTRANCE_WALK_SPEED;
+/** 출입문이 안쪽으로 열리는 최대 각도 */
+const DOOR_OPEN_ANGLE = 1.25;
 
 const BASE_FOV = 50;
 const THIRD_PERSON_POS = new THREE.Vector3(0, 6.2, 8.8);
@@ -52,6 +69,12 @@ function sitDown(animal: THREE.Object3D, seat: Seat) {
     const leg = animal.getObjectByName(name);
     if (leg) leg.rotation.x = -Math.PI / 2;
   });
+}
+
+/** 각도를 가장 짧은 방향으로 보간한다(±π 경계에서 한 바퀴 도는 것 방지). */
+function lerpAngle(from: number, to: number, alpha: number) {
+  const diff = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  return from + diff * alpha;
 }
 
 function setSeatedLegs(animal: THREE.Object3D, seated: boolean) {
@@ -68,6 +91,8 @@ export default function LibraryCanvas({
   visitorNpc = null,
   visitorMode = null,
   guideStep = null,
+  entering = false,
+  onEntranceDone,
   onReady,
 }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -77,10 +102,18 @@ export default function LibraryCanvas({
   const visitorModeRef = useRef(visitorMode);
   const guideStepRef = useRef(guideStep);
   const onReadyRef = useRef(onReady);
+  const enteringRef = useRef(entering);
+  const onEntranceDoneRef = useRef(onEntranceDone);
 
   useEffect(() => {
     viewRef.current = view;
   }, [view]);
+  useEffect(() => {
+    enteringRef.current = entering;
+  }, [entering]);
+  useEffect(() => {
+    onEntranceDoneRef.current = onEntranceDone;
+  }, [onEntranceDone]);
   useEffect(() => {
     phaseRef.current = phase;
   }, [phase]);
@@ -186,6 +219,85 @@ export default function LibraryCanvas({
     const npcRigs = npcs.map((npc, i) => rig(npc, npcIds[i], NPC_SEATS[i], SEATED_Y));
     const playerRig = rig(player, characterId, PLAYER_SEAT, SEATED_Y);
     scene.add(buildDeskDecor());
+
+    const leftDoor = cabin.getObjectByName("door-left");
+    const rightDoor = cabin.getObjectByName("door-right");
+    const setDoors = (amount: number) => {
+      if (leftDoor) leftDoor.rotation.y = amount * DOOR_OPEN_ANGLE;
+      if (rightDoor) rightDoor.rotation.y = -amount * DOOR_OPEN_ANGLE;
+    };
+
+    // ── 입장 연출 상태 (V2-P5-T02) ──
+    let entranceStart: number | null = null;
+    let entranceDoneSignaled = false;
+    let playerAway = false;
+
+    /** 입장 연출 중이면 내 캐릭터를 움직이고 true를 돌려준다. */
+    const updateEntrance = (t: number): boolean => {
+      if (!enteringRef.current) {
+        entranceStart = null;
+        if (playerAway) {
+          // 건너뛰기 등으로 연출이 중간에 끝나면 즉시 착석
+          sitDown(player, PLAYER_SEAT);
+          setDoors(0);
+          playerAway = false;
+        }
+        return false;
+      }
+
+      if (entranceStart === null) {
+        entranceStart = t;
+        entranceDoneSignaled = false;
+      }
+
+      if (reducedMotion) {
+        if (!entranceDoneSignaled) {
+          sitDown(player, PLAYER_SEAT);
+          setDoors(0);
+          entranceDoneSignaled = true;
+          onEntranceDoneRef.current?.();
+        }
+        return false;
+      }
+
+      const elapsed = t - entranceStart;
+      setDoors(doorOpenAmount(elapsed));
+
+      if (elapsed < ENTRANCE_WALK_SECONDS) {
+        playerAway = true;
+        const sample = samplePath(ENTRANCE_PATH, elapsed * ENTRANCE_WALK_SPEED);
+        player.position.set(sample.x, 0.34 + Math.abs(Math.sin(t * 7)) * 0.04, sample.z);
+        player.rotation.y = lerpAngle(player.rotation.y, sample.heading, 0.2);
+        const swing = Math.sin(t * 7) * 0.5;
+        const legLeft = player.getObjectByName("leg-left");
+        const legRight = player.getObjectByName("leg-right");
+        if (legLeft) legLeft.rotation.x = swing;
+        if (legRight) legRight.rotation.x = -swing;
+        ease(playerRig.left, -swing * 0.7, -0.1, 0.2);
+        ease(playerRig.right, swing * 0.7, 0.1, 0.2);
+        ease(playerRig.head, 0.05, 0, 0.08);
+        return true;
+      }
+
+      // 의자 뒤에서 자리로 들어가며 앉기
+      const end = ENTRANCE_PATH[ENTRANCE_PATH.length - 1];
+      const s = Math.min(1, (elapsed - ENTRANCE_WALK_SECONDS) / ENTRANCE_SIT_SECONDS);
+      player.position.x = THREE.MathUtils.lerp(end.x, PLAYER_SEAT.x, s);
+      player.position.z = THREE.MathUtils.lerp(end.z, PLAYER_SEAT.z, s);
+      player.position.y = THREE.MathUtils.lerp(0.34, SEATED_Y, s);
+      player.rotation.y = lerpAngle(player.rotation.y, PLAYER_SEAT.rotY, 0.25);
+      setSeatedLegs(player, s > 0.5);
+      ease(playerRig.left, -1.1, -0.1, 0.15);
+      ease(playerRig.right, -1.1, 0.1, 0.15);
+
+      if (s >= 1 && !entranceDoneSignaled) {
+        sitDown(player, PLAYER_SEAT);
+        playerAway = false;
+        entranceDoneSignaled = true;
+        onEntranceDoneRef.current?.();
+      }
+      return s < 1;
+    };
 
     let scheduler = createNpcScheduler(
       npcRigs.length,
@@ -307,8 +419,14 @@ export default function LibraryCanvas({
         desiredTarget.copy(THIRD_PERSON_POS).addScaledVector(dir, 8);
       }
 
-      camera.position.lerp(desiredPosition, 0.1);
-      lookTarget.lerp(desiredTarget, 0.18);
+      if (enteringRef.current && entranceStart === null && !reducedMotion) {
+        // 입장 연출 첫 프레임: 카메라를 3인칭 위치로 바로 옮겨 문에서 들어오는 장면부터 보이게 한다.
+        camera.position.copy(desiredPosition);
+        lookTarget.copy(desiredTarget);
+      } else {
+        camera.position.lerp(desiredPosition, 0.1);
+        lookTarget.lerp(desiredTarget, 0.18);
+      }
       camera.lookAt(lookTarget);
       renderer.domElement.style.cursor = dragging ? "grabbing" : "grab";
 
@@ -410,14 +528,20 @@ export default function LibraryCanvas({
       });
 
       // 내 캐릭터 애니메이션
-      playerRig.root.position.y = playerRig.baseY + Math.sin(t * 2) * 0.005;
       if (playerRig.tail) playerRig.tail.rotation.y = Math.sin(t * 4) * 0.3;
       const pBlink = t % 4 < 0.12 ? 0.12 : 1;
       playerRig.eyes.forEach((e) => {
         e.scale.y = pBlink;
       });
 
-      if (vMode === "guide" && gStep) {
+      const playerEntering = updateEntrance(t);
+      if (!playerEntering) {
+        playerRig.root.position.y = playerRig.baseY + Math.sin(t * 2) * 0.005;
+      }
+
+      if (playerEntering) {
+        // 입장 연출 중: 걷기·착석 동작은 updateEntrance가 처리
+      } else if (vMode === "guide" && gStep) {
         applyGuideAction(playerRig, gStep, t);
       } else if (vMode === "cheer" || vMode === "offer") {
         // 다가온 NPC를 바라봄

@@ -26,6 +26,7 @@ import { useNpcInteractions } from "@/hooks/useNpcInteractions";
 import { usePlannerTodos } from "@/hooks/usePlannerTodos";
 import { useStudyTimer } from "@/hooks/useStudyTimer";
 import { useTabLeader } from "@/hooks/useTabLeader";
+import { decideEntryFlow, studyActionOnConfirm } from "@/lib/entry/flow";
 import type { CharacterId } from "@/lib/storage/schema";
 import { getBrowserStorage, readEntry, writeEntry } from "@/lib/storage/store";
 import { isWebGLSupported } from "@/lib/three/webgl";
@@ -52,6 +53,10 @@ export default function CozyLibraryExperience() {
   const [viewMode, setViewMode] = useState<ViewMode>("first-person");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirm, setConfirm] = useState<ConfirmState>(null);
+  /** 3인칭 입장 연출 재생 중(V2-P5-T02) */
+  const [walkingIn, setWalkingIn] = useState(false);
+  /** "도서관 사이클을 시작할까요?" 확인 창(V2-P5-T03, D-038) */
+  const [startPrompt, setStartPrompt] = useState(false);
 
   const { isLeader } = useTabLeader();
   const audio = useAsmrAudio();
@@ -84,7 +89,7 @@ export default function CozyLibraryExperience() {
     characterId: activeCharacterId,
     breakId,
     breakRemainingSeconds: cycle.remainingSeconds,
-    hasBlockingPopup: Boolean(confirm || settingsOpen),
+    hasBlockingPopup: Boolean(confirm || settingsOpen || startPrompt || walkingIn),
     isActiveTab: isLeader,
   });
 
@@ -113,12 +118,48 @@ export default function CozyLibraryExperience() {
 
   useEffect(() => {
     if (!pendingEntry || !sceneReady) return;
+    const flow = decideEntryFlow({
+      kind: pendingEntry,
+      cycleStarted: cycle.started,
+      is3dSupported,
+      isLeader,
+    });
     setEntered(true);
-    if (pendingEntry === "first" || !cycle.started) {
-      cycle.start();
-    }
+    // 입장 때 3인칭으로 보여주는 것은 사용자의 시점 선택이 아니므로 저장하지 않는다(D-038).
+    if (flow.showThirdPerson) setViewMode("third-person");
+    setWalkingIn(flow.walkIn);
+    setStartPrompt(flow.promptStart && !flow.walkIn);
+    // 이미 사이클이 돌고 있는 재입장은 기존처럼 바로 환경음을 이어서 재생한다.
+    if (cycle.started && isLeader) audio.startAmbient();
     setPendingEntry(null);
-  }, [pendingEntry, sceneReady, cycle]);
+  }, [pendingEntry, sceneReady, cycle, is3dSupported, isLeader, audio]);
+
+  /** 입장 연출이 끝나거나 `건너뛰기`를 누르면 착석 후 시작 확인 창을 띄운다. */
+  const handleEntranceDone = useCallback(() => {
+    setWalkingIn(false);
+    setStartPrompt(true);
+  }, []);
+
+  /** 도서관 사이클 시작: 집중부터 실행, 1인칭 전환, 저장된 설정대로 환경음 재생(D-038) */
+  const startCycleSession = useCallback(
+    (withStudy: boolean) => {
+      if (!isLeader) return;
+      cycle.start();
+      audio.startAmbient();
+      handleViewModeChange("first-person");
+      if (withStudy) {
+        const action = studyActionOnConfirm(study.status);
+        if (action === "start") study.start();
+        else if (action === "resume") study.resume();
+      }
+    },
+    [audio, cycle, handleViewModeChange, isLeader, study],
+  );
+
+  /** 사이클 시작 전 대기 상태에서 순공 타이머를 시작하면 1인칭으로 전환한다(D-038). */
+  const switchToDeskIfWaiting = useCallback(() => {
+    if (!cycle.started) handleViewModeChange("first-person");
+  }, [cycle.started, handleViewModeChange]);
 
   const handleEnter = useCallback(() => {
     if (!character.selectedCharacterId) return;
@@ -141,11 +182,13 @@ export default function CozyLibraryExperience() {
   const backgroundScene = is3dSupported ? (
     <LibraryCanvas
       view={cameraView}
-      phase={entered ? cycle.phase : "idle"}
+      phase={entered && cycle.started ? cycle.phase : "idle"}
       characterId={activeCharacterId}
       visitorNpc={entered ? npc.visitorNpc : null}
       visitorMode={entered ? npc.visitorMode : null}
       guideStep={entered ? npc.guideStep : null}
+      entering={entered && walkingIn}
+      onEntranceDone={handleEntranceDone}
       onReady={handleSceneReady}
     />
   ) : (
@@ -206,7 +249,17 @@ export default function CozyLibraryExperience() {
   }
 
   let bottomLayer = undefined;
-  if (!isLeader) {
+  if (walkingIn) {
+    bottomLayer = (
+      <button
+        type="button"
+        onClick={handleEntranceDone}
+        className="panel-dark rounded-full px-4 py-2 text-xs font-medium shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter-yellow"
+      >
+        건너뛰기
+      </button>
+    );
+  } else if (!isLeader) {
     bottomLayer = (
       <div
         role="status"
@@ -252,7 +305,20 @@ export default function CozyLibraryExperience() {
   }
 
   let overlay = undefined;
-  if (confirm) {
+  if (startPrompt) {
+    overlay = (
+      <ConfirmDialog
+        message={CONFIRM_COPY.startCycle.message}
+        confirmLabel={CONFIRM_COPY.startCycle.confirmLabel}
+        cancelLabel={CONFIRM_COPY.startCycle.cancelLabel}
+        onConfirm={() => {
+          setStartPrompt(false);
+          startCycleSession(true);
+        }}
+        onCancel={() => setStartPrompt(false)}
+      />
+    );
+  } else if (confirm) {
     const copy =
       confirm.kind === "add-todo"
         ? CONFIRM_COPY.addTodo
@@ -309,6 +375,8 @@ export default function CozyLibraryExperience() {
           phase={cycle.phase}
           remainingSeconds={cycle.remainingSeconds}
           isRunning={cycle.isRunning}
+          started={cycle.started}
+          onStart={() => startCycleSession(false)}
           onPause={cycle.pause}
           onResume={cycle.resume}
           onResetPhase={cycle.resetPhase}
@@ -318,9 +386,23 @@ export default function CozyLibraryExperience() {
         <StudyTimer
           elapsedSeconds={study.elapsedSeconds}
           status={study.status}
-          onStart={isLeader ? study.start : () => {}}
+          onStart={
+            isLeader
+              ? () => {
+                  study.start();
+                  switchToDeskIfWaiting();
+                }
+              : () => {}
+          }
           onPause={isLeader ? study.pause : () => {}}
-          onResume={isLeader ? study.resume : () => {}}
+          onResume={
+            isLeader
+              ? () => {
+                  study.resume();
+                  switchToDeskIfWaiting();
+                }
+              : () => {}
+          }
           onResetRequest={isLeader ? () => setConfirm({ kind: "reset-study" }) : () => {}}
         />
       }

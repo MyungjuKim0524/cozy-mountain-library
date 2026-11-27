@@ -31,6 +31,11 @@ export const CONFIRM_COPY = {
     message: "나의 순공 시간을 00:00:00으로 되돌릴까요?",
     confirmLabel: "초기화",
   },
+  startCycle: {
+    message: "도서관 사이클을 시작할까요?",
+    confirmLabel: "네",
+    cancelLabel: "아니요",
+  },
   changeCharacter: {
     message: "캐릭터를 변경할까요? 현재 타이머와 할 일은 그대로 유지돼요.",
     confirmLabel: "변경하기",

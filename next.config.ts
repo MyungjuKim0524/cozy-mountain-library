@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // 에이전트 지침은 AGENTS.md 하나로 관리한다(D-008, D-039). next dev의 자동 블록 추가를 끈다.
+  agentRules: false,
   async headers() {
     return [{
       source: "/:path*",

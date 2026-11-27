@@ -26,6 +26,8 @@ export function useAsmrAudio(trackSources?: AmbientTrackSources) {
   const sourcesRef = useRef<AudioScheduledSourceNode[]>([]);
   const mediaElsRef = useRef<Partial<Record<AmbientId, HTMLAudioElement>>>({});
   const initializedRef = useRef(false);
+  /** 환경음 재생 허용. 도서관 사이클 시작 또는 소리 패널 직접 조작 전에는 무음(D-038). 종소리와는 무관. */
+  const ambientActiveRef = useRef(false);
 
   const [soundState, setSoundState] = useState<SoundState>(() => DEFAULTS.sound());
   const stateRef = useRef<SoundState>(soundState);
@@ -35,12 +37,13 @@ export function useAsmrAudio(trackSources?: AmbientTrackSources) {
     const context = contextRef.current;
     for (const id of AMBIENT_IDS) {
       const track = state.ambient[id];
-      const effective = track.enabled ? track.volume / 100 : 0;
+      const audible = track.enabled && ambientActiveRef.current;
+      const effective = audible ? track.volume / 100 : 0;
 
       const media = mediaElsRef.current[id];
       if (media) {
         media.volume = effective;
-        if (track.enabled && initializedRef.current) {
+        if (audible && initializedRef.current) {
           void media.play().catch(() => {});
         } else {
           media.pause();
@@ -141,8 +144,17 @@ export function useAsmrAudio(trackSources?: AmbientTrackSources) {
     [syncAudioNodes],
   );
 
+  /** 저장된 소리 설정대로 환경음 재생을 시작한다(도서관 사이클 시작 시, D-038). */
+  const startAmbient = useCallback(() => {
+    ambientActiveRef.current = true;
+    initialize();
+    syncAudioNodes(stateRef.current);
+  }, [initialize, syncAudioNodes]);
+
   const toggleAmbient = useCallback(
     (id: AmbientId, enabled: boolean) => {
+      // 소리 패널을 직접 조작하면 사이클 시작 전이라도 재생한다(D-038).
+      ambientActiveRef.current = true;
       initialize();
       commit(toggleAmbientTrack(stateRef.current, id, enabled));
     },
@@ -151,6 +163,7 @@ export function useAsmrAudio(trackSources?: AmbientTrackSources) {
 
   const setAmbientVolume = useCallback(
     (id: AmbientId, volume: number) => {
+      ambientActiveRef.current = true;
       initialize();
       commit(setAmbientTrackVolume(stateRef.current, id, volume));
     },
@@ -211,6 +224,7 @@ export function useAsmrAudio(trackSources?: AmbientTrackSources) {
     setBellVolume,
     playBell,
     initialize,
+    startAmbient,
     volumes,
     setVolume,
   };

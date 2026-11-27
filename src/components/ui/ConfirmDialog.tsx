@@ -9,11 +9,20 @@ export type ConfirmDialogProps = {
   /** 할 일 추가·삭제 시 해당 내용 */
   detail?: string;
   confirmLabel: string;
+  /** 기본값 "취소" */
+  cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
-export function ConfirmDialog({ message, detail, confirmLabel, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  message,
+  detail,
+  confirmLabel,
+  cancelLabel = CONFIRM_COPY.cancelLabel,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
   return (
     <ModalShell
       role="alertdialog"
@@ -43,7 +52,7 @@ export function ConfirmDialog({ message, detail, confirmLabel, onConfirm, onCanc
           onClick={onCancel}
           data-autofocus
         >
-          {CONFIRM_COPY.cancelLabel}
+          {cancelLabel}
         </ActionButton>
       </div>
     </ModalShell>
