@@ -33,7 +33,7 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 | 27 | [V2-P5-T01](../archive/phases/v2-p5-entry-flow/V2-P5-T01.md) — 입장 흐름 정책 확정(D-038) | 완료 | Phase 4 |
 | 28 | [V2-P5-T02](../archive/phases/v2-p5-entry-flow/V2-P5-T02.md) — 3인칭 입장 연출 | 완료 | V2-P5-T01 |
 | 29 | [V2-P5-T03](../archive/phases/v2-p5-entry-flow/V2-P5-T03.md) — 사이클 시작 확인과 타이머·시점·환경음 연동 | 완료 | V2-P5-T02 |
-| 30 | [V2-P6-T01](phases/v2-p6-design-system/V2-P6-T01.md) — 디자인 시스템 결정 기록과 문서 동기화 | 대기 | 없음 |
+| 30 | [V2-P6-T01](phases/v2-p6-design-system/V2-P6-T01.md) — 디자인 시스템 결정 기록과 문서 동기화 | 완료 | 없음 |
 | 31 | [V2-P6-T02](phases/v2-p6-design-system/V2-P6-T02.md) — 토큰·글꼴 기반 구축 | 대기 | V2-P6-T01 |
 | 32 | [V2-P6-T03](phases/v2-p6-design-system/V2-P6-T03.md) — 기본 컴포넌트(버튼·모달·포커스) 전환 | 대기 | V2-P6-T02 |
 | 33 | [V2-P6-T04](phases/v2-p6-design-system/V2-P6-T04.md) — 상단 띠 유리 전환 | 대기 | V2-P6-T03 |
@@ -41,6 +41,18 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 | 35 | [V2-P6-T06](phases/v2-p6-design-system/V2-P6-T06.md) — 입장 화면 전환 | 대기 | V2-P6-T03 |
 | 36 | [V2-P6-T07](phases/v2-p6-design-system/V2-P6-T07.md) — 3D 조명·재질과 정지 화면 색 정렬 | 대기 | V2-P6-T02(V2-P6-T04 이후 권장) |
 | 37 | [V2-P6-T08](phases/v2-p6-design-system/V2-P6-T08.md) — 레거시 정리와 전체 검증 | 대기 | V2-P6-T04, V2-P6-T05, V2-P6-T06, V2-P6-T07 |
+| 38 | [V2-P7-T01](phases/v2-p7-account-sync/V2-P7-T01.md) — 2차 기획 확정과 문서 반영 | 대기 | Phase 6(디자인 시스템 적용) |
+| 39 | [V2-P7-T02](phases/v2-p7-account-sync/V2-P7-T02.md) — 배포 가능한 빌드 명령 정리 | 대기 | V2-P7-T01 |
+| 40 | [V2-P7-T03](phases/v2-p7-account-sync/V2-P7-T03.md) — 새 Supabase 프로젝트와 개발 환경 | 대기 | V2-P7-T01 |
+| 41 | [V2-P7-T04](phases/v2-p7-account-sync/V2-P7-T04.md) — 2차 스키마와 RLS | 대기 | V2-P7-T03 |
+| 42 | [V2-P7-T05](phases/v2-p7-account-sync/V2-P7-T05.md) — Google 로그인과 계정 메뉴 | 대기 | V2-P7-T04 |
+| 43 | [V2-P7-T06](phases/v2-p7-account-sync/V2-P7-T06.md) — 서버 저장과 첫 로그인 데이터 옮기기 | 대기 | V2-P7-T05 |
+| 44 | [V2-P7-T07](phases/v2-p7-account-sync/V2-P7-T07.md) — 공부 기록 저장과 간단 통계 | 대기 | V2-P7-T06 |
+| 45 | [V2-P8-T01](phases/v2-p8-checkout-diary/V2-P8-T01.md) — 퇴실하기와 도서관 퇴장 연출 | 대기 | V2-P7-T07 |
+| 46 | [V2-P8-T02](phases/v2-p8-checkout-diary/V2-P8-T02.md) — 3D 침실 장면 | 대기 | V2-P8-T01 |
+| 47 | [V2-P8-T03](phases/v2-p8-checkout-diary/V2-P8-T03.md) — AI 회고 문장 서버 엔드포인트 | 대기 | V2-P7-T04, V2-P7-T05 |
+| 48 | [V2-P8-T04](phases/v2-p8-checkout-diary/V2-P8-T04.md) — 오늘의 일기 카드와 종료 화면 | 대기 | V2-P8-T02, V2-P8-T03 |
+| 49 | [V2-P8-T05](phases/v2-p8-checkout-diary/V2-P8-T05.md) — 2차 검증·보안 점검·배포 | 대기 | V2-P8-T04, V2-P7-T02 |
 
 각 Task는 사용자의 명시적 승인으로 하나씩 활성화한다.
 
@@ -51,3 +63,5 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 2026-11-27: 사용자 요청(입장 연출, 사이클 시작 확인, 환경음 자동 재생)으로 Phase 5(`V2-P5-T01`~`T03`)를 추가했다(D-038). 세 Task는 사용자 요청으로 함께 승인되어 순서대로 진행한다.
 
 2026-11-27: 사용자 요청으로 Phase 6(`V2-P6-T01`~`T08`, 디자인 시스템 적용)을 등록했다. 근거는 `docs/DESIGN.md`, `docs/DESIGN_IMPROVEMENT_PLAN.md`다. 등록만 승인되었으며, 각 Task는 사용자가 지시할 때 하나씩 활성화한다.
+
+2026-11-27: 2차 개발(사용자 결정 D-041~D-043)을 Phase 7(`V2-P7-T01`~`T07`, 로그인·서버 저장)과 Phase 8(`V2-P8-T01`~`T05`, 퇴실 연출·AI 일기 카드)로 등록했다. 새 화면을 새 디자인 규칙으로 만들기 위해 Phase 6(디자인 시스템 적용) 뒤에 둔다. 각 Task는 사용자 승인으로 하나씩 활성화한다.
