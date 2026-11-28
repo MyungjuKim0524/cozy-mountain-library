@@ -10,7 +10,7 @@
 ## 브라우저 검증 스크립트(헤드리스 Chrome CDP)
 - 준비
   1. `npm run build` 후 `npx next start -p 3005`로 서버를 띄운다.
-  2. Chrome을 검증 전용 프로필로 띄운다. 프로필은 **저장소 밖**에 둔다(예: `D:\Temp\<세션>\chrome-profile`).
+  2. Chrome을 검증 전용 프로필로 띄운다. 프로필은 **저장소 밖**에 둔다(예: `<저장소 밖 임시 폴더>/chrome-profile`).
      - GPU: `chrome.exe --headless=new --remote-debugging-port=9231 --user-data-dir=<저장소 밖 경로> --use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist about:blank`
      - GPU가 없는 환경: `--use-angle=swiftshader-webgl --enable-unsafe-swiftshader`
 - 스크립트는 탭을 하나만 쓴다. 빈 탭이 있으면 그 탭을 쓰고 끝나면 빈 탭으로 되돌리며, 없으면 새로 만들고 닫는다.

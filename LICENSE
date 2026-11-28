@@ -1,0 +1,50 @@
+Copyright (c) 2026 MyungjuKim0524. All rights reserved.
+
+This repository is published for viewing only. No license is granted to
+copy, modify, merge, publish, distribute, sublicense, sell, or otherwise use
+any part of this repository (source code, documentation, images, or other
+assets), in whole or in part, for any purpose, without the prior written
+permission of the copyright holder.
+
+Viewing the repository and creating forks on GitHub are allowed only to the
+extent required by the GitHub Terms of Service. Such a fork does not grant any
+additional rights.
+
+The background music tracks public/audio/lofi-autumn-in-the-corner-booth.mp3,
+public/audio/jazz-snow-on-the-cafe-glass.mp3 and
+public/audio/acoustic-before-the-light-returns.mp3 were generated with Google
+generative AI (Gemini). They carry C2PA content credentials and a SynthID
+watermark, which are kept intact. The bell sound
+public/audio/bell-playground-clockwork-10s.mp3 is the first 10 seconds of a track
+("Playground Clockwork") also generated with Gemini; its C2PA data was dropped
+because trimming invalidates the original signature.
+
+Third-party components keep their own licenses. npm dependencies are listed in
+package.json and package-lock.json. Fonts (Rubik, Plus Jakarta Sans,
+Noto Sans KR, Nanum Pen Script) are fetched at build time through next/font
+and are licensed under the SIL Open Font License 1.1.
+
+---
+
+저작권 (c) 2026 MyungjuKim0524. 모든 권리 보유.
+
+이 저장소는 열람용으로만 공개합니다. 저작권자의 사전 서면 허락 없이는
+이 저장소의 어떤 부분(소스 코드, 문서, 이미지, 기타 자산)도 목적과
+관계없이 전부 또는 일부를 복제, 수정, 병합, 게시, 배포, 재허락, 판매하거나
+달리 이용할 수 없습니다.
+
+GitHub에서 저장소를 열람하고 fork를 만드는 것은 GitHub 이용약관이 요구하는
+범위 안에서만 허용되며, 그로써 추가 권리가 생기지 않습니다.
+
+배경 음악 public/audio/lofi-autumn-in-the-corner-booth.mp3(로파이),
+public/audio/jazz-snow-on-the-cafe-glass.mp3(재즈),
+public/audio/acoustic-before-the-light-returns.mp3(어쿠스틱)는 Google 생성형
+AI(제미나이)로 만들었습니다. 파일에 든 C2PA 출처 정보와 SynthID 워터마크는
+지우지 않았습니다. 종소리 public/audio/bell-playground-clockwork-10s.mp3는
+제미나이로 만든 음원 "Playground Clockwork"의 앞 10초입니다. 잘라 내면
+원본 서명이 무효가 되므로 C2PA 정보는 뺐습니다.
+
+제3자 구성 요소는 각자의 라이선스를 따릅니다. npm 의존성은 package.json과
+package-lock.json에 있고, 글꼴(Rubik, Plus Jakarta Sans, Noto Sans KR,
+Nanum Pen Script)은 빌드 때 next/font로 받으며 SIL Open Font License 1.1을
+따릅니다.

@@ -48,20 +48,27 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 | 42 | [V2-P9-T08](phases/v2-p9-prerelease/V2-P9-T08.md) — 움직임 줄이기 입장 때 `건너뛰기` 깜빡임 제거(발견 #19) | 완료 | V2-P9-T04 |
 | 43 | [V2-P9-T05](phases/v2-p9-prerelease/V2-P9-T05.md) — Phase 6 완료 기록 정정 | 완료 | V2-P9-T03 |
 | 44 | [V2-P9-T06](phases/v2-p9-prerelease/V2-P9-T06.md) — 디자인·제품·구조 문서 동기화 | 완료 | V2-P9-T04 |
-| 45 | [V2-P9-T07](phases/v2-p9-prerelease/V2-P9-T07.md) — 공개 준비와 공개 전환 | 대기 | V2-P9-T02~T06, V2-P9-T08, 사용자 공개 승인 |
-| 46 | [V2-P7-T08](phases/v2-p7-account-sync/V2-P7-T08.md) — 완료한 할 일 아래로 이동(D-048) | 대기 | Phase 6, Phase 9 |
-| 47 | [V2-P7-T01](phases/v2-p7-account-sync/V2-P7-T01.md) — 2차 기획 확정과 문서 반영 | 대기 | Phase 6(디자인 시스템 적용) |
-| 48 | [V2-P7-T02](phases/v2-p7-account-sync/V2-P7-T02.md) — 배포 가능한 빌드 명령 정리 | 대기 | V2-P7-T01 |
-| 49 | [V2-P7-T03](phases/v2-p7-account-sync/V2-P7-T03.md) — Neon 프로젝트와 개발 환경 | 대기 | V2-P7-T01 |
-| 50 | [V2-P7-T04](phases/v2-p7-account-sync/V2-P7-T04.md) — 2차 스키마와 사용자별 접근 제한 | 대기 | V2-P7-T03 |
-| 51 | [V2-P7-T05](phases/v2-p7-account-sync/V2-P7-T05.md) — Google 로그인(Neon Auth)과 계정 메뉴 | 대기 | V2-P7-T04 |
-| 52 | [V2-P7-T06](phases/v2-p7-account-sync/V2-P7-T06.md) — 서버 저장과 첫 로그인 데이터 옮기기 | 대기 | V2-P7-T05 |
-| 53 | [V2-P7-T07](phases/v2-p7-account-sync/V2-P7-T07.md) — 순공 기록 저장과 통계 화면 | 대기 | V2-P7-T06 |
-| 54 | [V2-P8-T01](phases/v2-p8-checkout-diary/V2-P8-T01.md) — 퇴실하기와 도서관 퇴장 연출 | 대기 | V2-P7-T07 |
-| 55 | [V2-P8-T02](phases/v2-p8-checkout-diary/V2-P8-T02.md) — 3D 침실 장면 | 대기 | V2-P8-T01 |
-| 56 | [V2-P8-T03](phases/v2-p8-checkout-diary/V2-P8-T03.md) — AI 일기 문장 서버 엔드포인트 | 대기 | V2-P7-T04, V2-P7-T05 |
-| 57 | [V2-P8-T04](phases/v2-p8-checkout-diary/V2-P8-T04.md) — 오늘의 일기 카드와 종료 화면 | 대기 | V2-P8-T02, V2-P8-T03 |
-| 58 | [V2-P8-T05](phases/v2-p8-checkout-diary/V2-P8-T05.md) — 2차 검증·보안 점검·배포 | 대기 | V2-P8-T04, V2-P7-T02 |
+| 45 | [V2-P7-T08](phases/v2-p7-account-sync/V2-P7-T08.md) — 완료한 할 일 아래로 이동(D-048) | 완료 | Phase 6, V2-P9-T08(D-058로 당김) |
+| 46 | [V2-P9-T09](phases/v2-p9-prerelease/V2-P9-T09.md) — 환경음 개선(빗소리 + 배경 음악 하나 고르기, D-068로 범위 변경) | 완료 | V2-P9-T08 |
+| 47 | [V2-P9-T10](phases/v2-p9-prerelease/V2-P9-T10.md) — 3D 산장 정리(복층·계단, 벽난로 원뿔 제거, D-060) | 완료 | 없음(사용자 지적) |
+| 48 | [V2-P9-T11](phases/v2-p9-prerelease/V2-P9-T11.md) — 공개 전 모바일·입장 사용성 정비 | 완료 | V2-P9-T04, V2-P9-T08, V2-P9-T10 |
+| 49 | [V2-P9-T12](phases/v2-p9-prerelease/V2-P9-T12.md) — 휴식 NPC·종소리 대기·산장 조명과 입구 정비(D-065~D-067) | 완료 | V2-P9-T09, V2-P9-T10, V2-P9-T11 |
+| 50 | [V2-P9-T13](phases/v2-p9-prerelease/V2-P9-T13.md) — 창을 닫으면 두 타이머 정지, 재입장 때 켤지 묻기(D-070) | 완료 | V2-P9-T12 |
+| 51 | [V2-P9-T14](phases/v2-p9-prerelease/V2-P9-T14.md) — 1분 스트레칭 근접 시점(D-071) | 완료 | V2-P9-T12, V2-P9-T13 |
+| 52 | [V2-P9-T15](phases/v2-p9-prerelease/V2-P9-T15.md) — 화면을 보지 않던 사이 집중이 시작돼도 순공 확인 띄우기(D-066 보완) | 완료 | V2-P9-T12 |
+| 53 | [V2-P9-T07](phases/v2-p9-prerelease/V2-P9-T07.md) — 공개 준비와 공개 전환 | 진행 중(공개 전 점검 통과, 공개 전환 대기) | V2-P9-T02~T06, V2-P9-T08~T15, V2-P7-T08, 사용자 공개 승인 |
+| 54 | [V2-P7-T01](phases/v2-p7-account-sync/V2-P7-T01.md) — 2차 기획 확정과 문서 반영 | 대기 | Phase 6(디자인 시스템 적용) |
+| 55 | [V2-P7-T02](phases/v2-p7-account-sync/V2-P7-T02.md) — 배포 가능한 빌드 명령 정리 | 대기 | V2-P7-T01 |
+| 56 | [V2-P7-T03](phases/v2-p7-account-sync/V2-P7-T03.md) — Neon 프로젝트와 개발 환경 | 대기 | V2-P7-T01 |
+| 57 | [V2-P7-T04](phases/v2-p7-account-sync/V2-P7-T04.md) — 2차 스키마와 사용자별 접근 제한 | 대기 | V2-P7-T03 |
+| 58 | [V2-P7-T05](phases/v2-p7-account-sync/V2-P7-T05.md) — Google 로그인(Neon Auth)과 계정 메뉴 | 대기 | V2-P7-T04 |
+| 59 | [V2-P7-T06](phases/v2-p7-account-sync/V2-P7-T06.md) — 서버 저장과 첫 로그인 데이터 옮기기 | 대기 | V2-P7-T05 |
+| 60 | [V2-P7-T07](phases/v2-p7-account-sync/V2-P7-T07.md) — 순공 기록 저장과 통계 화면 | 대기 | V2-P7-T06 |
+| 61 | [V2-P8-T01](phases/v2-p8-checkout-diary/V2-P8-T01.md) — 퇴실하기와 도서관 퇴장 연출 | 대기 | V2-P7-T07 |
+| 62 | [V2-P8-T02](phases/v2-p8-checkout-diary/V2-P8-T02.md) — 3D 침실 장면 | 대기 | V2-P8-T01 |
+| 63 | [V2-P8-T03](phases/v2-p8-checkout-diary/V2-P8-T03.md) — AI 일기 문장 서버 엔드포인트 | 대기 | V2-P7-T04, V2-P7-T05 |
+| 64 | [V2-P8-T04](phases/v2-p8-checkout-diary/V2-P8-T04.md) — 오늘의 일기 카드와 종료 화면 | 대기 | V2-P8-T02, V2-P8-T03 |
+| 65 | [V2-P8-T05](phases/v2-p8-checkout-diary/V2-P8-T05.md) — 2차 검증·보안 점검·배포 | 대기 | V2-P8-T04, V2-P7-T02 |
 
 각 Task는 사용자의 명시적 승인으로 하나씩 활성화한다.
 
@@ -79,3 +86,11 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 2026-11-27: 공개 전 종합 검수 결과(발견 18건)와 사용자 지시로 Phase 9(`V2-P9-T01`~`T07`, 공개 전 정비)를 등록하고 Phase 7(`V2-P7-T08`) 앞에 두었다. `V2-P9-T01`은 사용자 직접 지시로 완료했다. 나머지는 사용자 승인으로 하나씩 활성화한다.
 
 2026-11-28: `V2-P9-T04` 검증 중 찾은 발견 #19(움직임 줄이기 입장 때 `건너뛰기` 깜빡임)를 사용자 결정으로 `V2-P9-T08`에 등록하고 `V2-P9-T05` 앞에 두었다.
+
+2026-11-28: 사용자 확인 중 나온 요청으로 `V2-P7-T08`(완료한 할 일 아래로 이동)을 Phase 9 중에 당겨 진행했고(D-058), 환경음 개선 `V2-P9-T09`를 등록했다. 둘 다 `V2-P9-T07`(공개 전환) 앞에 둔다. 후보(미등록): 배경 음악 장르 고르기(재즈·잔잔함·크리스마스 등). 공개 뒤 Phase를 정해 등록한다.
+
+2026-11-28: 사용자 직접 확인 중 요청한 5개 항목(스트레칭 제안·쪽지 NPC 통일, 쪽지 동작 시간 표기, 종소리 동안 사이클 대기와 순공 타이머 시작 확인, 좌측 상단 조명 제거, 벽난로를 도서관 입구로 교체)을 사용자 승인으로 `V2-P9-T12`에 등록·활성화하고 `V2-P9-T07` 앞에 두었다.
+
+2026-11-28: 사용자 요청(재입장 때 사이클·순공을 켤지 묻기, 창을 닫으면 두 타이머 정지)과 (1분 스트레칭 동작을 화면에서 보기)를 사용자 결정과 함께 `V2-P9-T13`, `V2-P9-T14`로 등록하고 `V2-P9-T07` 앞에 두었다.
+
+2026-11-28: 사용자 지적(종소리 음량 0일 때 순공 확인이 뜨지 않음)을 재현해 결함(화면을 보지 않던 사이의 전환에서 순공 확인 누락)으로 `V2-P9-T15`에 등록하고 `V2-P9-T07` 앞에 두었다. 같은 때 사용자 결정으로 종소리 음량 0이어도 사이클 시작 확인 팝업은 추가하지 않는다.
