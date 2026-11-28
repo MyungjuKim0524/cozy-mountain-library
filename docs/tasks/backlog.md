@@ -59,18 +59,19 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 | 53 | [V2-P9-T07](../archive/phases/v2-p9-prerelease/V2-P9-T07.md) — 공개 준비와 공개 전환 | 완료 | V2-P9-T02~T06, V2-P9-T08~T15, V2-P7-T08, 사용자 공개 승인 |
 | 54 | [V2-P10-T01](../archive/phases/v2-p10-deploy/V2-P10-T01.md) — 배포용 빌드 정리(`V2-P7-T02` 대체, D-073) | 완료 | Phase 9 완료 |
 | 55 | [V2-P10-T02](../archive/phases/v2-p10-deploy/V2-P10-T02.md) — Vercel Hobby(무료) 연결·첫 배포와 확인(D-073) | 완료 | V2-P10-T01 |
-| 56 | [V2-P7-T01](phases/v2-p7-account-sync/V2-P7-T01.md) — 2차 기획 확정과 문서 반영 | 대기 | Phase 6(디자인 시스템 적용) |
+| 56 | [V2-P7-T01](phases/v2-p7-account-sync/V2-P7-T01.md) — 2차 기획 확정과 문서 반영 | 완료 | Phase 6(디자인 시스템 적용) |
 | 57 | [V2-P7-T02](phases/v2-p7-account-sync/V2-P7-T02.md) — 배포 가능한 빌드 명령 정리 | 대체(`V2-P10-T01`로 이동, D-073) | V2-P7-T01 |
 | 58 | [V2-P7-T03](phases/v2-p7-account-sync/V2-P7-T03.md) — Neon 프로젝트와 개발 환경 | 대기 | V2-P7-T01 |
 | 59 | [V2-P7-T04](phases/v2-p7-account-sync/V2-P7-T04.md) — 2차 스키마와 사용자별 접근 제한 | 대기 | V2-P7-T03 |
 | 60 | [V2-P7-T05](phases/v2-p7-account-sync/V2-P7-T05.md) — Google 로그인(Neon Auth)과 계정 메뉴 | 대기 | V2-P7-T04 |
-| 61 | [V2-P7-T06](phases/v2-p7-account-sync/V2-P7-T06.md) — 서버 저장과 첫 로그인 데이터 옮기기 | 대기 | V2-P7-T05 |
-| 62 | [V2-P7-T07](phases/v2-p7-account-sync/V2-P7-T07.md) — 순공 기록 저장과 통계 화면 | 대기 | V2-P7-T06 |
-| 63 | [V2-P8-T01](phases/v2-p8-checkout-diary/V2-P8-T01.md) — 퇴실하기와 도서관 퇴장 연출 | 대기 | V2-P7-T07 |
-| 64 | [V2-P8-T02](phases/v2-p8-checkout-diary/V2-P8-T02.md) — 3D 침실 장면 | 대기 | V2-P8-T01 |
-| 65 | [V2-P8-T03](phases/v2-p8-checkout-diary/V2-P8-T03.md) — AI 일기 문장 서버 엔드포인트 | 대기 | V2-P7-T04, V2-P7-T05 |
-| 66 | [V2-P8-T04](phases/v2-p8-checkout-diary/V2-P8-T04.md) — 오늘의 일기 카드와 종료 화면 | 대기 | V2-P8-T02, V2-P8-T03 |
-| 67 | [V2-P8-T05](phases/v2-p8-checkout-diary/V2-P8-T05.md) — 2차 검증·보안 점검·배포 | 대기 | V2-P8-T04, V2-P10-T01 |
+| 61 | [V2-P7-T09](phases/v2-p7-account-sync/V2-P7-T09.md) — DB·AI 공통 무료 예산 가드(D-078) | 대기 | V2-P7-T05 |
+| 62 | [V2-P7-T06](phases/v2-p7-account-sync/V2-P7-T06.md) — 서버 저장과 첫 로그인 데이터 옮기기 | 대기 | V2-P7-T09 |
+| 63 | [V2-P7-T07](phases/v2-p7-account-sync/V2-P7-T07.md) — 순공 기록 저장과 통계 화면 | 대기 | V2-P7-T06 |
+| 64 | [V2-P8-T01](phases/v2-p8-checkout-diary/V2-P8-T01.md) — 퇴실하기와 도서관 퇴장 연출 | 대기 | V2-P7-T07 |
+| 65 | [V2-P8-T02](phases/v2-p8-checkout-diary/V2-P8-T02.md) — 3D 침실 장면 | 대기 | V2-P8-T01 |
+| 66 | [V2-P8-T03](phases/v2-p8-checkout-diary/V2-P8-T03.md) — AI 일기 문장 서버 엔드포인트 | 대기 | V2-P7-T04, V2-P7-T05, V2-P7-T09 |
+| 67 | [V2-P8-T04](phases/v2-p8-checkout-diary/V2-P8-T04.md) — 오늘의 일기 카드와 종료 화면 | 대기 | V2-P8-T02, V2-P8-T03 |
+| 68 | [V2-P8-T05](phases/v2-p8-checkout-diary/V2-P8-T05.md) — 2차 검증·보안 점검·배포 | 대기 | V2-P8-T04, V2-P10-T01 |
 
 각 Task는 사용자의 명시적 승인으로 하나씩 활성화한다.
 
@@ -102,3 +103,7 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 2026-11-29: 사용자 결정으로 2차 개발 전에 1차 앱을 Vercel 무료(Hobby) 플랜으로 먼저 배포한다(D-073). Phase 10(`V2-P10-T01`·`T02`)을 등록하고 `V2-P7-T01` 앞에 두었다. `V2-P7-T02`는 `V2-P10-T01`로 대체했다. 활성화는 사용자 승인으로 한다.
 
 2026-11-29: Phase 10(1차 앱 Vercel 무료 Hobby 플랜 배포)을 마쳤다. 배포 주소 https://cozy-mountain-library.vercel.app . Phase 10 폴더를 `docs/archive/phases/v2-p10-deploy/`로 옮겼다. 다음 Task는 사용자 승인으로 활성화한다(순서상 `V2-P7-T01`).
+
+2026-11-29: `V2-P7-T01`(2차 기획 확정과 문서 반영)을 마쳤다. 공식 문서 확인 결과(D-074)와 AI 전송 동의(D-075)로 `V2-P8-T01`·`T03`·`T04` 범위를 보완했다. 다음 Task는 사용자 승인으로 활성화한다(순서상 `V2-P7-T03`).
+
+2026-11-29: 사용자 결정 D-077(Google 로그인 유지, 허용 목록, AI 조건 "사이클 3회 + 순공 2시간")과 요청 D-078(DB·AI 공통 무료 예산 가드)로 `V2-P7-T09`를 등록하고 `V2-P7-T05` 뒤에 두었다. `V2-P7-T06`·`V2-P8-T03`은 `V2-P7-T09`에 의존한다. 활성화는 사용자 승인으로 한다.

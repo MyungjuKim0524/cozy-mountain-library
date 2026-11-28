@@ -5,7 +5,7 @@
 
 ## 기술 스택
 - Next.js 16 단일 앱(App Router), React 19, strict TypeScript, Tailwind CSS 3, Three.js.
-- 1차 앱에는 서버·계정·DB가 없고 환경 변수 없이 실행된다. 데이터는 브라우저 `localStorage`에만 두고(`docs/DECISIONS.md` D-007), 접속 단위 휴식 이력만 `sessionStorage`에 둔다(D-022). 저장소 접근은 `src/lib/storage/`만 한다(D-033).
+- 1차 앱(현재 배포본)에는 서버·계정·DB가 없고 환경 변수 없이 실행된다. 이 문장은 1차 범위에만 적용한다. 2차(Phase 7·8)는 같은 앱에 Route Handler·Neon·Neon Auth·Gemini 무료 등급을 다시 들이며, 브라우저는 DB·AI에 직접 붙지 않는다(D-041, D-044, D-049). 경계는 `docs/ARCHITECTURE.md`·`docs/SECURITY.md`에 있다. 데이터는 브라우저 `localStorage`에만 두고(`docs/DECISIONS.md` D-007), 접속 단위 휴식 이력만 `sessionStorage`에 둔다(D-022). 저장소 접근은 `src/lib/storage/`만 한다(D-033).
 - Supabase 코드는 V2-P1-T05에서 삭제했다(D-010). 2차 DB 개발용 스키마·스크립트는 `supabase/`에 보존하며 1차 앱은 이를 참조하지 않는다(D-014, `supabase/README.md`). V2 이전 Supabase 프로젝트는 삭제되어 연결된 원격 DB가 없다(D-037). 2차 DB는 Vercel 연동 Neon 무료 플랜과 Neon Auth를 쓰며, 이유와 무료 한도 원칙은 D-044와 `docs/guides/database.md`에 있다. 아래 DB 안전 규칙은 2차 DB와 `supabase/` 자산 모두에 적용한다.
 - 사용 가능한 스크립트는 `package.json`에서 확인하고, 없는 명령을 지어내지 않는다.
 
