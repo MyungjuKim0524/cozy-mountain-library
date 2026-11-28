@@ -1,6 +1,6 @@
 # 디자인·UI/UX 개선 계획
 
-> 문서 상태: 완료 (2026-11-27) — Phase 6(`V2-P6-T01`~`T08`)으로 모두 수행했다. 실측과 다른 기록의 정정과 남은 보완은 공개 전 정비 Phase 9(`docs/tasks/phases/v2-p9-prerelease/`)에서 했다. 이 문서는 계획 당시 기록으로 보존한다.
+> 문서 상태: 완료 (2026-11-27) — Phase 6(`V2-P6-T01`~`T08`)으로 모두 수행했다. 실측과 다른 기록의 정정과 남은 보완은 공개 전 정비 Phase 9(`docs/archive/phases/v2-p9-prerelease/`)에서 했다. 이 문서는 계획 당시 기록으로 보존한다.
 > 기준: `docs/DESIGN.md`(디자인 시스템), `docs/product/SCREEN_DESIGN.md`(화면 구조·동작), `docs/product/PRODUCT_SPEC.md`(제품 동작 — 최우선)
 > Phase: `V2-P6` — 디자인 시스템 적용 (보관: `docs/archive/phases/v2-p6-design-system/`)
 

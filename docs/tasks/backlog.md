@@ -41,22 +41,22 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 | 35 | [V2-P6-T06](../archive/phases/v2-p6-design-system/V2-P6-T06.md) — 입장 화면 전환 | 완료 | V2-P6-T03 |
 | 36 | [V2-P6-T07](../archive/phases/v2-p6-design-system/V2-P6-T07.md) — 3D 조명·재질과 정지 화면 색 정렬 | 완료 | V2-P6-T02(V2-P6-T04 이후 권장) |
 | 37 | [V2-P6-T08](../archive/phases/v2-p6-design-system/V2-P6-T08.md) — 레거시 정리와 전체 검증 | 완료 | V2-P6-T04, V2-P6-T05, V2-P6-T06, V2-P6-T07 |
-| 38 | [V2-P9-T01](phases/v2-p9-prerelease/V2-P9-T01.md) — 사용자 직접 지시 정비(밝기·개발 서버·hover·캐릭터 격자 키, D-053~D-055) | 완료 | 없음 |
-| 39 | [V2-P9-T02](phases/v2-p9-prerelease/V2-P9-T02.md) — Phase 6과 정비 변경의 커밋 분리 | 완료 | V2-P9-T01, 사용자 커밋 승인 |
-| 40 | [V2-P9-T03](phases/v2-p9-prerelease/V2-P9-T03.md) — 검증 도구 정비(UI 감사·FPS 스크립트) | 완료 | V2-P9-T02 |
-| 41 | [V2-P9-T04](phases/v2-p9-prerelease/V2-P9-T04.md) — 화면 코드 일괄 수정과 브라우저 검증 | 완료 | V2-P9-T03 |
-| 42 | [V2-P9-T08](phases/v2-p9-prerelease/V2-P9-T08.md) — 움직임 줄이기 입장 때 `건너뛰기` 깜빡임 제거(발견 #19) | 완료 | V2-P9-T04 |
-| 43 | [V2-P9-T05](phases/v2-p9-prerelease/V2-P9-T05.md) — Phase 6 완료 기록 정정 | 완료 | V2-P9-T03 |
-| 44 | [V2-P9-T06](phases/v2-p9-prerelease/V2-P9-T06.md) — 디자인·제품·구조 문서 동기화 | 완료 | V2-P9-T04 |
+| 38 | [V2-P9-T01](../archive/phases/v2-p9-prerelease/V2-P9-T01.md) — 사용자 직접 지시 정비(밝기·개발 서버·hover·캐릭터 격자 키, D-053~D-055) | 완료 | 없음 |
+| 39 | [V2-P9-T02](../archive/phases/v2-p9-prerelease/V2-P9-T02.md) — Phase 6과 정비 변경의 커밋 분리 | 완료 | V2-P9-T01, 사용자 커밋 승인 |
+| 40 | [V2-P9-T03](../archive/phases/v2-p9-prerelease/V2-P9-T03.md) — 검증 도구 정비(UI 감사·FPS 스크립트) | 완료 | V2-P9-T02 |
+| 41 | [V2-P9-T04](../archive/phases/v2-p9-prerelease/V2-P9-T04.md) — 화면 코드 일괄 수정과 브라우저 검증 | 완료 | V2-P9-T03 |
+| 42 | [V2-P9-T08](../archive/phases/v2-p9-prerelease/V2-P9-T08.md) — 움직임 줄이기 입장 때 `건너뛰기` 깜빡임 제거(발견 #19) | 완료 | V2-P9-T04 |
+| 43 | [V2-P9-T05](../archive/phases/v2-p9-prerelease/V2-P9-T05.md) — Phase 6 완료 기록 정정 | 완료 | V2-P9-T03 |
+| 44 | [V2-P9-T06](../archive/phases/v2-p9-prerelease/V2-P9-T06.md) — 디자인·제품·구조 문서 동기화 | 완료 | V2-P9-T04 |
 | 45 | [V2-P7-T08](phases/v2-p7-account-sync/V2-P7-T08.md) — 완료한 할 일 아래로 이동(D-048) | 완료 | Phase 6, V2-P9-T08(D-058로 당김) |
-| 46 | [V2-P9-T09](phases/v2-p9-prerelease/V2-P9-T09.md) — 환경음 개선(빗소리 + 배경 음악 하나 고르기, D-068로 범위 변경) | 완료 | V2-P9-T08 |
-| 47 | [V2-P9-T10](phases/v2-p9-prerelease/V2-P9-T10.md) — 3D 산장 정리(복층·계단, 벽난로 원뿔 제거, D-060) | 완료 | 없음(사용자 지적) |
-| 48 | [V2-P9-T11](phases/v2-p9-prerelease/V2-P9-T11.md) — 공개 전 모바일·입장 사용성 정비 | 완료 | V2-P9-T04, V2-P9-T08, V2-P9-T10 |
-| 49 | [V2-P9-T12](phases/v2-p9-prerelease/V2-P9-T12.md) — 휴식 NPC·종소리 대기·산장 조명과 입구 정비(D-065~D-067) | 완료 | V2-P9-T09, V2-P9-T10, V2-P9-T11 |
-| 50 | [V2-P9-T13](phases/v2-p9-prerelease/V2-P9-T13.md) — 창을 닫으면 두 타이머 정지, 재입장 때 켤지 묻기(D-070) | 완료 | V2-P9-T12 |
-| 51 | [V2-P9-T14](phases/v2-p9-prerelease/V2-P9-T14.md) — 1분 스트레칭 근접 시점(D-071) | 완료 | V2-P9-T12, V2-P9-T13 |
-| 52 | [V2-P9-T15](phases/v2-p9-prerelease/V2-P9-T15.md) — 화면을 보지 않던 사이 집중이 시작돼도 순공 확인 띄우기(D-066 보완) | 완료 | V2-P9-T12 |
-| 53 | [V2-P9-T07](phases/v2-p9-prerelease/V2-P9-T07.md) — 공개 준비와 공개 전환 | 진행 중(공개 전 점검 통과, 공개 전환 대기) | V2-P9-T02~T06, V2-P9-T08~T15, V2-P7-T08, 사용자 공개 승인 |
+| 46 | [V2-P9-T09](../archive/phases/v2-p9-prerelease/V2-P9-T09.md) — 환경음 개선(빗소리 + 배경 음악 하나 고르기, D-068로 범위 변경) | 완료 | V2-P9-T08 |
+| 47 | [V2-P9-T10](../archive/phases/v2-p9-prerelease/V2-P9-T10.md) — 3D 산장 정리(복층·계단, 벽난로 원뿔 제거, D-060) | 완료 | 없음(사용자 지적) |
+| 48 | [V2-P9-T11](../archive/phases/v2-p9-prerelease/V2-P9-T11.md) — 공개 전 모바일·입장 사용성 정비 | 완료 | V2-P9-T04, V2-P9-T08, V2-P9-T10 |
+| 49 | [V2-P9-T12](../archive/phases/v2-p9-prerelease/V2-P9-T12.md) — 휴식 NPC·종소리 대기·산장 조명과 입구 정비(D-065~D-067) | 완료 | V2-P9-T09, V2-P9-T10, V2-P9-T11 |
+| 50 | [V2-P9-T13](../archive/phases/v2-p9-prerelease/V2-P9-T13.md) — 창을 닫으면 두 타이머 정지, 재입장 때 켤지 묻기(D-070) | 완료 | V2-P9-T12 |
+| 51 | [V2-P9-T14](../archive/phases/v2-p9-prerelease/V2-P9-T14.md) — 1분 스트레칭 근접 시점(D-071) | 완료 | V2-P9-T12, V2-P9-T13 |
+| 52 | [V2-P9-T15](../archive/phases/v2-p9-prerelease/V2-P9-T15.md) — 화면을 보지 않던 사이 집중이 시작돼도 순공 확인 띄우기(D-066 보완) | 완료 | V2-P9-T12 |
+| 53 | [V2-P9-T07](../archive/phases/v2-p9-prerelease/V2-P9-T07.md) — 공개 준비와 공개 전환 | 완료 | V2-P9-T02~T06, V2-P9-T08~T15, V2-P7-T08, 사용자 공개 승인 |
 | 54 | [V2-P7-T01](phases/v2-p7-account-sync/V2-P7-T01.md) — 2차 기획 확정과 문서 반영 | 대기 | Phase 6(디자인 시스템 적용) |
 | 55 | [V2-P7-T02](phases/v2-p7-account-sync/V2-P7-T02.md) — 배포 가능한 빌드 명령 정리 | 대기 | V2-P7-T01 |
 | 56 | [V2-P7-T03](phases/v2-p7-account-sync/V2-P7-T03.md) — Neon 프로젝트와 개발 환경 | 대기 | V2-P7-T01 |
@@ -94,3 +94,5 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 2026-11-28: 사용자 요청(재입장 때 사이클·순공을 켤지 묻기, 창을 닫으면 두 타이머 정지)과 (1분 스트레칭 동작을 화면에서 보기)를 사용자 결정과 함께 `V2-P9-T13`, `V2-P9-T14`로 등록하고 `V2-P9-T07` 앞에 두었다.
 
 2026-11-28: 사용자 지적(종소리 음량 0일 때 순공 확인이 뜨지 않음)을 재현해 결함(화면을 보지 않던 사이의 전환에서 순공 확인 누락)으로 `V2-P9-T15`에 등록하고 `V2-P9-T07` 앞에 두었다. 같은 때 사용자 결정으로 종소리 음량 0이어도 사이클 시작 확인 팝업은 추가하지 않는다.
+
+2026-11-29: Phase 9(`V2-P9-T01`~`T15`, 당겨 온 `V2-P7-T08` 포함)를 마쳤다. 저장소를 공개로 바꾸고 보안 설정을 켰으며, Phase 9 폴더를 `docs/archive/phases/v2-p9-prerelease/`로 옮겼다. 다음 Task는 사용자 승인으로 활성화한다(순서상 `V2-P7-T01`).
