@@ -22,7 +22,7 @@ npm run build      # 프로덕션 빌드(webpack)
 ```
 
 - 개발 서버는 webpack으로 실행합니다. 일부 Windows 환경에서 Turbopack의 하위 프로세스가 실패하기 때문입니다(`docs/DECISIONS.md` D-054).
-- 지금의 `build` 스크립트는 Windows용 Node 실행 파일 경로를 씁니다. 다른 운영체제와 배포 환경용 빌드 명령 정리는 `V2-P7-T02`에서 합니다.
+- `npm run build`는 `scripts/build.mjs`를 거쳐 빌드합니다. 개발 PC(Windows)에서는 프로젝트에 포함된 Node 22(`node-win-x64`, Windows에서만 설치)를, 리눅스·Vercel에서는 실행 중인 Node를 씁니다. 배포 환경 Node는 `engines`의 22.x입니다(D-073).
 - 헤드리스 Chrome으로 하는 화면 감사·FPS 측정 방법은 [`docs/guides/test.md`](docs/guides/test.md)에 있습니다.
 - 2차 개발(로그인·서버 저장)은 Vercel 연동 Neon을 쓸 예정입니다(D-044). [`supabase/`](supabase/README.md)는 V2 이전 DB 설계 자산을 보관한 폴더이고, 연결된 원격 Supabase 프로젝트는 없습니다.
 

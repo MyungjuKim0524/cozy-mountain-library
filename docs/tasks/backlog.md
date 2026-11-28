@@ -57,18 +57,20 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 | 51 | [V2-P9-T14](../archive/phases/v2-p9-prerelease/V2-P9-T14.md) — 1분 스트레칭 근접 시점(D-071) | 완료 | V2-P9-T12, V2-P9-T13 |
 | 52 | [V2-P9-T15](../archive/phases/v2-p9-prerelease/V2-P9-T15.md) — 화면을 보지 않던 사이 집중이 시작돼도 순공 확인 띄우기(D-066 보완) | 완료 | V2-P9-T12 |
 | 53 | [V2-P9-T07](../archive/phases/v2-p9-prerelease/V2-P9-T07.md) — 공개 준비와 공개 전환 | 완료 | V2-P9-T02~T06, V2-P9-T08~T15, V2-P7-T08, 사용자 공개 승인 |
-| 54 | [V2-P7-T01](phases/v2-p7-account-sync/V2-P7-T01.md) — 2차 기획 확정과 문서 반영 | 대기 | Phase 6(디자인 시스템 적용) |
-| 55 | [V2-P7-T02](phases/v2-p7-account-sync/V2-P7-T02.md) — 배포 가능한 빌드 명령 정리 | 대기 | V2-P7-T01 |
-| 56 | [V2-P7-T03](phases/v2-p7-account-sync/V2-P7-T03.md) — Neon 프로젝트와 개발 환경 | 대기 | V2-P7-T01 |
-| 57 | [V2-P7-T04](phases/v2-p7-account-sync/V2-P7-T04.md) — 2차 스키마와 사용자별 접근 제한 | 대기 | V2-P7-T03 |
-| 58 | [V2-P7-T05](phases/v2-p7-account-sync/V2-P7-T05.md) — Google 로그인(Neon Auth)과 계정 메뉴 | 대기 | V2-P7-T04 |
-| 59 | [V2-P7-T06](phases/v2-p7-account-sync/V2-P7-T06.md) — 서버 저장과 첫 로그인 데이터 옮기기 | 대기 | V2-P7-T05 |
-| 60 | [V2-P7-T07](phases/v2-p7-account-sync/V2-P7-T07.md) — 순공 기록 저장과 통계 화면 | 대기 | V2-P7-T06 |
-| 61 | [V2-P8-T01](phases/v2-p8-checkout-diary/V2-P8-T01.md) — 퇴실하기와 도서관 퇴장 연출 | 대기 | V2-P7-T07 |
-| 62 | [V2-P8-T02](phases/v2-p8-checkout-diary/V2-P8-T02.md) — 3D 침실 장면 | 대기 | V2-P8-T01 |
-| 63 | [V2-P8-T03](phases/v2-p8-checkout-diary/V2-P8-T03.md) — AI 일기 문장 서버 엔드포인트 | 대기 | V2-P7-T04, V2-P7-T05 |
-| 64 | [V2-P8-T04](phases/v2-p8-checkout-diary/V2-P8-T04.md) — 오늘의 일기 카드와 종료 화면 | 대기 | V2-P8-T02, V2-P8-T03 |
-| 65 | [V2-P8-T05](phases/v2-p8-checkout-diary/V2-P8-T05.md) — 2차 검증·보안 점검·배포 | 대기 | V2-P8-T04, V2-P7-T02 |
+| 54 | [V2-P10-T01](phases/v2-p10-deploy/V2-P10-T01.md) — 배포용 빌드 정리(`V2-P7-T02` 대체, D-073) | 완료 | Phase 9 완료 |
+| 55 | [V2-P10-T02](phases/v2-p10-deploy/V2-P10-T02.md) — Vercel Hobby(무료) 연결·첫 배포와 확인(D-073) | 대기 | V2-P10-T01 |
+| 56 | [V2-P7-T01](phases/v2-p7-account-sync/V2-P7-T01.md) — 2차 기획 확정과 문서 반영 | 대기 | Phase 6(디자인 시스템 적용) |
+| 57 | [V2-P7-T02](phases/v2-p7-account-sync/V2-P7-T02.md) — 배포 가능한 빌드 명령 정리 | 대체(`V2-P10-T01`로 이동, D-073) | V2-P7-T01 |
+| 58 | [V2-P7-T03](phases/v2-p7-account-sync/V2-P7-T03.md) — Neon 프로젝트와 개발 환경 | 대기 | V2-P7-T01 |
+| 59 | [V2-P7-T04](phases/v2-p7-account-sync/V2-P7-T04.md) — 2차 스키마와 사용자별 접근 제한 | 대기 | V2-P7-T03 |
+| 60 | [V2-P7-T05](phases/v2-p7-account-sync/V2-P7-T05.md) — Google 로그인(Neon Auth)과 계정 메뉴 | 대기 | V2-P7-T04 |
+| 61 | [V2-P7-T06](phases/v2-p7-account-sync/V2-P7-T06.md) — 서버 저장과 첫 로그인 데이터 옮기기 | 대기 | V2-P7-T05 |
+| 62 | [V2-P7-T07](phases/v2-p7-account-sync/V2-P7-T07.md) — 순공 기록 저장과 통계 화면 | 대기 | V2-P7-T06 |
+| 63 | [V2-P8-T01](phases/v2-p8-checkout-diary/V2-P8-T01.md) — 퇴실하기와 도서관 퇴장 연출 | 대기 | V2-P7-T07 |
+| 64 | [V2-P8-T02](phases/v2-p8-checkout-diary/V2-P8-T02.md) — 3D 침실 장면 | 대기 | V2-P8-T01 |
+| 65 | [V2-P8-T03](phases/v2-p8-checkout-diary/V2-P8-T03.md) — AI 일기 문장 서버 엔드포인트 | 대기 | V2-P7-T04, V2-P7-T05 |
+| 66 | [V2-P8-T04](phases/v2-p8-checkout-diary/V2-P8-T04.md) — 오늘의 일기 카드와 종료 화면 | 대기 | V2-P8-T02, V2-P8-T03 |
+| 67 | [V2-P8-T05](phases/v2-p8-checkout-diary/V2-P8-T05.md) — 2차 검증·보안 점검·배포 | 대기 | V2-P8-T04, V2-P10-T01 |
 
 각 Task는 사용자의 명시적 승인으로 하나씩 활성화한다.
 
@@ -96,3 +98,5 @@ V2 작업 순서 인덱스다. 상세 범위는 링크된 각 Task 명세에 둔
 2026-11-28: 사용자 지적(종소리 음량 0일 때 순공 확인이 뜨지 않음)을 재현해 결함(화면을 보지 않던 사이의 전환에서 순공 확인 누락)으로 `V2-P9-T15`에 등록하고 `V2-P9-T07` 앞에 두었다. 같은 때 사용자 결정으로 종소리 음량 0이어도 사이클 시작 확인 팝업은 추가하지 않는다.
 
 2026-11-29: Phase 9(`V2-P9-T01`~`T15`, 당겨 온 `V2-P7-T08` 포함)를 마쳤다. 저장소를 공개로 바꾸고 보안 설정을 켰으며, Phase 9 폴더를 `docs/archive/phases/v2-p9-prerelease/`로 옮겼다. 다음 Task는 사용자 승인으로 활성화한다(순서상 `V2-P7-T01`).
+
+2026-11-29: 사용자 결정으로 2차 개발 전에 1차 앱을 Vercel 무료(Hobby) 플랜으로 먼저 배포한다(D-073). Phase 10(`V2-P10-T01`·`T02`)을 등록하고 `V2-P7-T01` 앞에 두었다. `V2-P7-T02`는 `V2-P10-T01`로 대체했다. 활성화는 사용자 승인으로 한다.
