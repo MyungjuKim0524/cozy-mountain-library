@@ -2,6 +2,8 @@
 
 혼자 공부하는 사람을 위한 3D 산장 도서관 — 뽀모도로 타이머, 순공 타이머, 오늘의 플래너, 함께 공부하는 NPC를 한 화면에 담은 Next.js 웹 앱입니다.
 
+**배포 주소:** https://cozy-mountain-library.vercel.app (Vercel 무료 Hobby 플랜, 비상업 개인 프로젝트, D-073)
+
 ## 문서
 - 제품 기획: [`docs/product/PRODUCT_SPEC.md`](docs/product/PRODUCT_SPEC.md)
 - 디자인 시스템: [`docs/DESIGN.md`](docs/DESIGN.md)
