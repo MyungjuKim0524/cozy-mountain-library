@@ -52,10 +52,7 @@ describe("정상 읽기·쓰기", () => {
     expect(readEntry(storage, "character")).toBeNull();
     expect(readEntry(storage, "todos")).toEqual({ date: null, items: [] });
     expect(readEntry(storage, "cycle")).toMatchObject({ focusMinutes: 50, breakMinutes: 10, phase: "focus" });
-    const sound = readEntry(storage, "sound");
-    expect(sound.ambient.fire).toEqual({ enabled: true, volume: 30 });
-    expect([sound.ambient.rain.enabled, sound.ambient.pencil.enabled, sound.ambient.lofi.enabled]).toEqual([false, false, false]);
-    expect(sound.bellVolume).toBe(50);
+    expect(readEntry(storage, "sound")).toEqual({ rain: { enabled: false, volume: 30 }, music: { track: null, volume: 30 }, bellVolume: 50 });
     expect(readEntry(storage, "session")).toEqual(DEFAULTS.session());
   });
 

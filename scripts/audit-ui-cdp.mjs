@@ -64,7 +64,7 @@ try {
   for (const width of widths) {
     await setViewport(session, width, width < 768 ? 780 : 900);
     await openFresh(session, url);
-    const ready = await waitFor(session, "document.querySelectorAll('[role=\"radio\"]').length > 0", 60000, 300);
+    const ready = await waitFor(session, "Boolean(__btn(/^입장하기$/) || document.querySelector('[role=\"radio\"]'))", 60000, 300);
     if (!ready) { fail(width, "입장 화면", "캐릭터 선택이 보이지 않음"); results.push({ width, entered: false }); continue; }
     await sleep(800);
     const entry = await evaluate(session, MEASURE);

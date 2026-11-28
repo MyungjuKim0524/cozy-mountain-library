@@ -44,6 +44,10 @@ export function useTabLeader(): { isLeader: boolean } {
       if (decision.shouldWrite) {
         writeEntry(local, "tabLock", decision.nextLease);
       }
+      // 활성 탭만 마지막 활동 시각을 남긴다. 창을 닫은 뒤 다시 열면 두 타이머를 이 시각에 멈춘다(D-070).
+      if (decision.isLeader) {
+        writeEntry(local, "lastSeen", Date.now());
+      }
       setIsLeader(decision.isLeader);
     };
 
@@ -62,6 +66,7 @@ export function useTabLeader(): { isLeader: boolean } {
       const current = readEntry(local, "tabLock");
       const next = releaseTabLease(current, selfTabId);
       if (next === null) {
+        writeEntry(local, "lastSeen", Date.now());
         writeEntry(local, "tabLock", null);
       }
     };

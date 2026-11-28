@@ -51,7 +51,7 @@ export function CycleTimer({
       <p
         role="timer"
         aria-label={formatCycleTimerAriaLabel(phase, remainingSeconds, isRunning)}
-        className="mt-0.5 font-display text-timer-lg-mobile text-on-surface tabular-nums md:text-timer-lg"
+        className="mt-0.5 font-display text-headline-md text-on-surface tabular-nums md:text-timer-lg"
       >
         {formatCycle(remainingSeconds)}
       </p>

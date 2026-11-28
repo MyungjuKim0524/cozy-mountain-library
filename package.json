@@ -2,12 +2,12 @@
   "name": "cozy-mountain-library",
   "version": "1.0.0",
   "private": true,
+  "license": "UNLICENSED",
   "scripts": {
     "dev": "next dev --webpack",
     "prebuild": "node scripts/patch-next-readlink.mjs",
     "build": "node_modules\\node-win-x64\\bin\\node.exe node_modules\\next\\dist\\bin\\next build --webpack",
     "start": "next start",
-    "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatSeoulMemoDate } from "@/components/ui/format";
 import { seoulDateKey } from "@/lib/storage/date";
 import type { TodoItem } from "@/lib/storage/schema";
@@ -9,6 +9,7 @@ import {
   addTodoItem,
   removeTodoItem,
   setTodoDone,
+  sortTodosForDisplay,
   todosForDate,
 } from "@/lib/storage/todos";
 
@@ -64,8 +65,11 @@ export function usePlannerTodos() {
     setTodos(next.items);
   }, []);
 
+  // 화면 순서: 미완료는 추가 순서, 완료는 체크한 순서로 아래(D-048). 저장 배열은 추가 순서를 유지한다.
+  const visibleTodos = useMemo(() => sortTodosForDisplay(todos), [todos]);
+
   return {
-    todos,
+    todos: visibleTodos,
     dateLabel,
     draft,
     setDraft,

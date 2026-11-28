@@ -3,7 +3,7 @@
  * 캐릭터 얼굴·털색(D-031)은 `builders.ts`의 `CHARACTER_STYLES`에 별도 보존한다.
  */
 export const THREE_PALETTE = {
-  /* 장면·조명 (DESIGN.md 7.9: 전등/벽난로 butter-yellow·apricot) */
+  /* 장면·조명 (DESIGN.md 7.9: 전등 butter-yellow·apricot) */
   sceneBg: 0x241914,
   hemiSky: 0xfefae0, // butter-yellow
   hemiGround: 0x5b3912, // on-primary-container
@@ -26,19 +26,14 @@ export const THREE_PALETTE = {
   notebookLine: 0x8cb1ce, // tertiary-container
   rugOuter: 0xd4a373, // primary-container
   rugInner: 0x9a5546,
-  fireplaceStone: 0x82756a, // outline
-  fireplaceOpening: 0x1f1b17, // on-surface
   brass: 0xd4a373, // primary-container
   deskLampGreen: 0x245b43, // D-012 기본 초록 스탠드 유지
 
-  /* 조명·불꽃·노을 (apricot · butter-yellow · tertiary-container) */
+  /* 조명·노을 (apricot · butter-yellow · tertiary-container) */
   pendantShade: 0xf4a261, // apricot
   pendantEmissive: 0x7d562d, // primary
   bulb: 0xfefae0, // butter-yellow
   pendantLight: 0xf4a261, // apricot
-  fireCone: 0xf4a261, // apricot
-  fireEmissive: 0xd96b27,
-  fireLight: 0xf4a261, // apricot
   sunsetUpper: 0x8cb1ce, // tertiary-container
   sunsetSky: 0xf4a261, // apricot
   sunDisc: 0xfefae0, // butter-yellow
@@ -59,10 +54,9 @@ export const THREE_PALETTE = {
  * 1인칭은 책상 스탠드와 종이가 가까워 더 밝게 보이므로 노출을 따로 낮춘다.
  */
 export const THREE_LIGHTING = {
-  exposure: { first: 0.48, third: 0.78 },
+  exposure: { first: 0.43, third: 0.7 },
   hemisphere: 0.65,
   key: 0.7,
-  pendant: { main: 14, entrance: 12, corner: 9, reading: 8 },
-  fire: 12,
+  pendant: { main: 14, entrance: 12 },
   deskLamp: 1.3,
 } as const;

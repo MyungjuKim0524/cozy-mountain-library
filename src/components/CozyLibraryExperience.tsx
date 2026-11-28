@@ -21,15 +21,28 @@ import { StudyTimer } from "@/components/ui/StudyTimer";
 import type { ViewMode } from "@/components/ui/types";
 import { useAsmrAudio } from "@/hooks/useAsmrAudio";
 import { useCharacterChoice } from "@/hooks/useCharacterChoice";
+import { useReentryFreeze } from "@/hooks/useReentryFreeze";
 import { useLibraryCycle } from "@/hooks/useLibraryCycle";
 import { useNpcInteractions } from "@/hooks/useNpcInteractions";
 import { usePlannerTodos } from "@/hooks/usePlannerTodos";
 import { useStudyTimer } from "@/hooks/useStudyTimer";
 import { useTabLeader } from "@/hooks/useTabLeader";
-import { decideEntryFlow, studyActionOnConfirm } from "@/lib/entry/flow";
-import type { CharacterId } from "@/lib/storage/schema";
+import { decideEntryFlow, shouldPromptStudyStart, studyActionOnConfirm } from "@/lib/entry/flow";
+import type { CharacterId, MusicId } from "@/lib/storage/schema";
 import { getBrowserStorage, readEntry, writeEntry } from "@/lib/storage/store";
 import { isWebGLSupported } from "@/lib/three/webgl";
+
+/**
+ * 배경 음악 음원(D-068). 하나만 골라 반복 재생하고, 고를 때만 파일을 받는다.
+ * 세 곡 모두 Google 생성형 AI(제미나이)로 만든 가사 없는 연주곡이다(D-059, D-069). 파일에 C2PA 출처 정보와 SynthID 워터마크가 들어 있다.
+ */
+const MUSIC_SOURCES: Record<MusicId, string> = {
+  lofi: "/audio/lofi-autumn-in-the-corner-booth.mp3",
+  jazz: "/audio/jazz-snow-on-the-cafe-glass.mp3",
+  acoustic: "/audio/acoustic-before-the-light-returns.mp3",
+};
+/** 집중·휴식 종료 종소리: 제미나이로 만든 음원 "Playground Clockwork"의 앞 10초(D-061). */
+const BELL_SOURCE = "/audio/bell-playground-clockwork-10s.mp3";
 
 const LibraryCanvas = dynamic(() => import("@/components/three/LibraryCanvas"), {
   ssr: false,
@@ -57,9 +70,15 @@ export default function CozyLibraryExperience() {
   const [walkingIn, setWalkingIn] = useState(false);
   /** "도서관 사이클을 시작할까요?" 확인 창(V2-P5-T03, D-038) */
   const [startPrompt, setStartPrompt] = useState(false);
+  /** 집중이 시작됐는데 순공 타이머가 꺼져 있을 때 "순공 타이머도 켤까요?" 확인 창(D-066) */
+  const [studyPrompt, setStudyPrompt] = useState(false);
+  /** 재입장 때 정지된 사이클을 "도서관 사이클을 켤까요?"로 묻는 창(D-070) */
+  const [resumePrompt, setResumePrompt] = useState(false);
 
+  // 창을 닫았다 다시 열면 두 타이머를 마지막 활동 시각에 멈춘다. 타이머·탭 훅보다 먼저 둔다(D-070).
+  useReentryFreeze();
   const { isLeader } = useTabLeader();
-  const audio = useAsmrAudio();
+  const audio = useAsmrAudio({ musicSources: MUSIC_SOURCES, bellSource: BELL_SOURCE });
   const character = useCharacterChoice();
   const study = useStudyTimer();
   const planner = usePlannerTodos();
@@ -67,10 +86,14 @@ export default function CozyLibraryExperience() {
   const cycle = useLibraryCycle({
     autoStart: false,
     isActiveTab: isLeader,
-    onPhaseTransition: () => {
-      if (isLeader) {
-        audio.playBell();
+    onPhaseTransition: (nextPhase, { bell }) => {
+      if (!isLeader) return 0;
+      // 순공 확인은 종소리와 관계없이, 늦게 알아챈 집중 전환에도 묻는다(D-066, V2-P9-T15).
+      if (shouldPromptStudyStart({ isLeader, phase: nextPhase, studyStatus: study.status })) {
+        setStudyPrompt(true);
       }
+      // 실시간 전환에서만 종소리를 울리고, 울린 길이만큼 다음 단계 시작을 미룬다(D-066).
+      return bell ? audio.playBell() : 0;
     },
   });
 
@@ -89,7 +112,7 @@ export default function CozyLibraryExperience() {
     characterId: activeCharacterId,
     breakId,
     breakRemainingSeconds: cycle.remainingSeconds,
-    hasBlockingPopup: Boolean(confirm || settingsOpen || startPrompt || walkingIn),
+    hasBlockingPopup: Boolean(confirm || settingsOpen || startPrompt || resumePrompt || studyPrompt || walkingIn),
     isActiveTab: isLeader,
   });
 
@@ -112,6 +135,11 @@ export default function CozyLibraryExperience() {
     [isLeader],
   );
 
+  // 사용자가 순공 타이머를 직접 켜면 확인 창은 더 필요 없다.
+  useEffect(() => {
+    if (study.status === "running") setStudyPrompt(false);
+  }, [study.status]);
+
   const handleSceneReady = useCallback(() => {
     setSceneReady(true);
   }, []);
@@ -121,6 +149,7 @@ export default function CozyLibraryExperience() {
     const flow = decideEntryFlow({
       kind: pendingEntry,
       cycleStarted: cycle.started,
+      cyclePaused: cycle.started && !cycle.isRunning,
       is3dSupported,
       isLeader,
       // 입장 시점(클라이언트)에 읽는다. 이 효과는 서버 렌더링 중에는 실행되지 않는다.
@@ -131,8 +160,9 @@ export default function CozyLibraryExperience() {
     if (flow.showThirdPerson) setViewMode("third-person");
     setWalkingIn(flow.walkIn);
     setStartPrompt(flow.promptStart && !flow.walkIn);
-    // 이미 사이클이 돌고 있는 재입장은 기존처럼 바로 환경음을 이어서 재생한다.
-    if (cycle.started && isLeader) audio.startAmbient();
+    setResumePrompt(flow.promptResume);
+    // 사이클이 돌고 있는 재입장(다른 탭이 열려 있던 경우 등)은 바로 환경음을 이어서 재생한다.
+    if (cycle.isRunning && isLeader) audio.startAmbient();
     setPendingEntry(null);
   }, [pendingEntry, sceneReady, cycle, is3dSupported, isLeader, audio]);
 
@@ -189,6 +219,7 @@ export default function CozyLibraryExperience() {
       visitorNpc={entered ? npc.visitorNpc : null}
       visitorMode={entered ? npc.visitorMode : null}
       guideStep={entered ? npc.guideStep : null}
+      stretchFocus={entered && npc.visitorMode === "guide"}
       entering={entered && walkingIn}
       onEntranceDone={handleEntranceDone}
       onReady={handleSceneReady}
@@ -306,8 +337,28 @@ export default function CozyLibraryExperience() {
     );
   }
 
+  /** 재입장 사이클 확인 뒤 순공 타이머가 꺼져 있으면 순공도 켤지 묻는다(D-070). */
+  const closeResumePrompt = (resume: boolean) => {
+    setResumePrompt(false);
+    if (resume && isLeader) {
+      cycle.resume();
+      audio.startAmbient();
+    }
+    if (isLeader && study.status !== "running") setStudyPrompt(true);
+  };
+
   let overlay = undefined;
-  if (startPrompt) {
+  if (resumePrompt) {
+    overlay = (
+      <ConfirmDialog
+        message={CONFIRM_COPY.resumeCycle.message}
+        confirmLabel={CONFIRM_COPY.resumeCycle.confirmLabel}
+        cancelLabel={CONFIRM_COPY.resumeCycle.cancelLabel}
+        onConfirm={() => closeResumePrompt(true)}
+        onCancel={() => closeResumePrompt(false)}
+      />
+    );
+  } else if (startPrompt) {
     overlay = (
       <ConfirmDialog
         message={CONFIRM_COPY.startCycle.message}
@@ -370,6 +421,21 @@ export default function CozyLibraryExperience() {
         onClose={() => setSettingsOpen(false)}
       />
     );
+  } else if (studyPrompt) {
+    overlay = (
+      <ConfirmDialog
+        message={CONFIRM_COPY.startStudy.message}
+        confirmLabel={CONFIRM_COPY.startStudy.confirmLabel}
+        cancelLabel={CONFIRM_COPY.startStudy.cancelLabel}
+        onConfirm={() => {
+          setStudyPrompt(false);
+          const action = studyActionOnConfirm(study.status);
+          if (action === "start") study.start();
+          else if (action === "resume") study.resume();
+        }}
+        onCancel={() => setStudyPrompt(false)}
+      />
+    );
   }
 
   return (
@@ -381,7 +447,12 @@ export default function CozyLibraryExperience() {
           remainingSeconds={cycle.remainingSeconds}
           isRunning={cycle.isRunning}
           started={cycle.started}
-          onStart={() => startCycleSession(false)}
+          onStart={() => {
+            startCycleSession(false);
+            if (shouldPromptStudyStart({ isLeader, phase: "focus", studyStatus: study.status })) {
+              setStudyPrompt(true);
+            }
+          }}
           onPause={cycle.pause}
           onResume={cycle.resume}
           onResetPhase={cycle.resetPhase}
@@ -414,10 +485,14 @@ export default function CozyLibraryExperience() {
       foldMenu={
         <FoldMenu
           sound={{
-            ambientSounds: audio.ambientSounds,
+            rain: audio.rain,
+            music: audio.music,
+            musicOptions: audio.musicOptions,
             bellVolume: audio.bellVolume,
-            onToggleAmbient: audio.toggleAmbient,
-            onAmbientVolumeChange: audio.setAmbientVolume,
+            onToggleRain: audio.toggleRain,
+            onRainVolumeChange: audio.setRainVolume,
+            onSelectMusic: audio.selectMusic,
+            onMusicVolumeChange: audio.setMusicVolume,
             onBellVolumeChange: audio.setBellVolume,
           }}
           view={{ value: viewMode, onChange: handleViewModeChange }}

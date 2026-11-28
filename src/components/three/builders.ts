@@ -377,6 +377,33 @@ function addPendant(cabin: THREE.Group, x: number, z: number, dropY: number, int
   cabin.add(shade, bulb, light);
 }
 
+/**
+ * 뒷벽에 붙은 도서관 입구: 아치 머리를 단 문틀, 패널 양문과 놋쇠 손잡이, 위쪽 노을빛 채광창, 문 앞 매트.
+ * 조명은 두지 않는다(그림자 패스를 늘리지 않음). `wallZ`는 문틀 뒷면이 닿는 벽 안쪽 면 위치다.
+ */
+function addLibraryDoorway(cabin: THREE.Group, x: number, wallZ: number) {
+  const doorway = new THREE.Group(); doorway.name = "library-doorway"; doorway.position.set(x, 0, wallZ);
+  const frame = THREE_PALETTE.woodDeep, panel = THREE_PALETTE.woodPrimary, trim = THREE_PALETTE.woodWarm;
+  // 문틀(기둥 두 개 + 상인방) 과 아치 머리
+  doorway.add(box([.32, 3.3, .3], frame, [-1.32, 1.65, .15]), box([.32, 3.3, .3], frame, [1.32, 1.65, .15]), box([2.96, .3, .3], frame, [0, 3.3, .15]));
+  // 반원 아치: 원기둥 반쪽(위쪽)을 눕혀 벽에 붙인다. rotation.x = -π/2면 원기둥의 +z 반쪽이 위(+y)로 선다.
+  const arch = mesh(new THREE.CylinderGeometry(1.48, 1.48, .3, 24, 1, false, -Math.PI / 2, Math.PI), mat(frame), [0, 3.45, .15]);
+  arch.rotation.x = -Math.PI / 2; doorway.add(arch);
+  // 채광창(빛을 내지 않는 노을빛 유리)과 창살 세 개
+  doorway.add(mesh(new THREE.CircleGeometry(1.2, 24, 0, Math.PI), new THREE.MeshStandardMaterial({ color: THREE_PALETTE.windowTint, emissive: THREE_PALETTE.windowEmissive, emissiveIntensity: .35 }), [0, 3.47, .31]));
+  ([[-.54, .98], [0, 1.15], [.54, .98]] as const).forEach(([dx, h]) => doorway.add(box([.05, h, .04], frame, [dx, 3.47 + h / 2, .33])));
+  // 패널 양문
+  [-1, 1].forEach((side) => {
+    const leaf = box([1.14, 3.08, .12], panel, [side * .58, 1.58, .2]);
+    leaf.add(box([.86, .9, .04], trim, [0, .7, .07]), box([.86, 1.2, .04], trim, [0, -.65, .07]));
+    leaf.add(mesh(new THREE.SphereGeometry(.07, 10, 8), mat(THREE_PALETTE.brass, .35), [-side * .42, -.05, .1]));
+    doorway.add(leaf);
+  });
+  // 문지방과 문 앞 매트
+  doorway.add(box([2.9, .06, .45], frame, [0, .03, .45]), box([2.2, .02, 1.1], THREE_PALETTE.rugInner, [0, .012, 1.1]));
+  cabin.add(doorway);
+}
+
 export function buildCabin(): THREE.Group {
   const cabin = new THREE.Group(); cabin.name = "cabin";
   cabin.add(box([18, .3, 15], THREE_PALETTE.floorMain, [0, -.15, 0]), box([18, 7, .3], THREE_PALETTE.wallMain, [0, 3.5, -7.4]), box([.3, 7, 15], THREE_PALETTE.wallSide, [-8.85, 3.5, 0]), box([.3, 7, 15], THREE_PALETTE.wallSide, [8.85, 3.5, 0]));
@@ -387,15 +414,9 @@ export function buildCabin(): THREE.Group {
   for (let z = -6; z <= 6; z += 2.4) cabin.add(box([18, .3, .3], THREE_PALETTE.woodDeep, [0, CEILING - .15, z]));
   // 러그
   cabin.add(box([8.4, .02, 6.6], THREE_PALETTE.rugOuter, [0, .011, -.4]), box([8, .03, 6.2], THREE_PALETTE.rugInner, [0, .02, -.4]));
-  const fireplace = box([3, 2.7, .75], THREE_PALETTE.fireplaceStone, [-5.9, 1.35, -6.65]); cabin.add(fireplace);
-  const opening = box([1.65, 1.25, .8], THREE_PALETTE.fireplaceOpening, [-5.9, .72, -6.2]); cabin.add(opening);
-  const fire = mesh(new THREE.ConeGeometry(.55, 1.1, 7), mat(THREE_PALETTE.fireCone, .5, THREE_PALETTE.fireEmissive), [-5.9, .58, -5.72], "fire"); cabin.add(fire);
-  const fireLight = new THREE.PointLight(THREE_PALETTE.fireLight, THREE_LIGHTING.fire, 9, 2); fireLight.position.set(-5.9, 1.1, -5.2); fireLight.castShadow = true; cabin.add(fireLight);
-  // 메자닌과 계단
-  cabin.add(box([7.2, .25, 5], THREE_PALETTE.woodPrimary, [4.8, 3.25, -4.5]));
-  for (let x = 1.4; x <= 8.2; x += .45) cabin.add(box([.05, .7, .05], THREE_PALETTE.woodDark, [x, 3.72, -2.05]));
-  cabin.add(box([7.2, .06, .08], THREE_PALETTE.woodDark, [4.8, 4.08, -2.05]));
-  for (let i = 0; i < 8; i += 1) cabin.add(box([1.6, .16, .55], THREE_PALETTE.woodWarm, [7.3, .22 + i * .38, 2.5 - i * .48]));
+  // 도서관 입구(D-067): 불이 꺼진 벽난로 대신 뒷벽 왼쪽에 문틀·양문·채광창을 둔다. 문은 닫혀 있고 빛을 내지 않는다(V2-P9-T12).
+  addLibraryDoorway(cabin, -5.9, -7.25);
+  // 단층 산장(D-016): 초기 기획의 복층(메자닌)·난간·계단은 두지 않는다(V2-P9-T10).
   // 창문과 해 질 녘 노을 배경(D-016, V2-P2-T07, DESIGN.md 7.9: apricot → tertiary-container)
   const sunsetMat = new THREE.MeshBasicMaterial({ color: THREE_PALETTE.sunsetSky });
   const sunsetTopMat = new THREE.MeshBasicMaterial({ color: THREE_PALETTE.sunsetUpper });
@@ -422,7 +443,8 @@ export function buildCabin(): THREE.Group {
   books.forEach((b, i) => { bookMesh.setMatrixAt(i, b.matrix); bookMesh.setColorAt(i, b.color); }); bookMesh.castShadow = true; bookMesh.receiveShadow = true; cabin.add(bookMesh);
   // 천장 펜던트 조명 (노란빛)
   [-2.4, 0, 2.4].forEach((x) => { addPendant(cabin, x, -1.5, 4.2); addPendant(cabin, x, 1.9, 4.2); });
-  addPendant(cabin, 0, 5.2, 4.6, THREE_LIGHTING.pendant.entrance); addPendant(cabin, 5, -4.5, 5.6, THREE_LIGHTING.pendant.corner); addPendant(cabin, -5.6, -3.6, 4.6, THREE_LIGHTING.pendant.reading);
+  // 좌측 뒤 독서 구석(-5.6, -3.6)·오른쪽 뒤 구석(5, -4.5) 펜던트는 비대칭이라 사용자 요청으로 지웠다(V2-P9-T12).
+  addPendant(cabin, 0, 5.2, 4.6, THREE_LIGHTING.pendant.entrance);
   // 안내 데스크
   cabin.add(box([4.4, 1.3, 1.2], THREE_PALETTE.woodPrimary, [0, .65, 5.2]), box([4.6, .08, 1.35], THREE_PALETTE.woodWarm, [0, 1.33, 5.2]));
   // 입실 장면용 하프 팀버 양문. 문짝은 경첩 축을 기준으로 열립니다.

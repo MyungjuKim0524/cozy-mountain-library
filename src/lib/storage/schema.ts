@@ -13,8 +13,12 @@ export const LEGACY_GUEST_KEY = "cozy-mountain-library-guest-v2";
 export const CHARACTER_IDS = ["beige-dog", "dark-cat", "beanie-wolf", "cream-dog", "white-fox", "cheese-cat"] as const;
 export type CharacterId = (typeof CHARACTER_IDS)[number];
 
-export const AMBIENT_IDS = ["fire", "rain", "pencil", "lofi"] as const;
-export type AmbientId = (typeof AMBIENT_IDS)[number];
+/**
+ * 배경 음악 곡(D-068). 하나만 고르고, 그 위에 빗소리만 겹쳐 켤 수 있다.
+ * 음원 파일이 있는 곡만 둔다. 새 곡은 여기와 음원 경로(`CozyLibraryExperience.tsx`의 MUSIC_SOURCES), 이름(`copy.ts`)에 함께 추가한다.
+ */
+export const MUSIC_IDS = ["lofi", "jazz", "acoustic"] as const;
+export type MusicId = (typeof MUSIC_IDS)[number];
 
 export const VIEW_MODES = ["first-person", "third-person"] as const;
 export type StoredViewMode = (typeof VIEW_MODES)[number];
@@ -29,7 +33,11 @@ export const RECENT_CHEER_LIMIT = 5;
 
 export interface StorageMeta { legacyMigrated: boolean }
 
-export interface TodoItem { id: string; text: string; done: boolean }
+/**
+ * doneAt: 완료로 체크한 시각(ms). 완료 묶음을 체크한 순서로 쌓고, 이후 하루 묶음 저장(D-047)에 쓴다.
+ * 선택값이라 이전 데이터(필드 없음)도 그대로 읽힌다(V2-P7-T08, D-048).
+ */
+export interface TodoItem { id: string; text: string; done: boolean; doneAt?: number | null }
 /** date: 한국 시간 기준 `YYYY-MM-DD`. 목록이 만들어진 날짜. */
 export interface TodoList { date: string | null; items: TodoItem[] }
 
@@ -49,8 +57,10 @@ export interface CycleState {
 /** 나의 순공 시간 상태. 계산 규칙은 V2-P2-T02에서 채운다. */
 export interface StudyState { running: boolean; anchorAt: number | null; accumulatedMs: number }
 
-export interface AmbientTrack { enabled: boolean; /** 0~100 */ volume: number }
-export interface SoundState { ambient: Record<AmbientId, AmbientTrack>; /** 0~100 */ bellVolume: number }
+export interface RainSetting { enabled: boolean; /** 0~100 */ volume: number }
+/** track이 null이면 배경 음악 끄기 */
+export interface MusicSetting { track: MusicId | null; /** 0~100 */ volume: number }
+export interface SoundState { rain: RainSetting; music: MusicSetting; /** 0~100 */ bellVolume: number }
 
 export interface NpcHistory { lastCheerNpc: CharacterId | null; recentCheerLines: string[] }
 
@@ -86,18 +96,17 @@ export const DEFAULTS = {
     remainingSeconds: null,
   }),
   study: (): StudyState => ({ running: false, anchorAt: null, accumulatedMs: 0 }),
+  // 소리는 모두 꺼진 채 시작하고, 사용자가 원할 때 소리 패널에서 직접 켠다(D-072).
   sound: (): SoundState => ({
-    ambient: {
-      fire: { enabled: true, volume: 30 },
-      rain: { enabled: false, volume: 30 },
-      pencil: { enabled: false, volume: 30 },
-      lofi: { enabled: false, volume: 30 },
-    },
+    rain: { enabled: false, volume: 30 },
+    music: { track: null, volume: 30 },
     bellVolume: 50,
   }),
   npcHistory: (): NpcHistory => ({ lastCheerNpc: null, recentCheerLines: [] }),
   view: (): StoredViewMode => "first-person",
   tabLock: (): TabLease | null => null,
+  /** 활성 탭의 마지막 활동 시각. 창을 닫은 뒤 다시 열면 두 타이머를 이 시각에 멈춘다(D-070). */
+  lastSeen: (): number | null => null,
   session: (): SessionState => ({
     breakCount: 0,
     lastBreakId: null,
@@ -127,11 +136,14 @@ export const isCharacterId = (value: unknown): value is CharacterId =>
 
 const parseTodoItem = (value: unknown): TodoItem | null => {
   if (!isObject(value)) return null;
-  const { id, text, done } = value;
+  const { id, text, done, doneAt } = value;
   if (typeof id !== "string" || typeof text !== "string" || typeof done !== "boolean") return null;
   const trimmed = text.trim();
   if (!trimmed) return null;
-  return { id, text: text.slice(0, TODO_MAX_LENGTH), done };
+  const item: TodoItem = { id, text: text.slice(0, TODO_MAX_LENGTH), done };
+  // 완료 시각은 완료 항목에서만, 유한한 숫자일 때만 받는다. 잘못된 값은 버리고 항목은 살린다.
+  if (done && typeof doneAt === "number" && Number.isFinite(doneAt)) item.doneAt = doneAt;
+  return item;
 };
 
 const parseActiveGuide = (value: unknown): ActiveGuide | null => {
@@ -188,14 +200,33 @@ export const PARSERS = {
     return { running, anchorAt, accumulatedMs };
   },
   sound: (value: unknown): SoundState | null => {
-    if (!isObject(value) || !isObject(value.ambient) || !isPercent(value.bellVolume)) return null;
-    const ambient = {} as Record<AmbientId, AmbientTrack>;
-    for (const id of AMBIENT_IDS) {
-      const track = value.ambient[id];
-      if (!isObject(track) || typeof track.enabled !== "boolean" || !isPercent(track.volume)) return null;
-      ambient[id] = { enabled: track.enabled, volume: track.volume };
+    if (!isObject(value) || !isPercent(value.bellVolume)) return null;
+    const isToggle = (t: unknown): t is { enabled: boolean; volume: number } =>
+      isObject(t) && typeof t.enabled === "boolean" && isPercent(t.volume);
+    const musicTrack = (t: unknown): MusicId | null =>
+      typeof t === "string" && (MUSIC_IDS as readonly string[]).includes(t) ? (t as MusicId) : null;
+
+    if (isObject(value.music)) {
+      if (!isToggle(value.rain) || !isPercent(value.music.volume)) return null;
+      // 지금 없는 곡 이름이 저장돼 있으면 끄기로 읽는다(곡 목록이 바뀌어도 설정 전체를 버리지 않음).
+      return {
+        rain: { enabled: value.rain.enabled, volume: value.rain.volume },
+        music: { track: musicTrack(value.music.track), volume: value.music.volume },
+        bellVolume: value.bellVolume,
+      };
     }
-    return { ambient, bellVolume: value.bellVolume };
+
+    // 이전 환경음 4종 구조(D-023·D-062): 빗소리와 로파이 설정만 옮겨 읽는다(D-068).
+    if (isObject(value.ambient)) {
+      const { rain, lofi } = value.ambient;
+      if (!isToggle(rain) || !isToggle(lofi)) return null;
+      return {
+        rain: { enabled: rain.enabled, volume: rain.volume },
+        music: { track: lofi.enabled ? "lofi" : null, volume: lofi.volume },
+        bellVolume: value.bellVolume,
+      };
+    }
+    return null;
   },
   npcHistory: (value: unknown): NpcHistory | null => {
     if (!isObject(value)) return null;
@@ -210,6 +241,7 @@ export const PARSERS = {
     if (typeof tabId !== "string" || tabId.length === 0 || !isFiniteNumber(expiresAt)) return null;
     return { tabId, expiresAt };
   },
+  lastSeen: (value: unknown): number | null => (isFiniteNumber(value) && value > 0 ? value : null),
   view: (value: unknown): StoredViewMode | null =>
     typeof value === "string" && (VIEW_MODES as readonly string[]).includes(value)
       ? (value as StoredViewMode)

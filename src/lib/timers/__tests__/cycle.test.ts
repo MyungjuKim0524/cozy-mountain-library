@@ -3,6 +3,7 @@ import { DEFAULTS, type CycleState } from "@/lib/storage/schema";
 import {
   applyCycleSettings,
   evaluateCycle,
+  holdPhaseStart,
   pauseCycle,
   resetCurrentPhase,
   resumeCycle,
@@ -142,5 +143,45 @@ describe("도서관 사이클 엔진 (V2-P2-T01)", () => {
     expect(() =>
       applyCycleSettings(base, { focusMinutes: 50, breakMinutes: 70 }),
     ).toThrow(RangeError);
+  });
+});
+
+describe("종소리 동안 다음 단계 대기 (V2-P9-T12, D-066)", () => {
+  const settings = { ...DEFAULTS.cycle(), focusMinutes: 50, breakMinutes: 10 };
+  const focusEnd = 1_000_000 + 50 * 60_000;
+
+  it("종소리가 울리는 동안 새 단계는 전체 시간으로 멈춰 있고, 끝난 뒤부터 흐른다", () => {
+    const running: CycleState = { ...settings, phase: "focus", anchorAt: 1_000_000, paused: false, remainingSeconds: null };
+    const now = focusEnd + 200;
+    const synced = syncCycleState(running, now);
+    expect(synced.transitioned).toBe(true);
+    const held = holdPhaseStart(synced.state, now, 8_400);
+    expect(held.anchorAt).toBe(now + 8_400);
+    expect(evaluateCycle(held, now + 4_000)).toMatchObject({ phase: "break", remainingSeconds: 600, isRunning: true, transitioned: false });
+    expect(evaluateCycle(held, now + 8_400).remainingSeconds).toBe(600);
+    expect(evaluateCycle(held, now + 8_400 + 1_000).remainingSeconds).toBe(599);
+    // 대기 중 새로고침해도 같은 상태로 복구된다
+    expect(syncCycleState(held, now + 3_000).transitioned).toBe(false);
+  });
+
+  it("종소리가 울리지 않으면(0초) 기다리지 않는다", () => {
+    const state: CycleState = { ...settings, phase: "break", anchorAt: focusEnd, paused: false, remainingSeconds: null };
+    expect(holdPhaseStart(state, focusEnd + 100, 0)).toBe(state);
+    expect(holdPhaseStart(state, focusEnd + 100, Number.NaN)).toBe(state);
+  });
+
+  it("정지 중이거나 시작 전이면 바꾸지 않는다", () => {
+    const paused: CycleState = { ...settings, phase: "break", anchorAt: null, paused: true, remainingSeconds: 300 };
+    expect(holdPhaseStart(paused, 5_000, 8_000)).toBe(paused);
+    const idle = DEFAULTS.cycle();
+    expect(holdPhaseStart(idle, 5_000, 8_000)).toBe(idle);
+  });
+
+  it("대기 중 정지하면 새 단계 전체 시간에서 멈추고, 재개하면 처음부터 흐른다", () => {
+    const held: CycleState = { ...settings, phase: "break", anchorAt: 10_000, paused: false, remainingSeconds: null };
+    const paused = pauseCycle(held, 5_000);
+    expect(paused.remainingSeconds).toBe(600);
+    const resumed = resumeCycle(paused, 20_000);
+    expect(evaluateCycle(resumed, 21_000).remainingSeconds).toBe(599);
   });
 });

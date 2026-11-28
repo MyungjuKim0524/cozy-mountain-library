@@ -6,7 +6,7 @@ export type WaypointId =
   | "bookshelf"
   | "desk"
   | "window"
-  | "fireplace"
+  | "doorway"
   | "guide";
 
 export interface Point2D {
@@ -19,7 +19,7 @@ export const WAYPOINT_POSITIONS: Record<Exclude<WaypointId, "seat">, Point2D> = 
   bookshelf: { x: -6.8, z: -1.5 },
   desk: { x: 0, z: 3.9 },
   window: { x: 1.0, z: -5.6 },
-  fireplace: { x: -4.8, z: -4.8 },
+  doorway: { x: -4.8, z: -4.8 },
   guide: { x: 0, z: -0.75 },
 };
 
@@ -198,7 +198,7 @@ export function stepNpcScheduler(
       const candidates = slots.filter((s) => s.activity === "break-stretch" && !s.pendingPhase);
       if (candidates.length > 0) {
         const chosen = candidates[Math.floor(rng() * candidates.length)];
-        const breakTargets: WaypointId[] = ["bookshelf", "window", "fireplace", "aisle"];
+        const breakTargets: WaypointId[] = ["bookshelf", "window", "doorway", "aisle"];
         const target = breakTargets[Math.floor(rng() * breakTargets.length)];
         slots[chosen.index] = {
           ...chosen,

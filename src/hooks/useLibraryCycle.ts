@@ -7,6 +7,7 @@ import { getBrowserStorage, readEntry, storageKey, writeEntry } from "@/lib/stor
 import {
   applyCycleSettings,
   evaluateCycle,
+  holdPhaseStart,
   pauseCycle,
   resetCurrentPhase,
   resumeCycle,
@@ -20,8 +21,12 @@ export interface UseLibraryCycleOptions {
   autoStart?: boolean;
   /** false면 읽기 전용 비활성 탭으로 동작해 경계 전환·종소리·저장을 실행하지 않는다(V2-P4-T04). */
   isActiveTab?: boolean;
-  /** 집중↔휴식 실시간 전환 시 1회 호출(종소리 재생 등). 복구·소급 전환에서는 호출하지 않는다. */
-  onPhaseTransition?: (nextPhase: CyclePhase) => void;
+  /**
+   * 페이지가 열려 있는 동안 집중↔휴식 전환을 알아챌 때마다 1회 호출한다. 페이지를 새로 열 때의 복구 계산에서는 호출하지 않는다.
+   * `bell`은 방금 일어난 실시간 전환(5초 이내)이라 종소리를 울려야 하는지다. 탭이 백그라운드였거나 화면이 꺼져 늦게 알아챈 전환은 false다.
+   * 종소리가 울린 길이(초)를 돌려주면 그동안 새 단계의 시작을 미룬다(D-066).
+   */
+  onPhaseTransition?: (nextPhase: CyclePhase, info: { bell: boolean }) => number | void;
 }
 
 export function useLibraryCycle(options: UseLibraryCycleOptions = {}) {
@@ -92,13 +97,17 @@ export function useLibraryCycle(options: UseLibraryCycleOptions = {}) {
           now: currentNow,
           isRecovery: false,
         });
-        lastBellAnchorRef.current = nextAnchor;
-        stateRef.current = synced.state;
-        setCycleState(synced.state);
-        writeEntry(getBrowserStorage("local"), "cycle", synced.state);
-        if (shouldBell) {
-          onTransitionRef.current?.(synced.state.phase);
+        let nextState = synced.state;
+        // 늦게 알아챈 전환도 알린다(순공 확인 등, V2-P9-T15). 종소리와 대기는 실시간 전환에서만 한다.
+        const bellSeconds = onTransitionRef.current?.(synced.state.phase, { bell: shouldBell });
+        // 종소리가 울리는 동안은 새 단계 시간을 흘려보내지 않는다(D-066).
+        if (shouldBell && typeof bellSeconds === "number" && bellSeconds > 0) {
+          nextState = holdPhaseStart(nextState, currentNow, bellSeconds * 1000);
         }
+        lastBellAnchorRef.current = nextState.anchorAt;
+        stateRef.current = nextState;
+        setCycleState(nextState);
+        writeEntry(getBrowserStorage("local"), "cycle", nextState);
       }
       setNow(currentNow);
     };

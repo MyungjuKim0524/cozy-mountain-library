@@ -80,3 +80,61 @@ export function playTransitionBell(
 
   return true;
 }
+
+/** 종소리 음원 파일 재생(D-061). 파일 앞 10초를 쓰고, 끝을 부드럽게 줄여 잘린 자리에서 딱 소리가 나지 않게 한다. */
+export const BELL_FILE_MAX_SECONDS = 10;
+export const BELL_FILE_FADE_OUT_SECONDS = 1.2;
+/** 음원은 전체 음량으로 녹음된 음악이라 합성 종소리와 비슷한 크기가 되도록 낮춘다. */
+export const BELL_FILE_GAIN = 0.6;
+
+/**
+ * 음원 앞쪽 무음을 건너뛸 시작 위치(초). 소리가 처음 나는 지점보다 20ms 앞에서 시작한다.
+ * 타이머가 00:00이 되는 순간 바로 울리게 하기 위해서다(앞 1초가 무음인 음원, D-061).
+ */
+export function findBellStartSeconds(samples: ArrayLike<number>, sampleRate: number, threshold = 0.01): number {
+  for (let i = 0; i < samples.length; i++) {
+    if (Math.abs(samples[i]) >= threshold) return Math.max(0, i / sampleRate - 0.02);
+  }
+  return 0;
+}
+
+type BellContext = Pick<AudioContext, "state" | "resume" | "currentTime" | "destination" | "createBufferSource" | "createGain">;
+
+/** 음원 종소리가 실제로 울리는 길이(초): 앞 무음을 건너뛴 지점부터 최대 10초까지(D-061, D-066). */
+export function bellFileAudibleSeconds(bufferDurationSeconds: number, startOffsetSeconds = 0): number {
+  if (!Number.isFinite(bufferDurationSeconds) || bufferDurationSeconds <= 0) return 0;
+  const offset = Math.min(Math.max(0, startOffsetSeconds), Math.max(0, bufferDurationSeconds - 0.1));
+  return Math.max(0, Math.min(bufferDurationSeconds, BELL_FILE_MAX_SECONDS) - offset);
+}
+
+export function playBellBuffer(
+  context: BellContext | null,
+  buffer: AudioBuffer | null,
+  volumePercent: number,
+  startOffsetSeconds = 0,
+): boolean {
+  const volume = clampVolumePercent(volumePercent) / 100;
+  if (!context || !buffer || volume <= 0) return false;
+
+  if (context.state === "suspended") {
+    void context.resume().catch(() => {});
+  }
+
+  const now = context.currentTime;
+  const offset = Math.min(Math.max(0, startOffsetSeconds), Math.max(0, buffer.duration - 0.1));
+  const duration = bellFileAudibleSeconds(buffer.duration, offset);
+  const peak = volume * BELL_FILE_GAIN;
+  const fadeStart = Math.max(0.05, duration - BELL_FILE_FADE_OUT_SECONDS);
+
+  const source = context.createBufferSource();
+  const gain = context.createGain();
+  source.buffer = buffer;
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(peak, now + 0.02);
+  gain.gain.setValueAtTime(peak, now + fadeStart);
+  gain.gain.linearRampToValueAtTime(0, now + duration);
+  source.connect(gain).connect(context.destination);
+  source.start(now, offset, duration);
+  source.stop(now + duration + 0.05);
+  return true;
+}

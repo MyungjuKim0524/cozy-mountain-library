@@ -5,6 +5,8 @@ import {
   clearBreakInteractions,
   declineFirstOffer,
   evaluateGuide,
+  GUIDE_DURATION_SECONDS,
+  GUIDE_STEP_SECONDS,
   handleLetterIconClick,
   observeBreakTransition,
   pickNpcExcludingPlayer,
@@ -22,6 +24,7 @@ import {
   remainingCheerMs,
   resumeCheer,
 } from "../cheer";
+import { GUIDE_STEPS, guideStepDuration } from "@/components/ui/copy";
 
 describe("1분 스트레칭 가이드 규칙 (V2-P3-T02)", () => {
   it("가이드 NPC 선택 시 나를 제외한다", () => {
@@ -202,5 +205,59 @@ describe("휴식 상호작용 예외 규칙 (V2-P4-T03)", () => {
     expect(sanitized.activeGuide).toBeNull();
     expect(sanitized.activeCheer?.npc).toBe("beanie-wolf");
     expect(sanitized.breakCount).toBe(2);
+  });
+});
+
+describe("스트레칭 제안 NPC와 쪽지 NPC 통일 (V2-P9-T12, D-065)", () => {
+  const offerFor = (rng: () => number) =>
+    observeBreakTransition(DEFAULTS.session(), { breakId: "1000", prevPhase: "focus", playerId: "beige-dog", rng }).session;
+
+  it("첫 제안을 만들 때 제안 NPC를 쪽지 캐릭터로 함께 정한다", () => {
+    const s = offerFor(() => 0.5);
+    expect(s.pendingOffer?.npc).toBeDefined();
+    expect(s.letterCharacter).toBe(s.pendingOffer?.npc);
+  });
+
+  it("거절·무응답 뒤 쪽지 첫 클릭의 서명도 제안한 NPC다", () => {
+    for (const r of [0, 0.3, 0.6, 0.99]) {
+      const offered = offerFor(() => r);
+      const declined = declineFirstOffer(offered);
+      expect(declined.letterCharacter).toBe(offered.pendingOffer?.npc);
+      // 쪽지 클릭 때 다른 난수가 와도 바뀌지 않는다
+      const click = handleLetterIconClick(declined, "beige-dog", 5000, () => (r + 0.5) % 1);
+      expect(click.npc).toBe(offered.pendingOffer?.npc);
+    }
+  });
+
+  it("수락하면 말풍선 가이드와 쪽지 모두 제안한 NPC다", () => {
+    const offered = offerFor(() => 0.7);
+    const npc = offered.pendingOffer!.npc;
+    const accepted = acceptFirstOffer(offered, npc, 2000);
+    expect(accepted.activeGuide?.npc).toBe(npc);
+    expect(handleLetterIconClick(accepted, "beige-dog", 3000, () => 0).npc).toBe(npc);
+  });
+
+  it("이미 정해진 쪽지 캐릭터가 있으면 제안 NPC도 그 캐릭터다", () => {
+    const s0 = { ...DEFAULTS.session(), letterCharacter: "cheese-cat" as const };
+    const s = observeBreakTransition(s0, { breakId: "1000", prevPhase: "focus", playerId: "beige-dog", rng: () => 0 }).session;
+    expect(s.pendingOffer?.npc).toBe("cheese-cat");
+  });
+});
+
+describe("쪽지 동작 시간 표기 (V2-P9-T12)", () => {
+  it("각 동작 시간은 단계 전환 시간과 같고 합계는 가이드 전체 시간이다", () => {
+    expect(GUIDE_STEPS.map((s) => s.seconds)).toEqual([GUIDE_STEP_SECONDS, GUIDE_STEP_SECONDS, GUIDE_STEP_SECONDS]);
+    expect(GUIDE_STEPS.reduce((sum, s) => sum + s.seconds, 0)).toBe(GUIDE_DURATION_SECONDS);
+    expect(guideStepDuration(20)).toBe("(20s)");
+  });
+
+  it("표기 경계에서 실제 단계가 바뀐다", () => {
+    const guide = { mode: "letter" as const, startedAt: 0, npc: "dark-cat" as const };
+    let t = 0;
+    GUIDE_STEPS.forEach((step) => {
+      expect(evaluateGuide(guide, t * 1000).step).toBe(step.id);
+      expect(evaluateGuide(guide, (t + step.seconds) * 1000 - 1).step).toBe(step.id);
+      t += step.seconds;
+    });
   });
 });

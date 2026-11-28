@@ -152,6 +152,19 @@ export function syncCycleState(state: CycleState, now: number): {
   };
 }
 
+/**
+ * 종소리가 울리는 동안 새 단계의 시작을 미룬다(D-066).
+ * 실시간 전환 직후(now) 종소리가 holdMs 동안 울리면, 새 단계는 종소리가 끝나는 시각부터 흐른다.
+ * 그동안 evaluateCycle은 새 단계의 전체 시간을 멈춘 채로 보여준다. 실행 중이 아니거나 holdMs가 0 이하면 그대로 둔다.
+ */
+export function holdPhaseStart(state: CycleState, now: number, holdMs: number): CycleState {
+  if (state.paused || state.anchorAt === null || !Number.isFinite(holdMs) || holdMs <= 0) {
+    return state;
+  }
+  const anchorAt = Math.max(state.anchorAt, now + Math.round(holdMs));
+  return anchorAt === state.anchorAt ? state : { ...state, anchorAt };
+}
+
 /** 집중 사이클 시작. 이미 시작되었거나 정지 중이면 현재 상태를 유지한다. */
 export function startCycle(state: CycleState, now: number): CycleState {
   if (state.anchorAt !== null || state.paused) {

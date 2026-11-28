@@ -440,7 +440,8 @@ export function useNpcInteractions(params: {
   if (offerNpc) {
     visitorNpc = offerNpc;
     visitorMode = "offer";
-  } else if (activeGuideView && activeGuideView.mode === "bubble") {
+  } else if (activeGuideView && activeGuideView.status !== "stopped") {
+    // 말풍선·쪽지 모두 안내 NPC가 와서 함께 동작한다(D-071, D-027의 "편지지는 NPC가 오지 않음"을 대체).
     visitorNpc = activeGuideView.npcId;
     visitorMode = "guide";
     guideStep = activeGuideView.status === "running" ? activeGuideView.step : null;

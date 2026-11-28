@@ -33,7 +33,10 @@ export function FoldMenu({
       const panel = panelRef.current;
       if (!panel) return;
       const bottomGap = 12; // margin-mobile
-      setPanelMaxHeight(Math.max(160, window.innerHeight - panel.getBoundingClientRect().top - bottomGap));
+      const available = window.innerHeight - panel.getBoundingClientRect().top - bottomGap;
+      // 모바일에서는 펼친 메모지가 다음 줄에 함께 놓이므로 메뉴가 남은 높이를 전부 차지하지 않게 한다(D-064).
+      const mobileLimit = window.innerWidth < 768 ? 300 : Number.POSITIVE_INFINITY;
+      setPanelMaxHeight(Math.max(160, Math.min(available, mobileLimit)));
     };
     fit();
     window.addEventListener("resize", fit);

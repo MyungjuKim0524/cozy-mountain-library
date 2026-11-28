@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULTS } from "@/lib/storage/schema";
 import {
-  resolveTrackSource,
-  setAmbientTrackVolume,
+  resolveMusicSource,
+  selectMusicTrack,
   setBellVolumeState,
-  toggleAmbientTrack,
-  toAmbientList,
+  setMusicVolume,
+  setRainEnabled,
+  setRainVolume,
 } from "../asmr";
 import {
   BELL_DURATION_SECONDS,
@@ -67,39 +68,43 @@ describe("종소리 재생 규칙 (V2-P2-T03)", () => {
   });
 });
 
-describe("ASMR 믹서 상태 및 음원 폴백 (V2-P2-T05)", () => {
-  it("첫 상태는 장작만 켜짐(30%), 나머지 꺼짐, 종소리 50%다", () => {
-    const sound = DEFAULTS.sound();
-    expect(sound.ambient.fire).toEqual({ enabled: true, volume: 30 });
-    expect(sound.ambient.rain).toEqual({ enabled: false, volume: 30 });
-    expect(sound.ambient.pencil).toEqual({ enabled: false, volume: 30 });
-    expect(sound.ambient.lofi).toEqual({ enabled: false, volume: 30 });
-    expect(sound.bellVolume).toBe(50);
+describe("소리 패널 상태 (D-068: 빗소리 + 배경 음악 하나 고르기)", () => {
+  it("첫 상태는 빗소리 꺼짐(음량 30%), 배경 음악 끄기(음량 30%), 종소리 50%다(D-072)", () => {
+    expect(DEFAULTS.sound()).toEqual({
+      rain: { enabled: false, volume: 30 },
+      music: { track: null, volume: 30 },
+      bellVolume: 50,
+    });
   });
 
-  it("4종 각각의 켜기/끄기와 음량, 종소리 음량을 독립 조절한다", () => {
+  it("빗소리·배경 음악·종소리 음량을 서로 독립으로 조절하고, 빗소리는 음악 위에 겹쳐 켠다", () => {
     let sound = DEFAULTS.sound();
-    sound = toggleAmbientTrack(sound, "rain", true);
-    sound = setAmbientTrackVolume(sound, "rain", 75);
+    sound = selectMusicTrack(sound, "lofi");
+    sound = setMusicVolume(sound, 75);
+    sound = setRainEnabled(sound, true);
+    sound = setRainVolume(sound, 140);
     sound = setBellVolumeState(sound, 80);
-
-    const list = toAmbientList(sound);
-    expect(list.find((t) => t.id === "rain")).toEqual({
-      id: "rain",
-      enabled: true,
-      volume: 75,
+    expect(sound).toEqual({
+      rain: { enabled: true, volume: 100 },
+      music: { track: "lofi", volume: 75 },
+      bellVolume: 80,
     });
-    expect(list.find((t) => t.id === "fire")).toEqual({
-      id: "fire",
-      enabled: true,
-      volume: 30,
-    });
-    expect(sound.bellVolume).toBe(80);
+    sound = setRainEnabled(sound, false);
+    expect(sound.rain.enabled).toBe(false);
+    expect(sound.music.track).toBe("lofi");
   });
 
-  it("음원 파일 경로가 있으면 반환하고 없으면 null(합성음 폴백)을 반환한다", () => {
-    expect(resolveTrackSource("fire", { fire: "/audio/fire.mp3" })).toBe("/audio/fire.mp3");
-    expect(resolveTrackSource("rain", { fire: "/audio/fire.mp3" })).toBeNull();
-    expect(resolveTrackSource("lofi", { lofi: "   " })).toBeNull();
+  it("배경 음악은 하나만 고르고, 다른 곡을 고르면 바뀐다. 끄기(null)나 없는 곡은 끄기다", () => {
+    const on = selectMusicTrack(DEFAULTS.sound(), "lofi");
+    expect(selectMusicTrack(on, "jazz").music.track).toBe("jazz");
+    expect(selectMusicTrack(on, "acoustic").music.track).toBe("acoustic");
+    expect(selectMusicTrack(on, null).music.track).toBeNull();
+    expect(selectMusicTrack(on, "kpop" as never).music.track).toBeNull();
+  });
+
+  it("음원 파일 경로가 있으면 반환하고 비어 있으면 null이다", () => {
+    expect(resolveMusicSource("lofi", { lofi: "/audio/lofi.mp3" })).toBe("/audio/lofi.mp3");
+    expect(resolveMusicSource("lofi", { lofi: "   " })).toBeNull();
+    expect(resolveMusicSource("lofi", {})).toBeNull();
   });
 });

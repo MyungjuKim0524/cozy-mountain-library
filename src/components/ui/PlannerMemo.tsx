@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { PLANNER_EMPTY_TEXT, TODO_MAX_LENGTH } from "./copy";
 import { CheckIcon, ChevronDownIcon, TrashIcon } from "./icons";
 import type { Todo } from "./types";
@@ -35,6 +35,44 @@ export function PlannerMemo({
   const inputId = useId();
   const canAdd = draft.trim().length > 0;
 
+  // 완료 항목 이동 연출(D-048): 체크 직전 위치를 기억했다가 새 위치에서 거꾸로 미끄러지게 한다(FLIP).
+  const itemRefs = useRef(new Map<string, HTMLLIElement>());
+  const beforeMove = useRef<{ rects: Map<string, number>; focusId: string | null; keyboard: boolean } | null>(null);
+  const order = todos.map((todo) => todo.id).join("|");
+
+  const toggle = (id: string, input: HTMLInputElement) => {
+    const rects = new Map<string, number>();
+    itemRefs.current.forEach((el, key) => rects.set(key, el.getBoundingClientRect().top));
+    const focused = document.activeElement === input;
+    beforeMove.current = { rects, focusId: focused ? id : null, keyboard: focused && input.matches(":focus-visible") };
+    onToggleTodo(id);
+  };
+
+  useLayoutEffect(() => {
+    const snapshot = beforeMove.current;
+    beforeMove.current = null;
+    if (!snapshot) return;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    if (!reduceMotion) {
+      itemRefs.current.forEach((el, key) => {
+        const before = snapshot.rects.get(key);
+        if (before === undefined || typeof el.animate !== "function") return;
+        const dy = before - el.getBoundingClientRect().top;
+        if (Math.abs(dy) > 1) {
+          el.animate([{ transform: `translateY(${dy}px)` }, { transform: "translateY(0)" }], { duration: 220, easing: "ease-out" });
+        }
+      });
+    }
+    // 목록 안에서 자리를 옮기면 브라우저가 포커스를 잃을 수 있어, 옮겨진 항목의 체크박스로 되돌린다.
+    if (snapshot.focusId) {
+      const moved = itemRefs.current.get(snapshot.focusId);
+      const input = moved?.querySelector<HTMLInputElement>('input[type="checkbox"]');
+      if (input && document.activeElement !== input) input.focus({ preventScroll: true });
+      // 키보드로 조작했으면 옮겨진 항목이 목록 안에서 보이도록 스크롤한다.
+      if (snapshot.keyboard) moved?.scrollIntoView?.({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+    }
+  }, [order]);
+
   const submit = (event?: FormEvent) => {
     event?.preventDefault();
     if (canAdd) onAddRequest(draft);
@@ -46,6 +84,17 @@ export function PlannerMemo({
       event.preventDefault();
       return;
     }
+  };
+
+  const resetMobileScrollAfterInput = () => {
+    if (window.innerWidth >= 768) return;
+    // iOS Safari가 16px 미만 입력란에 적용하던 확대·스크롤 위치가 키보드를 닫은 뒤 남는 경우를 복구한다.
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+        document.querySelector<HTMLElement>("[data-scroll-reset]")?.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      });
+    });
   };
 
   return (
@@ -82,7 +131,8 @@ export function PlannerMemo({
               maxLength={TODO_MAX_LENGTH}
               onChange={(event) => onDraftChange(event.target.value.slice(0, TODO_MAX_LENGTH))}
               onKeyDown={onKeyDown}
-              className="h-touch-target min-w-0 flex-1 rounded-sm bg-surface-container px-2.5 text-sm text-on-surface shadow-inner focus:outline-none focus:ring-2 focus:ring-primary-container"
+              onBlur={resetMobileScrollAfterInput}
+              className="h-touch-target min-w-0 flex-1 rounded-sm bg-surface-container px-2.5 text-base text-on-surface shadow-inner focus:outline-none focus:ring-2 focus:ring-primary-container md:text-sm"
             />
             <button
               type="submit"
@@ -103,12 +153,19 @@ export function PlannerMemo({
           // 한 줄 44px(누름 영역) × 6줄이 보이고 넘치면 스크롤한다. 오른쪽 여백은 삭제 버튼 누름 영역이 목록 밖으로 넘쳐 스크롤바가 생기지 않게 둔다.
           <ul className="max-h-[17.5rem] divide-y divide-dashed divide-outline-variant/70 overflow-y-auto py-1 pr-2.5">
             {todos.map((todo) => (
-              <li key={todo.id} className="flex min-h-touch-target items-center gap-2">
+              <li
+                key={todo.id}
+                ref={(el) => {
+                  if (el) itemRefs.current.set(todo.id, el);
+                  else itemRefs.current.delete(todo.id);
+                }}
+                className="flex min-h-touch-target items-center gap-2"
+              >
                 <label className="flex min-h-touch-target min-w-0 flex-1 cursor-pointer items-center gap-2 py-1.5">
                   <input
                     type="checkbox"
                     checked={todo.done}
-                    onChange={() => onToggleTodo(todo.id)}
+                    onChange={(event) => toggle(todo.id, event.currentTarget)}
                     className="peer sr-only"
                   />
                   <span

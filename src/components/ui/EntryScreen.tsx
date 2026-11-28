@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ActionButton } from "./ActionButton";
 import { CharacterFace } from "./CharacterFace";
 import { CHARACTERS, LOADING_TEXT, NO_3D_NOTICE, SERVICE_NAME } from "./copy";
@@ -12,7 +12,7 @@ const CHARACTER_GRID_COLUMNS = 3;
 
 export type EntryScreenProps = {
   /**
-   * first: 최초 접속(캐릭터 선택·입장하기)
+   * first: 최초 접속. `입장하기`를 누른 뒤 캐릭터를 고르고 `선택 완료`로 들어간다(D-063)
    * return: 재접속(재입장하기만)
    * loading: 입장 후 3D 준비 중
    * change: 학습 중 캐릭터 변경(선택·변경 완료·취소)
@@ -39,6 +39,15 @@ export function EntryScreen({
   onReenter,
   onCancelChange,
 }: EntryScreenProps) {
+  // 최초 접속은 두 단계: 환영(`입장하기`) → 캐릭터 선택(D-063)
+  const [step, setStep] = useState<"welcome" | "character">("welcome");
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const showCharacters = mode === "change" || (mode === "first" && step === "character");
+  useEffect(() => {
+    // 캐릭터 선택 단계로 넘어가면 그 제목으로 포커스를 옮겨 키보드·화면낭독기 사용자가 이어서 고를 수 있게 한다.
+    if (mode === "first" && step === "character") headingRef.current?.focus();
+  }, [mode, step]);
+
   return (
     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden p-4">
       {scene ?? <LibraryScenePlaceholder variant={is3dSupported ? "live" : "still"} />}
@@ -55,10 +64,19 @@ export function EntryScreen({
           {SERVICE_NAME}
         </h1>
 
-        {(mode === "first" || mode === "change") && (
+        {mode === "first" && step === "welcome" && (
+          <div className="mt-6 flex flex-col gap-4">
+            {!is3dSupported && <No3dNotice />}
+            <ActionButton tone="primary" size="md" className="w-full" onClick={() => setStep("character")}>
+              입장하기
+            </ActionButton>
+          </div>
+        )}
+
+        {showCharacters && (
           <div className="mt-5 flex flex-col gap-4">
             <div>
-              <h2 id="character-heading" className="mb-2 text-sm font-semibold text-on-surface-variant">
+              <h2 ref={headingRef} tabIndex={-1} id="character-heading" className="mb-2 text-sm font-semibold text-on-surface-variant focus:outline-none">
                 나의 캐릭터 선택
               </h2>
               <div
@@ -105,7 +123,7 @@ export function EntryScreen({
               </div>
             </div>
 
-            {!is3dSupported && <No3dNotice />}
+            {mode === "change" && !is3dSupported && <No3dNotice />}
 
             <div className={mode === "change" ? "flex gap-2" : ""}>
               {mode === "change" && onCancelChange && (
@@ -125,7 +143,7 @@ export function EntryScreen({
                 disabled={selectedCharacterId === null}
                 onClick={onEnter}
               >
-                {mode === "change" ? "변경 완료" : "입장하기"}
+                {mode === "change" ? "변경 완료" : "선택 완료"}
               </ActionButton>
             </div>
           </div>

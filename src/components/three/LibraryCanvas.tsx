@@ -10,7 +10,7 @@ import {
   WAYPOINT_POSITIONS,
 } from "@/lib/npc/scheduler";
 import type { CharacterId, CyclePhase } from "@/lib/storage/schema";
-import { clampCameraAngles, DEFAULT_CAMERA_ANGLES } from "@/lib/three/camera";
+import { clampCameraAngles, DEFAULT_CAMERA_ANGLES, headingToward, responsiveVerticalFov, STRETCH_CAMERA, STRETCH_SPOT, stretchCameraTarget } from "@/lib/three/camera";
 import { THREE_LIGHTING, THREE_PALETTE } from "@/lib/three/palette";
 import {
   doorOpenAmount,
@@ -46,6 +46,8 @@ interface Props {
   visitorNpc?: CharacterId | null;
   visitorMode?: "offer" | "guide" | "cheer" | null;
   guideStep?: GuideStep | null;
+  /** 1분 스트레칭 중이면 true. 카메라가 근접 시점으로 바뀌고 끝나면 원래 시점으로 돌아간다(D-071). */
+  stretchFocus?: boolean;
   /** true가 되면 내 캐릭터가 출입문에서 걸어 들어와 착석한다. 도중에 false가 되면 바로 착석(V2-P5-T02). */
   entering?: boolean;
   /** 입장 연출이 착석까지 끝나면 1회 호출 */
@@ -92,6 +94,7 @@ export default function LibraryCanvas({
   visitorNpc = null,
   visitorMode = null,
   guideStep = null,
+  stretchFocus = false,
   entering = false,
   onEntranceDone,
   onReady,
@@ -102,6 +105,7 @@ export default function LibraryCanvas({
   const visitorNpcRef = useRef(visitorNpc);
   const visitorModeRef = useRef(visitorMode);
   const guideStepRef = useRef(guideStep);
+  const stretchFocusRef = useRef(stretchFocus);
   const onReadyRef = useRef(onReady);
   const enteringRef = useRef(entering);
   const onEntranceDoneRef = useRef(onEntranceDone);
@@ -128,6 +132,9 @@ export default function LibraryCanvas({
     guideStepRef.current = guideStep;
   }, [guideStep]);
   useEffect(() => {
+    stretchFocusRef.current = stretchFocus;
+  }, [stretchFocus]);
+  useEffect(() => {
     onReadyRef.current = onReady;
   }, [onReady]);
 
@@ -144,9 +151,10 @@ export default function LibraryCanvas({
     scene.background = new THREE.Color(THREE_PALETTE.sceneBg);
     scene.fog = new THREE.FogExp2(THREE_PALETTE.sceneBg, 0.013);
 
+    const initialAspect = Math.max(1, mount.clientWidth) / Math.max(1, mount.clientHeight);
     const camera = new THREE.PerspectiveCamera(
-      BASE_FOV,
-      Math.max(1, mount.clientWidth) / Math.max(1, mount.clientHeight),
+      responsiveVerticalFov(initialAspect, BASE_FOV),
+      initialAspect,
       0.05,
       100,
     );
@@ -400,7 +408,14 @@ export default function LibraryCanvas({
       // 카메라
       const desiredPosition = new THREE.Vector3();
       const desiredTarget = new THREE.Vector3();
-      if (mode === "first") {
+      const stretching = stretchFocusRef.current;
+      if (stretching) {
+        // 1분 스트레칭: 나와 안내 NPC를 앞쪽 위에서 비춘다(D-071).
+        const { position } = STRETCH_CAMERA;
+        const target = stretchCameraTarget(camera.aspect);
+        desiredPosition.set(position.x, position.y, position.z);
+        desiredTarget.set(target.x, target.y, target.z);
+      } else if (mode === "first") {
         const dir = new THREE.Vector3(
           Math.sin(fpYaw) * Math.cos(fpPitch),
           Math.sin(fpPitch),
@@ -435,9 +450,6 @@ export default function LibraryCanvas({
         playerHead.visible = camera.position.distanceTo(eye) > 0.75;
       }
 
-      // 벽난로 불꽃
-      const fire = cabin.getObjectByName("fire");
-      if (fire) fire.scale.y = 0.85 + Math.sin(t * 9) * 0.16;
 
       // NPC 스케줄러 동기화
       const targetSchedulerPhase: CyclePhase = phaseRef.current === "break" ? "break" : "focus";
@@ -462,13 +474,19 @@ export default function LibraryCanvas({
         });
 
         if (isVisitor) {
-          const gp = WAYPOINT_POSITIONS.guide;
+          // 스트레칭은 내 책상 옆 통로에서 카메라를 보며 하고, 제안·응원은 내 자리 뒤로 온다(D-071).
+          const gp = vMode === "guide" ? STRETCH_SPOT : WAYPOINT_POSITIONS.guide;
           r.root.position.x = THREE.MathUtils.lerp(r.root.position.x, gp.x, 0.06);
           r.root.position.z = THREE.MathUtils.lerp(r.root.position.z, gp.z, 0.06);
           const dist = Math.hypot(gp.x - r.root.position.x, gp.z - r.root.position.z);
           setSeatedLegs(r.root, false);
           r.root.position.y = dist > 0.15 ? 0.34 + Math.abs(Math.sin(t * 7)) * 0.04 : 0.34;
-          r.root.rotation.y = THREE.MathUtils.lerp(r.root.rotation.y, Math.PI, 0.08);
+          const facing = vMode === "guide" && dist <= 0.15
+            ? headingToward(r.root.position, STRETCH_CAMERA.position)
+            : dist > 0.15
+              ? headingToward(r.root.position, gp)
+              : Math.PI;
+          r.root.rotation.y = THREE.MathUtils.lerp(r.root.rotation.y, facing, 0.08);
 
           if (vMode === "guide" && gStep) {
             applyGuideAction(r, gStep, t);
@@ -567,7 +585,7 @@ export default function LibraryCanvas({
       }
 
       // 시점별 노출: 시점을 바꿀 때 카메라 이동과 함께 부드럽게 바뀐다.
-      const targetExposure = mode === "first" ? THREE_LIGHTING.exposure.first : THREE_LIGHTING.exposure.third;
+      const targetExposure = mode === "first" && !stretching ? THREE_LIGHTING.exposure.first : THREE_LIGHTING.exposure.third;
       renderer.toneMappingExposure += (targetExposure - renderer.toneMappingExposure) * 0.1;
 
       renderer.render(scene, camera);
@@ -583,6 +601,7 @@ export default function LibraryCanvas({
     const resize = () => {
       if (!mount.clientWidth || !mount.clientHeight) return;
       camera.aspect = mount.clientWidth / mount.clientHeight;
+      camera.fov = responsiveVerticalFov(camera.aspect, BASE_FOV);
       camera.updateProjectionMatrix();
       renderer.setSize(mount.clientWidth, mount.clientHeight);
     };

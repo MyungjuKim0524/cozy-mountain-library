@@ -28,6 +28,7 @@ interface EntryValues {
   npcHistory: NpcHistory;
   view: StoredViewMode;
   tabLock: TabLease | null;
+  lastSeen: number | null;
   session: SessionState;
 }
 export type EntryName = keyof EntryValues;
@@ -43,6 +44,7 @@ export const ENTRY_AREA: Record<EntryName, StorageArea> = {
   npcHistory: "local",
   view: "local",
   tabLock: "local",
+  lastSeen: "local",
   session: "session",
 };
 

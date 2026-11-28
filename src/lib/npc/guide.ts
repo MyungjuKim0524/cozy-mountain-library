@@ -3,6 +3,8 @@ import { npcIdsFor } from "@/components/three/builders";
 import type { ActiveGuide, CharacterId, CyclePhase, SessionState } from "@/lib/storage/schema";
 
 export const GUIDE_DURATION_SECONDS = 60;
+/** 가이드 세 동작은 각각 20초씩 한다. 편지지의 `(20s)` 표기도 이 값을 쓴다(V2-P9-T12). */
+export const GUIDE_STEP_SECONDS = 20;
 export const GUIDE_DONE_DISPLAY_SECONDS = 3;
 export const OFFER_TIMEOUT_MS = 15_000;
 
@@ -55,10 +57,11 @@ export function acceptFirstOffer(
   };
 }
 
-/** 첫 휴식 제안 거절 또는 15초 무응답 처리 */
+/** 첫 휴식 제안 거절 또는 15초 무응답 처리. 쪽지는 제안한 NPC가 쓴다(D-065). */
 export function declineFirstOffer(session: SessionState): SessionState {
   return {
     ...session,
+    letterCharacter: session.pendingOffer?.npc ?? session.letterCharacter,
     firstOfferDone: true,
     pendingOffer: null,
     activeGuide: null,
@@ -128,11 +131,14 @@ export function observeBreakTransition(
   }
 
   if (next.breakCount === 1 && !next.firstOfferDone && !next.activeGuide && !next.pendingOffer) {
+    // 스트레칭을 제안한 NPC가 그 접속의 쪽지도 쓴다. 수락·거절·무응답과 관계없이 같다(D-065).
+    const npc = resolveLetterCharacter(next, playerId, rng);
     next = {
       ...next,
+      letterCharacter: npc,
       pendingOffer: {
         breakId: breakId ?? next.lastBreakId ?? "paused",
-        npc: pickNpcExcludingPlayer(playerId, rng),
+        npc,
         remainingMs: OFFER_TIMEOUT_MS,
       },
     };
@@ -249,7 +255,11 @@ export function evaluateGuide(guide: ActiveGuide, now: number): EvaluatedGuide {
 
   if (elapsedSeconds < GUIDE_DURATION_SECONDS) {
     const step: GuideStep =
-      elapsedSeconds < 20 ? "stretch" : elapsedSeconds < 40 ? "neck" : "eyes";
+      elapsedSeconds < GUIDE_STEP_SECONDS
+        ? "stretch"
+        : elapsedSeconds < GUIDE_STEP_SECONDS * 2
+          ? "neck"
+          : "eyes";
     return {
       step,
       status: "running",

@@ -2,29 +2,49 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  resolveTrackSource,
-  setAmbientTrackVolume,
+  resolveMusicSource,
+  selectMusicTrack,
   setBellVolumeState,
-  toggleAmbientTrack,
-  toAmbientList,
-  type AmbientTrackSources,
+  setMusicVolume as setMusicVolumeState,
+  setRainEnabled,
+  setRainVolume as setRainVolumeState,
+  type MusicSources,
 } from "@/lib/audio/asmr";
-import { playTransitionBell } from "@/lib/audio/bell";
-import { AMBIENT_IDS, DEFAULTS, type AmbientId, type SoundState } from "@/lib/storage/schema";
+import { buildRainSynth } from "@/lib/audio/ambientSynth";
+import {
+  BELL_DURATION_SECONDS,
+  bellFileAudibleSeconds,
+  findBellStartSeconds,
+  playBellBuffer,
+  playTransitionBell,
+} from "@/lib/audio/bell";
+import { DEFAULTS, MUSIC_IDS, type MusicId, type SoundState } from "@/lib/storage/schema";
 import { getBrowserStorage, readEntry, writeEntry } from "@/lib/storage/store";
 
-export type AudioTrack = AmbientId;
-export type AudioVolumes = Record<AudioTrack, number>;
+/** 합성 빗소리 게인 배율(이전 환경음과 같은 크기, D-062) */
+const RAIN_SYNTH_GAIN = 0.18;
+
+export interface AsmrAudioOptions {
+  /** 배경 음악 곡별 음원 파일(D-068) */
+  musicSources: MusicSources;
+  /** 빗소리 녹음 파일. 없거나 불러오지 못하면 합성 빗소리를 쓴다. */
+  rainSource?: string;
+  /** 집중·휴식 종료 종소리 음원(D-061). 불러오지 못하면 합성 종소리를 쓴다. */
+  bellSource?: string;
+}
 
 /**
- * ASMR 4종(장작·빗소리·연필·로파이)과 종소리 음량을 브라우저 저장소에 저장·복구하고 재생한다.
- * `trackSources`에 음원 파일 경로를 넣으면 합성음 대신 해당 음원을 반복 재생한다(V2-P2-T05).
+ * 소리 패널(D-068): 빗소리 하나와 배경 음악 하나(고른 곡만), 종소리 음량을 저장·복구하고 재생한다.
+ * 배경 음악 파일은 그 곡을 처음 고를 때 받는다(입장 때 모든 곡을 받지 않음).
  */
-export function useAsmrAudio(trackSources?: AmbientTrackSources) {
+export function useAsmrAudio({ musicSources, rainSource, bellSource }: AsmrAudioOptions) {
+  const bellBufferRef = useRef<AudioBuffer | null>(null);
+  const bellStartRef = useRef(0);
   const contextRef = useRef<AudioContext | null>(null);
-  const gainsRef = useRef<Partial<Record<AmbientId, GainNode>>>({});
+  const rainGainRef = useRef<GainNode | null>(null);
+  const rainMediaRef = useRef<HTMLAudioElement | null>(null);
+  const musicElsRef = useRef<Partial<Record<MusicId, HTMLAudioElement>>>({});
   const sourcesRef = useRef<AudioScheduledSourceNode[]>([]);
-  const mediaElsRef = useRef<Partial<Record<AmbientId, HTMLAudioElement>>>({});
   const initializedRef = useRef(false);
   /** 환경음 재생 허용. 도서관 사이클 시작 또는 소리 패널 직접 조작 전에는 무음(D-038). 종소리와는 무관. */
   const ambientActiveRef = useRef(false);
@@ -33,30 +53,49 @@ export function useAsmrAudio(trackSources?: AmbientTrackSources) {
   const stateRef = useRef<SoundState>(soundState);
   stateRef.current = soundState;
 
-  const syncAudioNodes = useCallback((state: SoundState) => {
-    const context = contextRef.current;
-    for (const id of AMBIENT_IDS) {
-      const track = state.ambient[id];
-      const audible = track.enabled && ambientActiveRef.current;
-      const effective = audible ? track.volume / 100 : 0;
+  const syncAudioNodes = useCallback(
+    (state: SoundState) => {
+      const audible = ambientActiveRef.current && initializedRef.current;
 
-      const media = mediaElsRef.current[id];
-      if (media) {
-        media.volume = effective;
-        if (audible && initializedRef.current) {
+      // 빗소리
+      const rainLevel = audible && state.rain.enabled ? state.rain.volume / 100 : 0;
+      const rainMedia = rainMediaRef.current;
+      if (rainMedia) {
+        rainMedia.volume = rainLevel;
+        if (rainLevel > 0) void rainMedia.play().catch(() => {});
+        else rainMedia.pause();
+      }
+      const context = contextRef.current;
+      if (rainGainRef.current && context) {
+        rainGainRef.current.gain.setTargetAtTime(rainLevel * RAIN_SYNTH_GAIN, context.currentTime, 0.04);
+      }
+
+      // 배경 음악: 고른 곡만 재생하고 나머지는 멈춘다.
+      const selected = audible ? state.music.track : null;
+      if (selected && !musicElsRef.current[selected] && typeof Audio !== "undefined") {
+        const url = resolveMusicSource(selected, musicSources);
+        if (url) {
+          const media = new Audio(url);
+          media.loop = true;
+          media.addEventListener("error", () => {
+            delete musicElsRef.current[selected];
+          });
+          musicElsRef.current[selected] = media;
+        }
+      }
+      for (const id of MUSIC_IDS) {
+        const media = musicElsRef.current[id];
+        if (!media) continue;
+        if (id === selected) {
+          media.volume = state.music.volume / 100;
           void media.play().catch(() => {});
         } else {
           media.pause();
         }
       }
-
-      const gain = gainsRef.current[id];
-      if (gain && context) {
-        const multiplier = id === "lofi" ? 0.04 : 0.18;
-        gain.gain.setTargetAtTime(effective * multiplier, context.currentTime, 0.04);
-      }
-    }
-  }, []);
+    },
+    [musicSources],
+  );
 
   useEffect(() => {
     const stored = readEntry(getBrowserStorage("local"), "sound");
@@ -80,59 +119,45 @@ export function useAsmrAudio(trackSources?: AmbientTrackSources) {
     const context = new AudioContext();
     contextRef.current = context;
 
-    const createNoise = (track: AmbientId, type: BiquadFilterType, frequency: number) => {
-      const buffer = context.createBuffer(1, context.sampleRate * 3, context.sampleRate);
-      const channel = buffer.getChannelData(0);
-      for (let i = 0; i < channel.length; i += 1) channel[i] = Math.random() * 2 - 1;
-      const source = context.createBufferSource();
-      const filter = context.createBiquadFilter();
+    const createRainSynth = () => {
+      if (rainGainRef.current) return;
       const gain = context.createGain();
-      source.buffer = buffer;
-      source.loop = true;
-      filter.type = type;
-      filter.frequency.value = frequency;
       gain.gain.value = 0;
-      source.connect(filter).connect(gain).connect(context.destination);
-      source.start();
-      gainsRef.current[track] = gain;
-      sourcesRef.current.push(source);
+      gain.connect(context.destination);
+      sourcesRef.current.push(...buildRainSynth(context, gain));
+      rainGainRef.current = gain;
     };
 
-    const setupTrack = (track: AmbientId, fallback: () => void) => {
-      const url = resolveTrackSource(track, trackSources);
-      if (url && typeof Audio !== "undefined") {
-        const audio = new Audio(url);
-        audio.loop = true;
-        audio.addEventListener("error", () => {
-          delete mediaElsRef.current[track];
-          if (!gainsRef.current[track]) {
-            fallback();
-            syncAudioNodes(stateRef.current);
-          }
+    const rainUrl = rainSource?.trim();
+    if (rainUrl && typeof Audio !== "undefined") {
+      const media = new Audio(rainUrl);
+      media.loop = true;
+      media.addEventListener("error", () => {
+        rainMediaRef.current = null;
+        createRainSynth();
+        syncAudioNodes(stateRef.current);
+      });
+      rainMediaRef.current = media;
+    } else {
+      createRainSynth();
+    }
+
+    // 종소리 음원은 입장(사용자 동작) 때 한 번 받아 디코딩해 둔다. 실패하면 합성 종소리로 남는다.
+    if (bellSource && typeof fetch === "function") {
+      void fetch(bellSource)
+        .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(String(response.status)))))
+        .then((data) => context.decodeAudioData(data))
+        .then((buffer) => {
+          bellBufferRef.current = buffer;
+          bellStartRef.current = findBellStartSeconds(buffer.getChannelData(0), buffer.sampleRate);
+        })
+        .catch(() => {
+          bellBufferRef.current = null;
         });
-        mediaElsRef.current[track] = audio;
-        return;
-      }
-      fallback();
-    };
-
-    setupTrack("fire", () => createNoise("fire", "lowpass", 500));
-    setupTrack("rain", () => createNoise("rain", "highpass", 1200));
-    setupTrack("pencil", () => createNoise("pencil", "bandpass", 1800));
-    setupTrack("lofi", () => {
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = "sine";
-      oscillator.frequency.value = 110;
-      gain.gain.value = 0;
-      oscillator.connect(gain).connect(context.destination);
-      oscillator.start();
-      gainsRef.current.lofi = gain;
-      sourcesRef.current.push(oscillator);
-    });
+    }
 
     syncAudioNodes(stateRef.current);
-  }, [syncAudioNodes, trackSources]);
+  }, [syncAudioNodes, rainSource, bellSource]);
 
   const commit = useCallback(
     (next: SoundState) => {
@@ -151,24 +176,20 @@ export function useAsmrAudio(trackSources?: AmbientTrackSources) {
     syncAudioNodes(stateRef.current);
   }, [initialize, syncAudioNodes]);
 
-  const toggleAmbient = useCallback(
-    (id: AmbientId, enabled: boolean) => {
-      // 소리 패널을 직접 조작하면 사이클 시작 전이라도 재생한다(D-038).
+  /** 소리 패널을 직접 조작하면 사이클 시작 전이라도 재생한다(D-038). */
+  const activateAndCommit = useCallback(
+    (next: (state: SoundState) => SoundState) => {
       ambientActiveRef.current = true;
       initialize();
-      commit(toggleAmbientTrack(stateRef.current, id, enabled));
+      commit(next(stateRef.current));
     },
     [commit, initialize],
   );
 
-  const setAmbientVolume = useCallback(
-    (id: AmbientId, volume: number) => {
-      ambientActiveRef.current = true;
-      initialize();
-      commit(setAmbientTrackVolume(stateRef.current, id, volume));
-    },
-    [commit, initialize],
-  );
+  const toggleRain = useCallback((enabled: boolean) => activateAndCommit((s) => setRainEnabled(s, enabled)), [activateAndCommit]);
+  const setRainVolume = useCallback((volume: number) => activateAndCommit((s) => setRainVolumeState(s, volume)), [activateAndCommit]);
+  const selectMusic = useCallback((track: MusicId | null) => activateAndCommit((s) => selectMusicTrack(s, track)), [activateAndCommit]);
+  const setMusicVolume = useCallback((volume: number) => activateAndCommit((s) => setMusicVolumeState(s, volume)), [activateAndCommit]);
 
   const setBellVolume = useCallback(
     (volume: number) => {
@@ -177,55 +198,44 @@ export function useAsmrAudio(trackSources?: AmbientTrackSources) {
     [commit],
   );
 
-  const playBell = useCallback(() => {
-    return playTransitionBell(contextRef.current, stateRef.current.bellVolume);
+  /** 종소리를 울리고 실제로 울리는 길이(초)를 돌려준다. 울리지 않았으면 0이다(D-066). */
+  const playBell = useCallback((): number => {
+    const volume = stateRef.current.bellVolume;
+    const buffer = bellBufferRef.current;
+    if (buffer) {
+      return playBellBuffer(contextRef.current, buffer, volume, bellStartRef.current)
+        ? bellFileAudibleSeconds(buffer.duration, bellStartRef.current)
+        : 0;
+    }
+    return playTransitionBell(contextRef.current, volume) ? BELL_DURATION_SECONDS : 0;
   }, []);
 
-  const volumes: AudioVolumes = {
-    fire: soundState.ambient.fire.enabled ? soundState.ambient.fire.volume / 100 : 0,
-    rain: soundState.ambient.rain.enabled ? soundState.ambient.rain.volume / 100 : 0,
-    pencil: soundState.ambient.pencil.enabled ? soundState.ambient.pencil.volume / 100 : 0,
-    lofi: soundState.ambient.lofi.enabled ? soundState.ambient.lofi.volume / 100 : 0,
-  };
-
-  const setVolume = useCallback(
-    (track: AudioTrack, value: number) => {
-      const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
-      const next = setAmbientTrackVolume(
-        toggleAmbientTrack(stateRef.current, track, pct > 0),
-        track,
-        pct,
-      );
-      commit(next);
-    },
-    [commit],
-  );
-
   useEffect(() => {
-    const mediaEls = mediaElsRef.current;
+    const musicEls = musicElsRef.current;
     return () => {
       sourcesRef.current.forEach((source) => {
         try {
           source.stop();
         } catch {}
       });
-      Object.values(mediaEls).forEach((media) => {
-        media?.pause();
-      });
+      rainMediaRef.current?.pause();
+      Object.values(musicEls).forEach((media) => media?.pause());
       void contextRef.current?.close();
     };
   }, []);
 
   return {
-    ambientSounds: toAmbientList(soundState),
+    rain: soundState.rain,
+    music: soundState.music,
+    musicOptions: MUSIC_IDS,
     bellVolume: soundState.bellVolume,
-    toggleAmbient,
-    setAmbientVolume,
+    toggleRain,
+    setRainVolume,
+    selectMusic,
+    setMusicVolume,
     setBellVolume,
     playBell,
     initialize,
     startAmbient,
-    volumes,
-    setVolume,
   };
 }

@@ -122,21 +122,32 @@ export async function openFresh(session, url) {
  * 학습 화면(타이머 2개)에 들어가면 true, 아니면 false.
  */
 export async function enterLibrary(session, { characterIndex = 1, timeoutMs = 60000 } = {}) {
+  // 최초 접속은 환영 `입장하기` → 캐릭터 선택 → `선택 완료` 두 단계다(D-063).
+  // 재접속은 캐릭터 선택 없이 `재입장하기`만 누른다.
+  const firstAction = await waitFor(session, `(() => {
+    const reenter = __btn(/^재입장하기$/); if (reenter) { reenter.click(); return 'reenter'; }
+    if (document.querySelector('[role="radio"]')) return 'characters';
+    const enter = __btn(/^입장하기$/); if (!enter || enter.disabled) return false; enter.click(); return 'characters';
+  })()`, 20000, 300);
+  if (!firstAction) return false;
+  if (firstAction !== "reenter") {
   const picked = await waitFor(session, `(() => {
     const r = document.querySelectorAll('[role="radio"]')[${characterIndex}];
     if (!r) return false; r.click(); return r.getAttribute('aria-checked') === 'true';
   })()`, timeoutMs, 300);
   if (!picked) return false;
   const clicked = await waitFor(session, `(() => {
-    const b = __btn(/^(입장하기|재입장하기)/); if (!b || b.disabled) return false; b.click(); return true;
+    const b = __btn(/^선택 완료$/); if (!b || b.disabled) return false; b.click(); return true;
   })()`, 20000, 300);
   if (!clicked) return false;
-  // 연출 건너뛰기 → 시작 확인 `네`. 움직임 줄이기·재입장 등으로 단계가 없을 수 있어 각각 짧게 기다린다.
+  }
+  // 연출 건너뛰기 → 시작 확인 `네`. 재입장(창을 닫았다 연 경우)은 "도서관 사이클을 켤까요?" `네` → 순공 확인 `켜기`(D-070).
+  // 움직임 줄이기·재입장 등으로 단계가 없을 수 있어 각각 짧게 기다린다.
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     const state = await evaluate(session, `(() => {
       const skip = __btn(/^건너뛰기$/); if (skip) { skip.click(); return 'skip'; }
-      const d = __dlg(); if (d && /시작할까요/.test(d.innerText)) { __btn(/^네$/, d)?.click(); return 'yes'; }
+      const d = __dlg(); if (d && /시작할까요|켤까요/.test(d.innerText)) { (__btn(/^네$/, d) || __btn(/^켜기$/, d))?.click(); return 'yes'; }
       return document.querySelectorAll('[role="timer"]').length === 2 && !__dlg() ? 'study' : 'wait';
     })()`).catch(() => "wait");
     if (state === "study") return true;
